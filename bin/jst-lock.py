@@ -97,7 +97,7 @@ LOGGER_MAP: Dict[LogLimit, Tuple[str, str]] = {
     # Color is fmt::color::red
     LogLimit.ERROR: (f"\033[38;2;255;0;0mERROR:\033[0m", 6 * " "),
     # Color is fmt::color::orange
-    LogLimit.WARN: (f"\033[38;2;255;0;0mWARN:\033[0m", 5 * " "),
+    LogLimit.WARN: (f"\033[38;2;255;165;0mWARN:\033[0m", 5 * " "),
     # Color is fmt::color::lime_green
     LogLimit.INFO: (f"\033[38;2;50;205;50mINFO:\033[0m", 5 * " ")
 }
