@@ -76,6 +76,7 @@ struct AnalysisArguments {
     std::optional<std::filesystem::path> target_root;
     std::optional<std::filesystem::path> rule_root;
     std::optional<std::filesystem::path> expression_root;
+    bool justbuild_compat{};
     std::vector<std::filesystem::path> graph_file;
     std::vector<std::filesystem::path> graph_file_plain;
     std::vector<std::filesystem::path> artifacts_to_build_files;
@@ -365,13 +366,18 @@ static inline auto SetupAnalysisArguments(
     app->add_option("--rule-root",
                     clargs->rule_root,
                     "Path of the rule files' root directory.\n"
-                    "Default: Same as --target-root")
+                    "Default: Same as --workspace-root")
         ->type_name("PATH");
     app->add_option("--expression-root",
                     clargs->expression_root,
                     "Path of the expression files' root directory.\n"
-                    "Default: Same as --rule-root")
+                    "Default: Same as --workspace-root")
         ->type_name("PATH");
+    app->add_flag("--justbuild-compat",
+                  clargs->justbuild_compat,
+                  "Build projects written for upstream justbuild: a rule root\n"
+                  "not given explicitly defaults to the target root, and an\n"
+                  "expression root to the rule root.");
     app->add_option("--target-file-name",
                     clargs->target_file_name,
                     "Name of the targets file.");

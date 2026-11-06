@@ -80,8 +80,7 @@
     },
     "toolchain": {
       "repository": "base_rules",
-      "target_root": "toolchain/targets",
-      "rule_root": "base_rules"
+      "target_root": "toolchain/targets"
     },
     "toolchain/targets": {
       "repository": {

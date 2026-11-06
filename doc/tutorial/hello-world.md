@@ -240,8 +240,7 @@ the following content:
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults",
-      "rule_root": "rules-cc"
+      "target_root": "tutorial-defaults"
     },
     "tutorial": {
       "repository": {

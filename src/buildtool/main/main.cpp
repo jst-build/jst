@@ -668,13 +668,18 @@ auto DetermineRoots(gsl::not_null<StorageConfig const*> const& storage_config,
                 }
             };
 
+        // roots not given explicitly default to the workspace root,
+        // independently of each other; for projects written for upstream
+        // justbuild, they default to the previous root instead
         info.target_root = info.workspace_root;
         parse_keyword_root(&info.target_root, "target_root", aargs.target_root);
 
-        info.rule_root = info.target_root;
+        info.rule_root =
+            aargs.justbuild_compat ? info.target_root : info.workspace_root;
         parse_keyword_root(&info.rule_root, "rule_root", aargs.rule_root);
 
-        info.expression_root = info.rule_root;
+        info.expression_root =
+            aargs.justbuild_compat ? info.rule_root : info.workspace_root;
         parse_keyword_root(
             &info.expression_root, "expression_root", aargs.expression_root);
 

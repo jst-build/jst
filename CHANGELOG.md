@@ -110,6 +110,14 @@
   `--dump-actions`, and the provides map of `--request-action-input`), the keys
   `"timeout scaling"` and `"execution properties"` are now called
   `timeout_scaling` and `execution_properties`.
+- A root not given explicitly, in the repository configuration or on the
+  command line, now always defaults to the workspace root, instead of implicitly
+  setting the rule root to the target root. A root should only be what the
+  configuration says it is: setting one root no longer changes any other, and
+  moving a root is always an explicit decision of the user. To build projects
+  written for upstream *justbuild*, the new option `--justbuild-compat` (of
+  `analyse`, `build`, `describe`, `install` and `rebuild`) restores the previous
+  implicit defaults for all repositories of the build.
 
 ### Other changes
 

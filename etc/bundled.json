@@ -9,8 +9,7 @@
     },
     "toolchain": {
       "repository": "toolchain/base_rules",
-      "target_root": "toolchain/toolchain/targets",
-      "rule_root": "toolchain/base_rules"
+      "target_root": "toolchain/toolchain/targets"
     },
     "toolchain/base_rules": {
       "repository": {

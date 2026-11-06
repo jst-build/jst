@@ -337,8 +337,7 @@ Our `repos.json` at this stage reads:
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults",
-      "rule_root": "rules-cc"
+      "target_root": "tutorial-defaults"
     },
     "tutorial": {
       "repository": {
@@ -586,8 +585,7 @@ We are now ready to see how this setup works. At this point the `repos.json` is
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults",
-      "rule_root": "rules-cc"
+      "target_root": "tutorial-defaults"
     },
     "tutorial": {
       "repository": {
@@ -740,8 +738,7 @@ removing any `"absent"` pragma fields
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults",
-      "rule_root": "rules-cc"
+      "target_root": "tutorial-defaults"
     },
     "tutorial": {
       "repository": {

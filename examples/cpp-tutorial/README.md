@@ -349,7 +349,6 @@ targets, we need to add a new repository to the `repos.in.json` file:
     "rules": {
       "repository": "toolchain",
       "local_target_root": "config",
-      "rule_root": "toolchain",
       "bindings": {"base": "toolchain"}
     },
     "stage2": {

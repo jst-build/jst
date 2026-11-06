@@ -43,8 +43,8 @@ class RepositoryConfig {
     struct RepositoryInfo {  // NOLINT(bugprone-exception-escape)
         FileRoot workspace_root;
         FileRoot target_root{workspace_root};
-        FileRoot rule_root{target_root};
-        FileRoot expression_root{rule_root};
+        FileRoot rule_root{workspace_root};
+        FileRoot expression_root{workspace_root};
         std::map<std::string, std::string> name_mapping{};
         std::string target_file_name{"TARGETS"};
         std::string rule_file_name{"RULES"};

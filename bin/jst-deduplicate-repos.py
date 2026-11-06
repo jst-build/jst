@@ -105,19 +105,20 @@ def bisimilar_repos(repos: Json) -> List[List[str]]:
     def repo_roots_equal(repos: Json, name_a: str, name_b: str) -> bool:
         if name_a == name_b:
             return True
-        root_a = None
-        root_b = None
+        # roots not given explicitly default to the workspace root
+        ws_a = get_root(repos, name_a)
+        ws_b = get_root(repos, name_b)
         for root_name in [
                 "repository", "target_root", "rule_root", "expression_root"
         ]:
             root_a = get_root(repos,
                               name_a,
                               root_name=root_name,
-                              default_root=root_a)
+                              default_root=ws_a)
             root_b = get_root(repos,
                               name_b,
                               root_name=root_name,
-                              default_root=root_b)
+                              default_root=ws_b)
             if not roots_equal(root_a, root_b, name_a, name_b):
                 return False
         for file_name, default_name in [("target_file_name", "TARGETS"),

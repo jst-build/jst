@@ -156,8 +156,7 @@ additional binding `"format"` for it:
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults",
-      "rule_root": "rules-cc"
+      "target_root": "tutorial-defaults"
     },
     "tutorial": {
       "repository": {
@@ -295,8 +294,7 @@ be set for them in `repos.json`:
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults",
-      "rule_root": "rules-cc"
+      "target_root": "tutorial-defaults"
     },
     "tutorial": {
       "repository": {
@@ -417,8 +415,7 @@ example, the following `repos.json` defines the overlay
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults",
-      "rule_root": "rules-cc"
+      "target_root": "tutorial-defaults"
     },
     "tutorial": {
       "repository": {

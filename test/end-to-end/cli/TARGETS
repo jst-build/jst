@@ -16,6 +16,13 @@
     ],
   },
 
+  root_defaults: {
+    type: '@rules//shell/test:script',
+    name: ['root_defaults'],
+    test: ['root-defaults.sh'],
+    deps: ['//:tool-under-test'],
+  },
+
   pwd: {
     type: '@rules//shell/test:script',
     name: 'pwd',
@@ -183,6 +190,7 @@
         'describe',
         'describe_doc_strings',
         'target_reference',
+        'root_defaults',
       ]
       + (if !$TEST_BOOTSTRAP_JUST_MR then
            [

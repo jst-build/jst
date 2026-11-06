@@ -73,7 +73,9 @@ Specifically the following fields are supported:
    used.
 
  - *`"rule_root"`* contains the *`file root`* where the rule files are
-   located. If this entry is missing, the target root is taken.
+   located. If this entry is missing, the workspace root is taken (not
+   the target root; each root defaults to the workspace root
+   independently of the other roots).
 
  - *`"rule_file_name"`* contains the file name of rule files to use. If
    this entry is missing, the default rule file name *`RULES`* is used.

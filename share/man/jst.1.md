@@ -477,6 +477,13 @@ repositories to build from. See **`jst-repo-build-config`**(5) for more
 details.  
 Supported by: analyse|build|describe|install|rebuild|traverse.
 
+**`--justbuild-compat`**  
+Build projects written for upstream *justbuild*, by restoring its root
+defaults: a rule root not given explicitly defaults to the target root,
+and an expression root to the rule root, instead of the workspace root.
+This applies to all repositories of the build.  
+Supported by: analyse|build|describe|install|rebuild.
+
 **`--request-action-input`** *`ACTION`*  
 Modify the request to be, instead of the analysis result of the
 requested target, the input stage of the specified action as artifacts,
@@ -504,8 +511,7 @@ Supported by: analyse|build|describe|install|rebuild.
 
 **`--rule-root`** *`PATH`*  
 Path of the rule files' root directory. Default: Same as
-
-**`--target-root`**  
+**`--workspace-root`**.  
 Supported by: analyse|build|describe|install|rebuild.
 
 **`--target-file-name`** *`TEXT`*  

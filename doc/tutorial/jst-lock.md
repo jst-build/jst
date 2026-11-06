@@ -57,8 +57,7 @@ We define the following `repos.in.json` input configuration file for
   "repositories": {
     "rules-cc": {
       "repository": "rules-cc-rules-sources",
-      "target_root": "tutorial-defaults",
-      "rule_root": "rules-cc"
+      "target_root": "tutorial-defaults"
     },
     "tutorial": {
       "repository": {
@@ -200,7 +199,6 @@ $ diff -y <(jq --sort-keys . repos.out.json) <(jq --sort-keys . repos.json)
     },                                                              },
     "rules-cc": {                                                   "rules-cc": {
       "repository": "rules-cc-rules-sources",                 <
-      "rule_root": "rules-cc",                                <
       "target_root": "tutorial-defaults"                      <
     },                                                        <
     "rules-cc-rules-sources": {                               <
@@ -211,7 +209,6 @@ $ diff -y <(jq --sort-keys . repos.out.json) <(jq --sort-keys . repos.json)
         "subdir": "rules",                                              "subdir": "rules",
         "type": "git"                                                   "type": "git"
       }                                                       |       },
-                                                              >       "rule_root": "rules-cc",
                                                               >       "target_root": "tutorial-defaults"
     },                                                              },
     "tutorial": {                                                   "tutorial": {
