@@ -57,5 +57,5 @@ Additional dependencies needed for building with man pages:
 apt install -y pandoc
 
 # build ALL target with man pages
-jst build ALL -D'{"BUILD_MANPAGES":true}'
+jst build ALL -DBUILD_MANPAGES
 ```

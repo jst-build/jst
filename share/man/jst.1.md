@@ -335,12 +335,24 @@ Overlay options
 Accepted by the subcommands analysing targets, i.e., **`describe`**,
 **`analyse`**, **`build`**, **`install`**, **`rebuild`**, and **`eval`**.
 
-**`-D`**, **`--defines`** *`JSON`*  
-Defines, via an in-line JSON object, an overlay configuration for
-**`jst`**(1), to which it is forwarded. If **`-D`** is given several
-times, the **`-D`** options overlay (in the sense of *`map_union`*) in the
-order they are given on the command line, and are forwarded as a single
-overlay configuration.
+**`-D`**, **`--defines`** *`VAR`*\[`=`*`JSON`*\] | *`JSON`*  
+Defines an overlay configuration for the build backend, to which it is
+forwarded. If the argument starts with `{`, it is taken as an in-line
+JSON object. Otherwise, it is of the form *`VAR`*\[`=`*`JSON`*\] and sets
+the single variable *`VAR`* to the given JSON value, or to `true` if the
+`=`*`JSON`* part is omitted. Note that a string value has to be quoted as
+JSON string, e.g., `-DFOO='"bar"'`. If **`-D`** is given several times,
+the **`-D`** options overlay (in the sense of *`map_union`*) in the order
+they are given on the command line, i.e., the latest one wins, and are
+forwarded as a single overlay configuration. For example, the following
+invocations are equivalent:
+
+    jst build -DFOO
+    jst build -DFOO=true
+    jst build -D'{"FOO": true}'
+
+and further valid examples are `-DFOO='"bar"'` and
+`-DTOOLCHAIN_CONFIG='{"FAMILY": "gnu"}'`.
 
 Parallelism options
 -------------------

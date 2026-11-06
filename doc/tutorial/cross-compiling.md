@@ -82,7 +82,7 @@ As mentioned in the introduction, we need to specify `TOOLCHAIN_CONFIG`,
 the following.
 
 ``` sh
-$ jst build -D '{"TOOLCHAIN_CONFIG": {"FAMILY": "gnu"}, "OS": "linux", "ARCH": "x86_64"}'
+$ jst build -DTOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -DOS=\"linux\" -DARCH=\"x86_64\"
 INFO: Found 4 repositories involved
 INFO: Requested target '""//:helloworld' with config: {
         "ARCH": "x86_64",
@@ -101,7 +101,7 @@ $
 To cross compile, we simply add `TARGET_ARCH`.
 
 ``` sh
-$ jst build -D '{"TOOLCHAIN_CONFIG": {"FAMILY": "gnu"}, "OS": "linux", "ARCH": "x86_64", "TARGET_ARCH": "arm64"}'
+$ jst build -DTOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -DOS=\"linux\" -DARCH=\"x86_64\" -DTARGET_ARCH=\"arm64\"
 INFO: Found 4 repositories involved
 INFO: Requested target '""//:helloworld' with config: {
         "ARCH": "x86_64",
@@ -122,10 +122,10 @@ To inspect the different command lines for native and cross compilation,
 we can use `jst analyse`.
 
 ``` sh
-$ jst analyse -D '{"TOOLCHAIN_CONFIG": {"FAMILY": "gnu"}, "OS": "linux", "ARCH": "x86_64"}' --dump-actions -
-$ jst analyse -D '{"TOOLCHAIN_CONFIG": {"FAMILY": "gnu"}, "OS": "linux", "ARCH": "x86_64", "TARGET_ARCH": "arm64"}' --dump-actions -
-$ jst analyse -D '{"TOOLCHAIN_CONFIG": {"FAMILY": "clang"}, "OS": "linux", "ARCH": "x86_64"}' --dump-actions -
-$ jst analyse -D '{"TOOLCHAIN_CONFIG": {"FAMILY": "clang"}, "OS": "linux", "ARCH": "x86_64", "TARGET_ARCH": "arm64"}' --dump-actions -
+$ jst analyse -DTOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -DOS=\"linux\" -DARCH=\"x86_64\" --dump-actions -
+$ jst analyse -DTOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -DOS=\"linux\" -DARCH=\"x86_64\" -DTARGET_ARCH=\"arm64\" --dump-actions -
+$ jst analyse -DTOOLCHAIN_CONFIG='{"FAMILY":"clang"}' -DOS=\"linux\" -DARCH=\"x86_64\" --dump-actions -
+$ jst analyse -DTOOLCHAIN_CONFIG='{"FAMILY":"clang"}' -DOS=\"linux\" -DARCH=\"x86_64\" -DTARGET_ARCH=\"arm64\" --dump-actions -
 ```
 
 
@@ -162,7 +162,7 @@ Now, if we try to run the test by simply specifying the target architecture,
 we find that the binary to be tested is still only built for host.
 
 ``` sh
-$ jst analyse --dump-targets - -D '{"TOOLCHAIN_CONFIG": {"FAMILY": "gnu"}, "OS": "linux", "ARCH": "x86_64", "TARGET_ARCH": "arm64"}' test basic
+$ jst analyse --dump-targets - -DTOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -DOS=\"linux\" -DARCH=\"x86_64\" -DTARGET_ARCH=\"arm64\" test basic
 INFO: Found 4 repositories involved
 INFO: Requested target '""//test:basic' with config: {
         "TOOLCHAIN_CONFIG": {
@@ -277,7 +277,7 @@ itself) which does not require any credentials; nevertheless, it
 still accepts any credentials provided.
 
 ``` sh
-$ jst build -D '{"TOOLCHAIN_CONFIG": {"FAMILY": "gnu"}, "OS": "linux", "ARCH": "x86_64", "TARGET_ARCH": "arm64", "ARCH_DISPATCH": {"arm64": {"runner": "arm64-worker"}}}' --endpoint-configuration dispatch.json --tls-ca-cert ca.crt --tls-client-cert client.crt --tls-client-key client.key test basic
+$ jst build -D=TOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -DOS=\"linux\" -DARCH=\"x86_64\" -DTARGET_ARCH=\"arm64\" -DARCH_DISPATCH='{"arm64":{"runner":"arm64-worker"}}' --endpoint-configuration dispatch.json --tls-ca-cert ca.crt --tls-client-cert client.crt --tls-client-key client.key test basic
 INFO: Found 4 repositories involved
 INFO: Requested target '""//test:basic' with config: {
         "ARCH": "x86_64",
@@ -438,7 +438,7 @@ configurations. Still, credentials and dispatch information need
 to be provided.
 
 ``` shell
-$ jst build -D '{"OS": "linux", "ARCH": "x86_64", "ARCH_DISPATCH": {"arm64": {"runner": "arm64-worker"}}}' --endpoint-configuration dispatch.json --tls-ca-cert ca.crt --tls-client-cert client.crt --tls-client-key client.key test ALL
+$ jst build -DOS=\"linux\" -DARCH=\"x86_64\" -DARCH_DISPATCH='{"arm64":{"runner":"arm64-worker"}}' --endpoint-configuration dispatch.json --tls-ca-cert ca.crt --tls-client-cert client.crt --tls-client-key client.key test ALL
 INFO: Found 4 repositories involved
 INFO: Requested target '""//test:ALL' with config: {
         "ARCH": "x86_64",

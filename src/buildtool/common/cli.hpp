@@ -337,9 +337,10 @@ static inline auto SetupAnalysisArguments(
     app->add_option_function<std::string>(
            "-D,--defines",
            [clargs](auto const& d) { clargs->defines.emplace_back(d); },
-           "Define an overlay configuration via an in-line JSON object."
-           " Multiple options overlay.")
-        ->type_name("JSON")
+           "Define an overlay configuration, either as VAR[=JSON] (setting VAR "
+           "to the JSON value, or to true if omitted) or as an in-line JSON "
+           "object. Multiple options overlay, the latest one winning.")
+        ->type_name("VAR[=JSON]|JSON")
         ->trigger_on_parse();  // run callback on all instances while parsing,
                                // not after all parsing is done
     app->add_option(
@@ -932,9 +933,10 @@ static inline auto SetupEvalArguments(
     app->add_option_function<std::string>(
            "-D,--defines",
            [clargs](auto const& d) { clargs->defines.emplace_back(d); },
-           "Define an overlay configuration via an in-line JSON object."
-           " Multiple options overlay.")
-        ->type_name("JSON")
+           "Define an overlay configuration, either as VAR[=JSON] (setting VAR "
+           "to the JSON value, or to true if omitted) or as an in-line JSON "
+           "object. Multiple options overlay, the latest one winning.")
+        ->type_name("VAR[=JSON]|JSON")
         ->trigger_on_parse();  // run callback on all instances while parsing,
                                // not after all parsing is done
     app->add_option(

@@ -767,7 +767,7 @@ object. This object is read either from file via the option `-c,--config`, or
 from inline JSON on the command line via the option `-D,--defines`:
 
 ``` sh
-$ jst eval -D'{"BAR":"bar"}' snippet.jst
+$ jst eval -DBAR=\"bar\" snippet.jst
 "foobar"
 ```
 

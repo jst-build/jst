@@ -6,6 +6,16 @@
     deps: ['//:tool-under-test'],
   },
 
+  defines: {
+    type: '@rules//shell/test:script',
+    name: ['defines'],
+    test: ['defines.sh'],
+    deps: [
+      '//:mr-tool-under-test',
+      '//:tool-under-test',
+    ],
+  },
+
   pwd: {
     type: '@rules//shell/test:script',
     name: 'pwd',
@@ -176,6 +186,7 @@
       ]
       + (if !$TEST_BOOTSTRAP_JUST_MR then
            [
+             'defines',
              'just-mr reporting',
              'log limit',
              'output',

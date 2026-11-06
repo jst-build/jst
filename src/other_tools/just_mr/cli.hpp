@@ -300,8 +300,10 @@ static inline void SetupMultiRepoDefinesArguments(
            "-D,--defines",
            [clargs](auto const& d) { clargs->defines.emplace_back(d); },
            "Define overlay configuration to be forwarded to the invocation of "
-           "the build tool backend.")
-        ->type_name("JSON")
+           "the build tool backend, either as VAR[=JSON] (setting VAR to the "
+           "JSON value, or to true if omitted) or as an in-line JSON object. "
+           "Multiple options overlay, the latest one winning.")
+        ->type_name("VAR[=JSON]|JSON")
         ->trigger_on_parse();  // run callback on all instances while parsing,
                                // not after all parsing is done
 }

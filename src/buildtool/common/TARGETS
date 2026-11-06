@@ -42,6 +42,19 @@
     stage: 'src/buildtool/common',
   },
 
+  defines: {
+    type: '@rules//CC:library',
+    name: ['defines'],
+    hdrs: ['defines.hpp'],
+    srcs: ['defines.cpp'],
+    deps: [
+      '@json//:json',
+      '//src/utils/cpp:expected',
+    ],
+    'private-deps': ['@fmt//:fmt'],
+    stage: ['src', 'buildtool', 'common'],
+  },
+
   bazel_types: {
     type: '@rules//CC:library',
     name: 'bazel_types',

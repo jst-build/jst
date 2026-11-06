@@ -165,7 +165,7 @@ single build invocation, you can use the following command to provide an
 object that sets `"CXX"` to `"clang++"`:
 
 ``` sh
-$ jst build helloworld -D'{"CXX":"clang++"}'
+$ jst build helloworld -DCXX=\"clang++\"
 INFO: Found 2 repositories involved
 INFO: Requested target '@tutorial//:helloworld' with config: {
         "CXX": "clang++"

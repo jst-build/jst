@@ -44,6 +44,7 @@
 #include "src/buildtool/build_engine/expression/expression.hpp"
 #include "src/buildtool/build_engine/expression/expression_ptr.hpp"
 #include "src/buildtool/common/clidefaults.hpp"
+#include "src/buildtool/common/defines.hpp"
 #include "src/buildtool/common/user_structs.hpp"
 #include "src/buildtool/execution_api/common/ids.hpp"
 #include "src/buildtool/file_system/file_system_manager.hpp"
@@ -236,22 +237,19 @@ auto CallJust(std::optional<std::filesystem::path> const& config_file,
         }
         auto overlay_config = Configuration();
         for (auto const& s : common_args.defines) {
-            try {
-                auto map = Expression::FromJson(nlohmann::json::parse(s));
-                if (not map->IsMap()) {
-                    Logger::Log(LogLevel::Error,
-                                "Defines entry {} does not contain a map.",
-                                nlohmann::json(s).dump());
-                    std::exit(kExitClargsError);
-                }
-                overlay_config = overlay_config.Update(map);
-            } catch (std::exception const& e) {
-                Logger::Log(LogLevel::Error,
-                            "Parsing defines entry {} failed with error:\n{}",
-                            nlohmann::json(s).dump(),
-                            e.what());
+            auto entry = ParseDefine(s);
+            if (not entry) {
+                Logger::Log(LogLevel::Error, entry.error());
                 std::exit(kExitClargsError);
             }
+            auto map = Expression::FromJson(nlohmann::json(*entry));
+            if (not map) {
+                Logger::Log(LogLevel::Error,
+                            "Defines entry {} is not a valid expression.",
+                            nlohmann::json(s).dump());
+                std::exit(kExitClargsError);
+            }
+            overlay_config = overlay_config.Update(map);
         }
         if (not overlay_config.Expr()->Map().empty()) {
             cmd.emplace_back("-D");

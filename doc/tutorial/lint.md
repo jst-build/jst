@@ -21,7 +21,7 @@ abstract nodes for our sources (`main.cpp`, `greet/greet.hpp`,
 `greet/greet.cpp`).
 
 ``` sh
-$ jst analyse -D '{"LINT": true}' --dump-nodes -
+$ jst analyse -DLINT --dump-nodes -
 INFO: Found 5 repositories involved
 INFO: Requested target '@tutorial//:helloworld' with config: {
         "LINT": true

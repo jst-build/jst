@@ -42,6 +42,7 @@
       '//src/buildtool/common:clidefaults',
       '//src/buildtool/common:common',
       '//src/buildtool/common:config',
+      '//src/buildtool/common:defines',
       '//src/buildtool/common:protocol_traits',
       '//src/buildtool/common:statistics',
       '//src/buildtool/common/remote:remote_common',

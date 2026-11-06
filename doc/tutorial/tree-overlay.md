@@ -73,7 +73,7 @@ depending on the configuration.
 So, depending on the configuration, the output tree has different entries.
 
 ``` sh
-$ jst build -D '{"FOO_BINS": ["version", "upload", "download"]}' -p foo
+$ jst build -DFOO_BINS='["version","upload","download"]' -p foo
 INFO: Found 1 repositories involved
 INFO: Requested target '""//:foo' with config: {
         "FOO_BINS": ["version","upload","download"]
@@ -87,7 +87,7 @@ INFO: Artifacts built, logical paths are:
   "upload": "[af38d5c40e8828c67d0031fce42da86b68f56182::x]",
   "version": "[a263fff2a3b94429878303875861fd93bcdbe248::x]"
 }
-$ jst build -D '{"FOO_BINS": ["version", "ci", "co", "rlog"]}' -p foo
+$ jst build -DFOO_BINS='["version","ci","co","rlog"]' -p foo
 ...
 INFO: Processed 1 actions, 0 cache hits.
 INFO: Artifacts built, logical paths are:
@@ -136,7 +136,7 @@ the results at build time.
 
 If the entries do not conflict, in both cases, we get the union of the files.
 ``` sh
-$ jst build -D '{"FOO_BINS": ["ci", "co"], "BAR_BINS": ["up", "down"]}' -P bin both
+$ jst build -DFOO_BINS='["ci","co"]' -DBAR_BINS='["up","down"]' -P bin both
 ...
 INFO: Processed 2 actions, 0 cache hits.
 INFO: Artifacts built, logical paths are:
@@ -148,7 +148,7 @@ INFO: 'bin' not a direct logical path of the specified target; will take subobje
   "down": "[53aa524d39aff972c976bfd729a3fd26c5d364fd::x]",
   "up": "[3bfadc230e82da61f056e1d9acd854298f0b19c3::x]"
 }
-$ jst build -D '{"FOO_BINS": ["ci", "co"], "BAR_BINS": ["up", "down"]}' -P bin both-noconflict
+$ jst build -DFOO_BINS='["ci","co"]' -DBAR_BINS='["up","down"]' -P bin both-noconflict
 ...
 INFO: Processed 2 actions, 2 cache hits.
 INFO: Artifacts built, logical paths are:
@@ -167,14 +167,14 @@ overlay the files in a latest-wins fashion, whereas the second will fail when
 handling the overlay action.
 
 ``` sh
-$ jst build -D '{"FOO_BINS": ["version", "ci", "co"], "BAR_BINS": ["version", "up", "down"]}' -P bin/version both
+$ jst build -DFOO_BINS='["version","ci","co"]' -DBAR_BINS='["version","up","down"]' -P bin/version both
 ...
 INFO: Processed 2 actions, 0 cache hits.
 INFO: Artifacts built, logical paths are:
          [2a26b3dc1774df55eb1f1d9a865611a413204ab2:30:t]
 INFO: 'bin/version' not a direct logical path of the specified target; will take subobject 'bin/version' of ''
 bar binary version
-$ jst build -D '{"FOO_BINS": ["version", "ci", "co"], "BAR_BINS": ["version", "up", "down"]}' both-noconflict || :
+$ jst build -DFOO_BINS='["version","ci","co"]' -DBAR_BINS='["version","up","down"]' both-noconflict || :
 INFO: Found 1 repositories involved
 INFO: Requested target '""//:both-noconflict' with config: {
         "BAR_BINS": ["version","up","down"],

@@ -236,7 +236,7 @@ One of the supported variables is `DEBUG`, which is not set by default. Setting
 it to a non-empty map will result in a debug build.
 
 ```sh
-$ jst build //src:helloworld -D'{"DEBUG":{"ENABLE":true}}' -v
+$ jst build //src:helloworld -DDEBUG='{"ENABLE":true}' -v
 ```
 
 The `-v` flag shows that the compile command now contains debug flags
@@ -246,7 +246,7 @@ Similarly, the variables `TARGET_ARCH` and toolchain `FAMILY` must be specified
 for cross-compilation, according to the same [General Configuration](https://github.com/jst-build/toolchains-cc/blob/system/README.md#general-configuration) section.
 
 ```sh
-$ jst build //src:helloworld -D'{"TARGET_ARCH":"arm64","TOOLCHAIN_CONFIG":{"FAMILY":"gnu"}}' -v
+$ jst build //src:helloworld -DTARGET_ARCH=\"arm64\" -DTOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -v
 ```
 
 Again, the `-v` flag shows that the executed compile and linker commands are
@@ -686,7 +686,7 @@ The target `libgreet` was modified to honor the configuration variable
 `private-deps` are specified. Try building `helloworld` with this variable:
 
 ``` sh
-$ jst build //src:helloworld -D'{"USE_FMTLIB":true}' -v
+$ jst build //src:helloworld -DUSE_FMTLIB -v
 ```
 
 You can see that `libfmt.a` was built and added to the final command for linking
@@ -881,7 +881,7 @@ install the binary `helloworld` and the shared library `libgreet.so`, because it
 is required for running the binary.
 
 ``` sh
-$ jst build APPS -D'{"BUILD_SHARED":true}'
+$ jst build APPS -DBUILD_SHARED
 ```
 
 Similarly, building target `LIBS` (`libgreet`) with `USE_FMTLIB` will
@@ -889,7 +889,7 @@ install the static library `libgreet.a`, its public headers, and its dependency
 `libfmt.a`, because those are required for including and linking the library.
 
 ``` sh
-$ jst build LIBS -D'{"USE_FMTLIB":true}'
+$ jst build LIBS -DUSE_FMTLIB
 ```
 
 Finally, the top-level target `TESTS` uses the [built-in rule `install`](../../doc/concepts/built-in-rules.md#install)

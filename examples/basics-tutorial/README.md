@@ -214,7 +214,7 @@ JSON from the command line.
 Build the `file_gen` target with variable `GREETEE` set to `'Everybody'`:
 
 ``` sh
-$ jst build generated -P out.txt -D'{"GREETEE":"Everybody"}'
+$ jst build generated -P out.txt -DGREETEE=\"Everybody\"
 ```
 
 This should print the string "`Hello Everybody`".

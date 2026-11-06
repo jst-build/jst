@@ -32,6 +32,19 @@
     stage: 'test/buildtool/common',
   },
 
+  defines: {
+    type: '@rules//CC/test:test',
+    name: ['defines'],
+    srcs: ['defines.test.cpp'],
+    'private-deps': [
+      '@catch2//:catch2',
+      '@json//:json',
+      '@src//src/buildtool/common:defines',
+      '//:catch-main',
+    ],
+    stage: ['test', 'buildtool', 'common'],
+  },
+
   repository_config: {
     type: '@rules//CC/test:test',
     name: 'repository_config',
@@ -58,6 +71,7 @@
     deps: [
       'action_description',
       'artifact_description',
+      'defines',
       'repository_config',
       './remote:TESTS',
     ],

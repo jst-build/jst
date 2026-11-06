@@ -55,6 +55,7 @@
 #include "src/buildtool/common/artifact_description.hpp"
 #include "src/buildtool/common/cli.hpp"
 #include "src/buildtool/common/clidefaults.hpp"
+#include "src/buildtool/common/defines.hpp"
 #include "src/buildtool/common/protocol_traits.hpp"
 #include "src/buildtool/common/remote/remote_common.hpp"
 #include "src/buildtool/common/repository_config.hpp"
@@ -330,17 +331,15 @@ void SetupFileChunker() {
 
     for (auto const& s : clargs.defines) {
         try {
-            auto entry = nlohmann::ordered_json::parse(s);
-            if (not entry.is_object()) {
-                Logger::Log(LogLevel::Error,
-                            "Defines entry {} does not contain a map.",
-                            entry.dump());
+            auto entry = ParseDefine(s);
+            if (not entry) {
+                Logger::Log(LogLevel::Error, entry.error());
                 std::exit(kExitFailure);
             }
-            config.update(entry);
+            config.update(*entry);
         } catch (std::exception const& e) {
             Logger::Log(LogLevel::Error,
-                        "Parsing defines entry {} failed with error:\n{}",
+                        "Processing defines entry {} failed with error:\n{}",
                         s,
                         e.what());
             std::exit(kExitFailure);
