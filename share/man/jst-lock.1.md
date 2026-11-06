@@ -8,7 +8,7 @@ jst-lock - generate and maintain a multi-repository configuration file
 SYNOPSIS
 ========
 
-**`jst-lock`** \[*`OPTION`*\]...
+**`jst-lock`** \[*`OPTION`*\]... \[*`CONFIGFILE`*\]
 
 DESCRIPTION
 ===========
@@ -48,11 +48,16 @@ OPTIONS
 **`-h`**, **`--help`**  
 Output a usage message and exit.
 
-**`-C`** *`CONFIGFILE`*  
+*`CONFIGFILE`*  
 Use the specified file as the input **`jst-lock-config`**(5) file.
 If not specified, a file with filename `repos.in.json` is searched for in the
 same _directories_ as **`jst`** does when invoked with **`--norc`** when
 searching for its configuration file.
+
+**`-C`** *`CONFIGFILE`*  
+Deprecated way of specifying the input **`jst-lock-config`**(5) file; a
+warning is reported when used. If the input file is also given as positional
+argument, the positional argument takes precedence and this option is ignored.
 
 **`-o`** *`CONFIGFILE`*  
 Use the specified file as the output **`jst-repo-config`**(5) file.

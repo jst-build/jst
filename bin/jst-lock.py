@@ -3080,9 +3080,13 @@ def main():
         description="Generate or update a multi-repository configuration file",
         exit_on_error=False,  # catch parsing errors ourselves
     )
-    parser.add_argument("-C",
-                        dest="input_file",
+    parser.add_argument("input_file",
+                        nargs="?",
                         help="Input configuration file",
+                        metavar="FILE")
+    parser.add_argument("-C",
+                        dest="deprecated_input_file",
+                        help="Deprecated, use the positional argument instead",
                         metavar="FILE")
     parser.add_argument("-o",
                         dest="output_file",
@@ -3126,7 +3130,16 @@ def main():
         fail("Failed parsing command line arguments with:\n%s" %
              (err.message, ))
 
-    # Get the path of the input file
+    # Get the path of the input file; the positional argument takes precedence
+    # over the deprecated option -C
+    if args.deprecated_input_file:
+        if args.input_file:
+            warn("Option -C is deprecated and ignored, as the input file is "
+                 "given as positional argument")
+        else:
+            warn("Option -C is deprecated, pass the input file as positional "
+                 "argument instead")
+            args.input_file = args.deprecated_input_file
     if args.input_file:
         input_file = cast(str, args.input_file)
         # if explicitly provided, it must be an existing file

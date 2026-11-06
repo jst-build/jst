@@ -163,6 +163,9 @@
   reports the input file being locked and, on success, the written output file
   with a brief summary of what was fetched or taken from cache. The individual
   steps are reported as debug messages if the new option `-v` is given.
+- `jst-lock` takes the input configuration file as positional argument. The
+  option `-C` is deprecated; it still works, but reports a warning, and is
+  ignored if the positional argument is given as well.
 - The hasher now uses OpenSSL's algorithm-agnostic `EVP_MD_CTX` digest API
   instead of the deprecated per-algorithm `SHA1_*`/`SHA256_*`/`SHA512_*`
   functions, fixing the build against OpenSSL 3.x while remaining compatible

@@ -433,7 +433,7 @@ def write_bootstrap_config(system_deps : set[str]) -> str:
     lock_file = os.path.join(cast(str, g_WRKDIR), 'bootstrap.json')
     with open(in_file, 'w') as f:
         json.dump(bootstrap_data, f, indent=2)
-    run(['./bin/jst-lock.py', '-C', in_file, '-o', lock_file], cwd=g_SRCDIR)
+    run(['./bin/jst-lock.py', in_file, '-o', lock_file], cwd=g_SRCDIR)
 
     return lock_file
 

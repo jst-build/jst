@@ -150,7 +150,7 @@ with the appropriate arguments, then we build the `helloworld` target with this
 configuration:
 
 ``` sh
-$ jst-lock -C repos.in.json -o repos.out.json
+$ jst-lock repos.in.json -o repos.out.json
 [...]
 $
 $ jst build -C repos.out.json helloworld
