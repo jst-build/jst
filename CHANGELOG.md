@@ -159,6 +159,10 @@
   name: an input of the form `<path>/<name>.in.json` results in output
   `<path>/<name>.json`. If the input name does not end in `.in.json`, the
   output file must be specified explicitly via `-o`.
+- `jst-lock` no longer reports every individual step. By default, it only
+  reports the input file being locked and, on success, the written output file
+  with a brief summary of what was fetched or taken from cache. The individual
+  steps are reported as debug messages if the new option `-v` is given.
 - The hasher now uses OpenSSL's algorithm-agnostic `EVP_MD_CTX` digest API
   instead of the deprecated per-algorithm `SHA1_*`/`SHA256_*`/`SHA512_*`
   functions, fixing the build against OpenSSL 3.x while remaining compatible

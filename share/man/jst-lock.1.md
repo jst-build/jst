@@ -36,6 +36,12 @@ The tool performs these operations based on a provided **`jst-lock-config`**(5)
 input file and outputs the resulting configuration file at either an explicitly
 given location or at a location expected by **`jst`**(1).
 
+Apart from errors and warnings, the tool by default only reports which input
+file is being locked and, on success, which output file was written, together
+with a brief summary of how many repositories were imported and how many
+sources were fetched, generated, taken from the local cache, or cloned. The
+individual steps are only reported if **`-v`** is given.
+
 OPTIONS
 =======
 
@@ -74,6 +80,9 @@ Default: *`["env", "--"]`*.
 Path to the git binary in *`PATH`* or path to the git binary. Used when
 shelling out to git is needed.  
 Default: *`"git"`*.
+
+**`-v`**, **`--verbose`**  
+Also report every individual step.
 
 **`--clone`** *`JSON_MAP`*  
 JSON map from filesystem path to pair of repository name and list of bindings.  
