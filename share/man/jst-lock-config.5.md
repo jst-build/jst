@@ -39,8 +39,8 @@ The following fields are supported:
    is optional. If not provided, the value for the key `"repo"` ***must*** exist
    and its value is used instead.
   
- - *`"map"`* has as value a JSON object with string key-value pairs defining a
-   mapping between repository names that would be brought in by this import
+ - *`"remap"`* has as value a JSON object with string key-value pairs defining
+   a mapping between repository names that would be brought in by this import
    (possibly transitively) and already imported repositories. This mapping can
    be used to avoid additional duplications of repositories from multiple
    imports. This entry is optional.

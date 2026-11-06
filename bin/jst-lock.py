@@ -1092,13 +1092,21 @@ def handle_import(remote_type: str, remote_stub: Dict[str, Any],
         # if not provided, get main repository from source config
         foreign_name = get_repo_to_import(foreign_config)
 
-    import_map: Json = repo_desc.get("map", None)
+    # "map" is the legacy name of "remap", which takes precedence
+    import_map: Json = repo_desc.get("remap", None)
+    if "map" in repo_desc:
+        if "remap" in repo_desc:
+            warn(fail_context +
+                 "Found both \"repos\" entry subfields \"remap\" and its "
+                 "legacy name \"map\"; ignoring \"map\"")
+        else:
+            import_map = repo_desc["map"]
     if import_map is None:
         import_map = {}
     elif not isinstance(import_map, dict):
         fail(
             fail_context +
-            "Expected \"repos\" entry subfield \"map\" to be a map, but found:\n%r"
+            "Expected \"repos\" entry subfield \"remap\" to be a map, but found:\n%r"
             % (json.dumps(import_map, indent=2), ))
 
     pragma: Json = repo_desc.get("pragma", None)

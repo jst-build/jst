@@ -67,7 +67,7 @@
       "repos": [
         {
           "alias": "toolchain",
-          "map": {"rules": "base_rules"},
+          "remap": {"rules": "base_rules"},
           "pragma": {"to_git": true}
         }
       ]
@@ -76,19 +76,19 @@
       "source": "file",
       "path": "etc/imports",
       "repos": [
-        {"repo": "json", "map": {"toolchain": "toolchain"}},
-        {"repo": "cli11", "map": {"toolchain": "toolchain"}},
-        {"repo": "fmt", "map": {"toolchain": "toolchain"}},
-        {"repo": "ssl", "map": {"toolchain": "toolchain"}},
-        {"repo": "libgit2", "map": {"toolchain": "toolchain"}},
-        {"repo": "protobuf", "map": {"toolchain": "toolchain"}},
-        {"repo": "gsl", "map": {"toolchain": "toolchain"}},
-        {"repo": "catch2", "map": {"toolchain": "toolchain"}},
-        {"repo": "grpc", "map": {"toolchain": "toolchain"}},
-        {"repo": "libarchive", "map": {"toolchain": "toolchain"}},
-        {"repo": "curl", "map": {"toolchain": "toolchain"}},
-        {"repo": "bazel_remote_apis", "map": {"toolchain": "toolchain"}},
-        {"repo": "google_apis", "map": {"toolchain": "toolchain"}}
+        {"repo": "json", "remap": {"toolchain": "toolchain"}},
+        {"repo": "cli11", "remap": {"toolchain": "toolchain"}},
+        {"repo": "fmt", "remap": {"toolchain": "toolchain"}},
+        {"repo": "ssl", "remap": {"toolchain": "toolchain"}},
+        {"repo": "libgit2", "remap": {"toolchain": "toolchain"}},
+        {"repo": "protobuf", "remap": {"toolchain": "toolchain"}},
+        {"repo": "gsl", "remap": {"toolchain": "toolchain"}},
+        {"repo": "catch2", "remap": {"toolchain": "toolchain"}},
+        {"repo": "grpc", "remap": {"toolchain": "toolchain"}},
+        {"repo": "libarchive", "remap": {"toolchain": "toolchain"}},
+        {"repo": "curl", "remap": {"toolchain": "toolchain"}},
+        {"repo": "bazel_remote_apis", "remap": {"toolchain": "toolchain"}},
+        {"repo": "google_apis", "remap": {"toolchain": "toolchain"}}
       ]
     },
     {

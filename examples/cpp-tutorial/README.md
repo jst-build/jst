@@ -642,7 +642,7 @@ is define a new import in `repos.in.json`:
       "url": "https://github.com/jst-build/imports-cc",
       "repos": [{
         "alias": "fmtlib",
-        "map": {"toolchain": "toolchain"}
+        "remap": {"toolchain": "toolchain"}
       }]
     }
   ],
@@ -657,7 +657,7 @@ dependency from source, and a `<dep>/system` branch that instead builds
 against the system-installed library via pkg-config. Every dependency
 branch defaults to a standalone system toolchain, so it can be built and
 tested on its own, and exposes that default as its own `"toolchain"`
-repository for remapping. We `map` it to our own already-imported
+repository for remapping. We `remap` it to our own already-imported
 `toolchain`, so `fmt` is compiled with the exact same toolchain as the rest
 of this project instead of pulling in a second, undeduped one. The local
 alias name for this repository is `fmtlib`.

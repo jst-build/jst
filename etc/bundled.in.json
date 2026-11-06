@@ -15,61 +15,61 @@
       "source": "git",
       "branch": "absl/v20260526.0",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "absl", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "absl", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
       "branch": "boringssl/v0.20260803.0",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "ssl", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "ssl", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
       "branch": "bzip2/v1.0.8",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "bzip2", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "bzip2", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
       "branch": "catch2/v3.5.3",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "catch2", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "catch2", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
       "branch": "cares/v1.34.8",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "cares", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "cares", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
       "branch": "cli11/v2.5.0",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "cli11", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "cli11", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
       "branch": "fmt/v12.2.0",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "fmt", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "fmt", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
       "branch": "lzma/v5.6.3",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "lzma", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "lzma", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
       "branch": "microsoft_gsl/v4.0.0",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "gsl", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "gsl", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
       "branch": "nlohmann_json/v3.11.3",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "json", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "json", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
@@ -78,7 +78,7 @@
       "repos": [
         {
           "alias": "re2",
-          "map": {"toolchain": "toolchain", "absl": "absl"}
+          "remap": {"toolchain": "toolchain", "absl": "absl"}
         }
       ]
     },
@@ -86,7 +86,7 @@
       "source": "git",
       "branch": "zlib/v1.3.1",
       "url": "https://github.com/jst-build/imports-cc",
-      "repos": [{"alias": "zlib", "map": {"toolchain": "toolchain"}}]
+      "repos": [{"alias": "zlib", "remap": {"toolchain": "toolchain"}}]
     },
     {
       "source": "git",
@@ -95,7 +95,7 @@
       "repos": [
         {
           "alias": "curl",
-          "map": {
+          "remap": {
             "toolchain": "toolchain",
             "zlib": "zlib",
             "ssl": "ssl",
@@ -111,7 +111,7 @@
       "repos": [
         {
           "alias": "libarchive",
-          "map": {
+          "remap": {
             "toolchain": "toolchain",
             "zlib": "zlib",
             "ssl": "ssl",
@@ -128,7 +128,7 @@
       "repos": [
         {
           "alias": "libgit2",
-          "map": {"toolchain": "toolchain", "zlib": "zlib", "ssl": "ssl"}
+          "remap": {"toolchain": "toolchain", "zlib": "zlib", "ssl": "ssl"}
         }
       ]
     },
@@ -139,7 +139,7 @@
       "repos": [
         {
           "alias": "protobuf",
-          "map": {"toolchain": "toolchain", "zlib": "zlib", "absl": "absl"}
+          "remap": {"toolchain": "toolchain", "zlib": "zlib", "absl": "absl"}
         }
       ]
     },
@@ -150,7 +150,7 @@
       "repos": [
         {
           "alias": "grpc",
-          "map": {
+          "remap": {
             "toolchain": "toolchain",
             "protobuf": "protobuf",
             "ssl": "ssl",
@@ -169,7 +169,7 @@
       "repos": [
         {
           "alias": "grpc_toolchain",
-          "map": {
+          "remap": {
             "base_toolchain": "toolchain",
             "protobuf": "protobuf",
             "grpc": "grpc"
@@ -183,7 +183,7 @@
       "repos": [
         {
           "repo": "jst",
-          "map": {
+          "remap": {
             "toolchain": "grpc_toolchain",
             "gsl": "gsl",
             "cli11": "cli11",
@@ -201,7 +201,7 @@
         },
         {
           "repo": "tests",
-          "map": {
+          "remap": {
             "toolchain": "grpc_toolchain",
             "catch2": "catch2",
             "gsl": "gsl",
@@ -220,7 +220,7 @@
         },
         {
           "repo": "lint",
-          "map": {
+          "remap": {
             "toolchain": "grpc_toolchain",
             "jst": "jst",
             "tests": "tests"

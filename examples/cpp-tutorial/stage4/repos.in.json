@@ -12,7 +12,7 @@
       "branch": "fmt/v11.2.0",
       "url": "https://github.com/jst-build/imports-cc",
       "repos": [
-        {"alias": "fmtlib", "map": {"toolchain": "toolchain"}}
+        {"alias": "fmtlib", "remap": {"toolchain": "toolchain"}}
       ]
     },
     {
