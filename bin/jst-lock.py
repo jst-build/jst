@@ -1109,6 +1109,17 @@ def handle_import(remote_type: str, remote_stub: Dict[str, Any],
             "Expected \"repos\" entry subfield \"remap\" to be a map, but found:\n%r"
             % (json.dumps(import_map, indent=2), ))
 
+    rebind: Json = repo_desc.get("rebind", None)
+    if rebind is None:
+        rebind = {}
+    elif not isinstance(rebind, dict) or not all(
+            v is None or isinstance(v, str) for v in rebind.values()):
+        fail(
+            fail_context +
+            "Expected \"repos\" entry subfield \"rebind\" to be a map from "
+            "strings to strings or null, but found:\n%r" %
+            (json.dumps(rebind, indent=2), ))
+
     pragma: Json = repo_desc.get("pragma", None)
     if pragma is None:
         pragma = {}
@@ -1125,6 +1136,30 @@ def handle_import(remote_type: str, remote_stub: Dict[str, Any],
             fail_context +
             "Found empty or malformed \"repositories\" field in source configuration file"
         )
+
+    # Rebind the imported repository before computing what to import, so that
+    # repositories only reachable via rebound or removed bindings are skipped
+    root_bindings: Json = {}
+    if rebind:
+        root_desc: Json = foreign_repos.get(foreign_name, {})
+        root_bindings = root_desc.get("bindings", {})
+        for name, target in rebind.items():
+            if name not in root_bindings:
+                fail(fail_context +
+                     "Cannot rebind %r, as repository %r has no such binding" %
+                     (name, foreign_name))
+            if target is not None and target not in core_repos:
+                fail(fail_context +
+                     "Cannot rebind %r to unknown repository %r" %
+                     (name, target))
+        foreign_repos = dict(foreign_repos)  # avoid side-effects
+        foreign_repos[foreign_name] = dict(
+            root_desc,
+            bindings={
+                k: v
+                for k, v in root_bindings.items() if k not in rebind
+            })
+
     main_repos, extra_imports = repos_to_import(foreign_repos, foreign_name,
                                                 set(import_map.keys()))
     extra_repos = sorted([x for x in main_repos if x != foreign_name])
@@ -1143,6 +1178,8 @@ def handle_import(remote_type: str, remote_stub: Dict[str, Any],
     debug("Importing %r as %r" % (foreign_name, import_name))
     debug("\tTransitive dependencies to import: %r" % (extra_repos, ))
     debug("\tRepositories imported as layers: %r" % (extra_imports, ))
+    if rebind:
+        debug("\tRebound bindings: %r" % (rebind, ))
     debug(None)  # adds newline
 
     total_assign = dict(assign, **import_map)
@@ -1165,6 +1202,19 @@ def handle_import(remote_type: str, remote_stub: Dict[str, Any],
                                                pragma_special=pragma_special,
                                                as_layer=True,
                                                fail_context=fail_context)
+
+    # Apply the rebinding, keeping the original order of the bindings
+    if rebind:
+        root_repo: Json = new_repos[assign[foreign_name]]
+        rewritten: Json = root_repo.pop("bindings", {})
+        new_bindings: Json = {}
+        for name in root_bindings:
+            if name not in rebind:
+                new_bindings[name] = rewritten[name]
+            elif rebind[name] is not None:
+                new_bindings[name] = rebind[name]
+        if new_bindings:
+            root_repo["bindings"] = new_bindings
 
     return new_repos
 

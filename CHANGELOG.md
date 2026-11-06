@@ -168,6 +168,8 @@
   ignored if the positional argument is given as well.
 - The `"map"` field of a `jst-lock` repository import description has been
   renamed to `"remap"`. The old name is still accepted as legacy alias.
+- `jst-lock` repository import descriptions support the new field `"rebind"`,
+  which replaces or removes individual bindings of the imported repository.
 - The hasher now uses OpenSSL's algorithm-agnostic `EVP_MD_CTX` digest API
   instead of the deprecated per-algorithm `SHA1_*`/`SHA256_*`/`SHA512_*`
   functions, fixing the build against OpenSSL 3.x while remaining compatible

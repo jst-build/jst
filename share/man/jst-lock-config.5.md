@@ -45,6 +45,18 @@ The following fields are supported:
    be used to avoid additional duplications of repositories from multiple
    imports. This entry is optional.
 
+ - *`"rebind"`* has as value a JSON object mapping binding names of the
+   imported repository to already imported repositories, or to `null`. A
+   string value replaces the repository the binding refers to, while `null`
+   removes the binding altogether. Only existing bindings can be rebound or
+   removed; it is an error to name a binding the imported repository does not
+   have, or to rebind to a repository not imported yet. Only the bindings of
+   the imported repository itself are affected, not those of its transitive
+   dependencies. The rebinding is applied before *`"remap"`*, so the
+   repositories given here are used as they are, and repositories only
+   reachable via rebound or removed bindings are not imported at all. This
+   entry is optional.
+
  - *`"pragma"`* has as value a JSON object. This entry is optional.  
    If the object contains the `{"absent": true}` object, it informs that the
    imported repository and all transitive repositories imported as a
