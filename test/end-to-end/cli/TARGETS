@@ -23,6 +23,16 @@
     deps: ['//:tool-under-test'],
   },
 
+  external_subcommand: {
+    type: '@rules//shell/test:script',
+    name: ['external_subcommand'],
+    test: ['external-subcommand.sh'],
+    deps: [
+      '//:mr-tool-under-test',
+      '//:tool-under-test',
+    ],
+  },
+
   pwd: {
     type: '@rules//shell/test:script',
     name: 'pwd',
@@ -195,6 +205,7 @@
       + (if !$TEST_BOOTSTRAP_JUST_MR then
            [
              'defines',
+             'external_subcommand',
              'just-mr reporting',
              'log limit',
              'output',

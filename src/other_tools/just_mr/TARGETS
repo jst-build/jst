@@ -7,6 +7,7 @@
     'private-deps': [
       'cli',
       'exit_codes',
+      'external_subcommand',
       'fetch',
       'launch',
       'mirrors',
@@ -37,6 +38,20 @@
     ],
     stage: 'src/other_tools/just_mr',
     'private-ldflags': ['-Wl,-z,stack-size=8388608'] + (jst.env('FINAL_LDFLAGS', default=[])),
+  },
+
+  external_subcommand: {
+    type: '@rules//CC:library',
+    name: ['external_subcommand'],
+    hdrs: ['external_subcommand.hpp'],
+    srcs: ['external_subcommand.cpp'],
+    'private-deps': [
+      'exit_codes',
+      '@json//:json',
+      '//src/buildtool/logging:log_level',
+      '//src/buildtool/logging:logging',
+    ],
+    stage: ['src', 'other_tools', 'just_mr'],
   },
 
   utils: {

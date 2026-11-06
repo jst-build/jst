@@ -1,4 +1,4 @@
-Multi-repository configuration management: `jst-lock`
+Multi-repository configuration management: `jst lock`
 =====================================================
 
 The multi-repository build configuration used as input by `jst` acts for
@@ -7,7 +7,7 @@ the pinned versions of all content-fixed repositories. This is expected to be
 stored and shipped together with the source code, allowing a consistent
 development environment for all users.
 
-With dependencies of projects coming in many shapes and forms, `jst-lock` is
+With dependencies of projects coming in many shapes and forms, `jst lock` is
 a tool for generating and maintaining the multi-repositories configuration 
 (lock)file of *jst-build* projects. This tool performs several functionalities,
 such as importing dependencies with repository composition (extending the
@@ -17,10 +17,10 @@ in the `jst-deduplicate-repos` tool), or setup of repository clones for local
 development. For the purposes of this tutorial, we will focus only on the
 dependency import aspects.
 
-Basic use of `jst-lock`
+Basic use of `jst lock`
 -----------------------
 
-In order to produce the multi-repository build configuration file, `jst-lock`
+In order to produce the multi-repository build configuration file, `jst lock`
 expects an input configuration file. The format of this file is an extension of
 the one of `jst` and it is read as a `JSON` object. The file defines four
 elements:
@@ -49,7 +49,7 @@ on the open-source project [fmtlib](https://github.com/fmtlib/fmt), in the
 setup that enables high-level target caching.
 
 We define the following `repos.in.json` input configuration file for
-`jst-lock`:
+`jst lock`:
 
 ``` {.json srcname="repos.in.json"}
 {
@@ -123,33 +123,33 @@ The first import description object is for `rules-cc`, which is a *jst-build*
 project hosted as a Git repository, from which we would like to import its
 `"rules"` subdirectory. Thankfully, that project offers a useful shorthand by
 defining in its own locked repositories configuration file the `"rules"` overlay
-repository pointing to the respective subdirectory. `jst-lock` will read that
+repository pointing to the respective subdirectory. `jst lock` will read that
 configuration file in order to produce the resulting configuration, caching any
 fetched source trees. It is thus highly recommended that the same build root as
-the one subsequently used by `jst` is provided to `jst-lock` (via the
+the one subsequently used by `jst` is provided to `jst lock` (via the
 `--local-build-root` option, with same default behaviour as in `jst`).
 
 In the case of `fmtib`, which is also hosted as a Git repository but does not
 provide a *jst-build* configuration file, we can only import it as-is, as a
 complete repository, signaled by setting the `"as plain"` flag. Do note that in
 this case we can limit ourselves to also just providing the `"branch"` field,
-and not also a specific commit. This is because `jst-lock` automatically
+and not also a specific commit. This is because `jst lock` automatically
 interrogates the remote in order to retrieve the top commit associated to a
 certain reference (in this case, a release tag) and pin it to a hard reference
 (in this case, the commit identifier) into the output configuration. This is a
 useful feature, as it is often the case that information about dependencies
 comes in the form of "loose" references, such as release tags or even simply the
-remote location of a distfile, but which `jst-lock` then will pin down to a
+remote location of a distfile, but which `jst lock` then will pin down to a
 content-defined reference, such as a commit, blob, or tree identifier.
 
 ### Generating the configuration
 
-We generate an output configuration file `repos.out.json` by running `jst-lock`
+We generate an output configuration file `repos.out.json` by running `jst lock`
 with the appropriate arguments, then we build the `helloworld` target with this
 configuration:
 
 ``` sh
-$ jst-lock repos.in.json -o repos.out.json
+$ jst lock repos.in.json -o repos.out.json
 [...]
 $
 $ jst build -C repos.out.json helloworld
@@ -234,5 +234,5 @@ $ diff -y <(jq --sort-keys . repos.out.json) <(jq --sort-keys . repos.json)
 }                                                               }
 ```
 
-Except for the two overlays, kept from the `jst-lock` input file configuration,
+Except for the two overlays, kept from the `jst lock` input file configuration,
 the two configuration files have the same content.

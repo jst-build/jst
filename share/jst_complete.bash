@@ -168,7 +168,7 @@ EOF
 }
 
 _jst_completion(){
-    local readonly SUBCOMMANDS=(version setup setup-env fetch update backend gc-repo add-to-cas analyse build describe gc eval execute install install-cas rebuild serve version -h --help)
+    local readonly SUBCOMMANDS=(version lock setup setup-env fetch update backend gc-repo add-to-cas analyse build describe gc eval execute install install-cas rebuild serve version -h --help)
     local word=${COMP_WORDS[$COMP_CWORD]}
     local prev=${COMP_WORDS[$((COMP_CWORD-1))]}
     local cmd=$(_jst_parse_subcommand "${COMP_WORDS[@]}")
@@ -203,8 +203,12 @@ _jst_completion(){
             local jstmrconf=$(jst setup --all 2>/dev/null)
             _jst_backend_completion
         fi
+    elif [ "$cmd" = "lock" ] && [ "$cmd" != "$word" ]
+    then
+        # handed over to jst-lock
+        compopt -o bashdefault -o default
     else
-        # jst top-level options
+        # jst top-level options and subcommands
         local _opts=($(_jst_options "jst"))
         COMPREPLY=($(compgen -W "${_opts[*]} ${SUBCOMMANDS[*]}" -- $word))
     fi

@@ -50,6 +50,7 @@
 #include "src/buildtool/system/terminal.hpp"
 #include "src/other_tools/just_mr/cli.hpp"
 #include "src/other_tools/just_mr/exit_codes.hpp"
+#include "src/other_tools/just_mr/external_subcommand.hpp"
 #include "src/other_tools/just_mr/fetch.hpp"
 #include "src/other_tools/just_mr/launch.hpp"
 #include "src/other_tools/just_mr/mirrors.hpp"
@@ -371,6 +372,11 @@ void SetupBackendOnlySubcommandArguments(
         "backend", "Canonical way to call the build backend directly.");
     auto* cmd_gc_repo = app.add_subcommand(
         "gc-repo", "Perform garbage collection on the repository roots.");
+    auto* cmd_lock = app.add_subcommand(
+        "lock", "Generate build config from repos.in.json (lock revisions).");
+    cmd_lock->set_help_flag();  // disable help flag
+    cmd_lock->allow_extras();
+    cmd_lock->prefix_command();
     cmd_backend->set_help_flag();  // disable help flag
     // define just subcommands
     CLI::App app_backend_subcommands("jst_backend subcommands.");
@@ -447,6 +453,12 @@ void SetupBackendOnlySubcommandArguments(
     if (*cmd_mrversion) {
         clargs.cmd = SubCommand::kMRVersion;
     }
+    else if (*cmd_lock) {
+        // `jst lock` is not natively implemented, call external executable
+        clargs.cmd = SubCommand::kExternal;
+        clargs.external.name = "lock";
+        clargs.external.args = cmd_lock->remaining();
+    }
     else if (*cmd_setup) {
         clargs.cmd = SubCommand::kSetup;
     }
@@ -476,6 +488,20 @@ void SetupBackendOnlySubcommandArguments(
                 clargs.just_cmd.additional_just_args =
                     ReconstructBackendArgV(recorded_args, sub_cmd->remaining());
                 break;  // no need to go further
+            }
+        }
+    }
+
+    if (clargs.cmd == SubCommand::kExternal) {
+        // jst root-level options are not allowed for external subcommands
+        for (auto const* option : app.get_options()) {
+            if (option->count() > 0) {
+                Logger::Log(LogLevel::Error,
+                            "jst does not support any options before external "
+                            "subcommand '{}', but got: {}",
+                            clargs.external.name,
+                            OptionName(*option));
+                std::exit(kExitClargsError);
             }
         }
     }
@@ -556,6 +582,13 @@ auto main(int argc, char* argv[]) -> int {
     try {
         // get the user-defined arguments
         auto arguments = ParseCommandLineArguments(argc, argv);
+
+        if (arguments.cmd == SubCommand::kExternal) {
+            // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
+            auto argv0 = argc > 0 ? std::string{argv[0]} : std::string{};
+            return CallExternalSubcommand(
+                arguments.external.name, arguments.external.args, argv0);
+        }
 
         if (arguments.cmd == SubCommand::kMRVersion) {
             std::cout << version() << std::endl;

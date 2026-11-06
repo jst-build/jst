@@ -147,10 +147,10 @@ so it can be directly used as rules for repository `"stage1"`.
 Now, the last missing piece is the `repos.json` file. It serves as a
 *lock-file*, pinning down the exact revisions of all imported repositories.
 This file is required for building. It can be generated from the `repos.in.json`
-file by running `jst-lock`:
+file by running `jst lock`:
 
 ``` sh
-$ jst-lock  # generates repos.json lock-file (from repos.in.json)
+$ jst lock  # generates repos.json lock-file (from repos.in.json)
 ```
 
 Afterward, the `repos.json` lock-file will appear in the workspace root of
@@ -371,7 +371,7 @@ define the binding `"base"` as a way to reference targets from the toolchain.
 Finally, the *main repository* `"stage2"` can now use the new `"rules"`
 repository as a binding for rules.
 
-Now run `jst-lock` to apply these changes to the `repos.json` lock-file.
+Now run `jst lock` to apply these changes to the `repos.json` lock-file.
 
 The actual C/C++ settings are defined in target `defaults` of submodule `CC` in
 the project's own rules target root: `config/CC/TARGETS`.
@@ -657,7 +657,7 @@ of this project instead of pulling in a second, undeduped one. The local
 alias name for this repository is `fmtlib`.
 
 Finally, we can add the new `fmtlib` repository to the bindings of the `stage4`
-main repository and run `jst-lock`.
+main repository and run `jst lock`.
 
 Now the `libgreet` target can access the top-level target `fmt` from
 `fmtlib` via `fmtlib//:fmt`.
@@ -742,7 +742,7 @@ create the new repository called `gtest`.
 
 Similar to `fmtlib`, we also define a binding from `rules` to our `toolchain`.
 Finally, we can add the new `gtest` repository to the bindings of the `stage4`
-main repository and run `jst-lock`.
+main repository and run `jst lock`.
 
 The last missing piece is providing the target description in file
 `gtest.TARGETS`.
@@ -919,7 +919,7 @@ must provide the required repositories (for rules, toolchain, etc.) via local
 mirrors and set up a redirection.
 
 `jst` fetches repositories from `https://` and `ftp://` directly, while for
-`ssh://` it shells out to `git`. Furthermore, `jst-lock` always shells out to
+`ssh://` it shells out to `git`. Furthermore, `jst lock` always shells out to
 `git`. Consequently, redirections have to be configured for both scenarios.
 
 To configure redirections for repositories directly fetched by `jst`, provide

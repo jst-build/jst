@@ -9,6 +9,7 @@ SYNOPSIS
 ========
 
 **`jst`** **`version`**  
+**`jst`** **`lock`** \[*`ARG`*\]...  
 **`jst`** {**`setup`**|**`setup-env`**} \[*`OPTION`*\]... \[**`--all`**\] \[*`main-repo`*\]  
 **`jst`** **`fetch`** \[*`OPTION`*\]... \[**`--all`**\] \[**`--backup-to-remote`**] \[**`-o`** *`fetch-dir`*\] \[*`main-repo`*\]  
 **`jst`** **`update`** \[*`OPTION`*\]... \[*`repo`*\]...  
@@ -1197,6 +1198,16 @@ subcommand; from the backend subcommand on, every argument is forwarded
 unchanged. The option of interest there is **`--backend`**, naming the binary
 to call, as every other option can be given to the backend directly.
 
+**`lock`**
+----------
+
+This subcommand calls **`jst-lock`**(1), which replaces **`jst`** via
+**`execv`**(2), so that its exit status is that of **`jst`**. The executable
+is searched for first in the directory containing the **`jst`** binary itself,
+then in the directories listed in **`PATH`**. Every argument after **`lock`**
+is passed on unchanged; options of **`jst`** itself are not supported before
+it.
+
 ENVIRONMENT
 ===========
 
@@ -1230,9 +1241,11 @@ The exit status of **`jst`** is one of the following values:
    accessible)
  - 32: the tool was invoked in a syntactically malformed way (e.g., failure
    parsing the command line)
- - 64: setup succeeded, but exec of the build backend failed
+ - 64: setup succeeded, but exec of the build backend failed, or exec of
+   **`jst-lock`** failed
  - 65: any unspecified error occurred during setup
- - 66: unknown subcommand (internal implementation error)
+ - 66: unknown subcommand (internal implementation error), or no executable
+   **`jst-lock`** found for **`lock`**
  - 67: error parsing the command-line arguments
  - 68: error parsing the configuration
  - 69: error during fetch

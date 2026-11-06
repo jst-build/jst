@@ -8,7 +8,8 @@ jst-lock - generate and maintain a multi-repository configuration file
 SYNOPSIS
 ========
 
-**`jst-lock`** \[*`OPTION`*\]... \[*`CONFIGFILE`*\]
+**`jst-lock`** \[*`OPTION`*\]... \[*`CONFIGFILE`*\]  
+**`jst lock`** \[*`OPTION`*\]... \[*`CONFIGFILE`*\]
 
 DESCRIPTION
 ===========

@@ -115,6 +115,13 @@ struct MultiRepoJustSubCmdsArguments {
     std::optional<std::filesystem::path> endpoint_configuration;
 };
 
+// used for subcommands implemented by an external executable `jst-<name>`,
+// e.g., `jst lock`: their name and the arguments after it
+struct MultiRepoExternalSubCmdsArguments {
+    std::string name{};
+    std::vector<std::string> args{};
+};
+
 // corresponding to the similarly-named arguments in 'just'
 struct MultiRepoRemoteAuthArguments {
     std::optional<std::filesystem::path> tls_ca_cert{std::nullopt};
@@ -135,7 +142,8 @@ enum class SubCommand : std::uint8_t {
     kSetupEnv,
     kJustBackend,
     kJustSubCmd,
-    kGcRepo
+    kGcRepo,
+    kExternal  // handed over to an executable `jst-<name>`, e.g., `jst-lock`
 };
 
 struct CommandLineArguments {
@@ -148,6 +156,7 @@ struct CommandLineArguments {
     MultiRepoUpdateArguments update;
     MultiRepoGcArguments gc;
     MultiRepoJustSubCmdsArguments just_cmd;
+    MultiRepoExternalSubCmdsArguments external;
     MultiRepoRemoteAuthArguments auth;
     ForwardOnlyArguments launch_fwd;
     InvocationLogArguments invocation_log;
