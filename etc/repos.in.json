@@ -2,47 +2,45 @@
   "main": "jst",
   "keep": ["tests", "lint"],
   "repositories": {
-    "config": {"repository": {"type": "file", "path": "etc/config"}},
+    "system_deps": {
+      "repository": {"type": "file", "path": "etc/imports"},
+      "target_file_name": "system_deps.TARGETS",
+      "bindings": {"rules": "toolchain"}
+    },
     "rules": {
       "repository": "toolchain",
-      "target_root": "config",
-      "rule_root": "toolchain",
+      "local_target_root": "etc/config",
       "bindings": {"base": "toolchain"}
     },
     "jst": {
       "repository": {"type": "file", "path": "."},
       "bindings": {
         "rules": "rules",
-        "gsl": "gsl",
-        "cli11": "cli11",
-        "json": "json",
-        "fmt": "fmt",
-        "ssl": "ssl",
-        "grpc": "grpc",
         "googleapis": "google_apis",
         "bazel_remote_apis": "bazel_remote_apis",
-        "libgit2": "libgit2",
-        "protoc": "protobuf",
-        "libcurl": "curl",
-        "libarchive": "libarchive"
+        "gsl": "system_deps",
+        "cli11": "system_deps",
+        "json": "system_deps",
+        "fmt": "system_deps",
+        "ssl": "system_deps",
+        "protoc": "system_deps",
+        "grpc": "system_deps",
+        "libgit2": "system_deps",
+        "libcurl": "system_deps",
+        "libarchive": "system_deps"
       }
     },
     "tests": {
       "repository": {"type": "file", "path": "test"},
       "bindings": {
-        "src": "jst",
         "rules": "rules",
-        "catch2": "catch2",
-        "gsl": "gsl",
-        "cli11": "cli11",
-        "json": "json",
-        "fmt": "fmt",
-        "ssl": "ssl",
-        "grpc": "grpc",
-        "googleapis": "google_apis",
-        "bazel_remote_apis": "bazel_remote_apis",
-        "libgit2": "libgit2",
-        "protoc": "protobuf"
+        "src": "jst",
+        "gsl": "system_deps",
+        "json": "system_deps",
+        "fmt": "system_deps",
+        "protoc": "system_deps",
+        "grpc": "system_deps",
+        "catch2": "system_deps"
       }
     },
     "lint": {
@@ -53,6 +51,35 @@
         "tests": "tests",
         "clang": "clang-18"
       }
+    },
+    "google_apis": {
+      "repository": {
+        "type": "archive",
+        "content": "db3c51a8fd9c923a4e4908d8bcd7dd4642cc4664",
+        "fetch": "https://github.com/googleapis/googleapis/archive/fe8ba054ad4f7eca946c2d14a63c3f07c0b586a0.tar.gz",
+        "sha256": "0513f0f40af63bd05dc789cacc334ab6cec27cc89db596557cb2dfe8919463e4",
+        "sha512": "d77ea83f8e68e3c0b667e7de43c2cd28b0ca7b969b2cf127b3873fc19f330ad85afb314bef4174a4e11ed68b620e43853d8b44eb833c5eca7e820ca21c1c3e15",
+        "subdir": "googleapis-fe8ba054ad4f7eca946c2d14a63c3f07c0b586a0",
+        "mirrors": [
+          "https://storage.googleapis.com/grpc-bazel-mirror/github.com/googleapis/googleapis/archive/fe8ba054ad4f7eca946c2d14a63c3f07c0b586a0.tar.gz"
+        ]
+      },
+      "local_target_root": "etc/imports",
+      "target_file_name": "google_apis.TARGETS",
+      "bindings": {"rules": "toolchain"}
+    },
+    "bazel_remote_apis": {
+      "repository": {
+        "type": "archive",
+        "content": "b2c8d2624519413a67d354d8e2b1b707e29482b1",
+        "fetch": "https://github.com/bazelbuild/remote-apis/archive/9ef19c6b5fbf77d6dd9d84d75fbb5a20a6b62ef1.tar.gz",
+        "sha256": "ccf57539b6347ceb0aa7e93ee43b9fff1aeb496d36cc097da918c4a35ef65839",
+        "sha512": "6fc84bc0b3f0730651ec9f7fe03e343c02acaabfef80cd3057343b6c6b935820e4fea27e0c8f0f0d86ccd9c3cbf82461e75b66740326113cf647339007fb3c0c",
+        "subdir": "remote-apis-9ef19c6b5fbf77d6dd9d84d75fbb5a20a6b62ef1"
+      },
+      "local_target_root": "etc/imports",
+      "target_file_name": "bazel_remote_apis.TARGETS",
+      "bindings": {"rules": "toolchain", "google_apis": "google_apis"}
     }
   },
   "imports": [
@@ -70,25 +97,6 @@
           "remap": {"rules": "base_rules"},
           "pragma": {"to_git": true}
         }
-      ]
-    },
-    {
-      "source": "file",
-      "path": "etc/imports",
-      "repos": [
-        {"repo": "json", "remap": {"toolchain": "toolchain"}},
-        {"repo": "cli11", "remap": {"toolchain": "toolchain"}},
-        {"repo": "fmt", "remap": {"toolchain": "toolchain"}},
-        {"repo": "ssl", "remap": {"toolchain": "toolchain"}},
-        {"repo": "libgit2", "remap": {"toolchain": "toolchain"}},
-        {"repo": "protobuf", "remap": {"toolchain": "toolchain"}},
-        {"repo": "gsl", "remap": {"toolchain": "toolchain"}},
-        {"repo": "catch2", "remap": {"toolchain": "toolchain"}},
-        {"repo": "grpc", "remap": {"toolchain": "toolchain"}},
-        {"repo": "libarchive", "remap": {"toolchain": "toolchain"}},
-        {"repo": "curl", "remap": {"toolchain": "toolchain"}},
-        {"repo": "bazel_remote_apis", "remap": {"toolchain": "toolchain"}},
-        {"repo": "google_apis", "remap": {"toolchain": "toolchain"}}
       ]
     },
     {

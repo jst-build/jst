@@ -49,7 +49,7 @@ g_CONF: Json = {}
 if 'BOOTSTRAP_CONF' in os.environ:
     g_CONF = json.loads(os.environ['BOOTSTRAP_CONF'])
 
-if "BUNDLED" not in os.environ:
+if os.environ.get("BUNDLED") != "ALL":
     g_CONF["ADD_CFLAGS"] = ["-Wno-error", "-Wno-pedantic"] + g_CONF.get(
         "ADD_CFLAGS", [])
     g_CONF["ADD_CXXFLAGS"] = ["-Wno-error", "-Wno-pedantic"] + g_CONF.get(
@@ -369,49 +369,31 @@ def bootstrap(repos_config : str, is_system_build: bool) -> None:
     ],
         cwd=objdir)
 
-def write_bootstrap_config(system_deps : set[str]) -> str:
-    # write a bootstrap repository config based on the bundled configuration
-    # with specified dependencies remapped to the system
-    imports : list[str] = []
+def write_bootstrap_config(bundled_deps : set[str]) -> str:
+    # write a bootstrap repository config taking everything from the system
+    # except for the ones specified as bundled dependencies.
+    imports : set[str] = set()
     bundled_file = os.path.join(g_SRCDIR, 'etc/bundled.json')
     with open(bundled_file) as f:
         repos_data = json.load(f)
-        for name, repo in cast(dict[str, Any], repos_data["repositories"]).items():
-            if "/" in name or name in ["google_apis", "bazel_remote_apis"]:
-                continue
-            if isinstance(repo["repository"], dict) and repo["repository"]["type"] in ["archive","zip"]:
-                imports.append(name)
+        bindings = cast(dict[str, str], repos_data["repositories"]["jst"]["bindings"])
+        # collect the names of bundled imports (repos without '/')
+        imports = {repo for repo in bindings.values() if '/' not in repo}
 
-    # verify system deps
-    unknown_deps = system_deps.difference(imports)
+    # verify bundled deps
+    unknown_deps = bundled_deps.difference(imports)
     if unknown_deps:
-        print(f"ERROR: unknown system deps: {', '.join(unknown_deps)}")
-        print(f"       known system deps: {', '.join(imports)}")
+        print(f"ERROR: unknown bundled deps: {', '.join(unknown_deps)}")
+        print(f"       known bundled deps: {', '.join(sorted(imports))}")
         exit(1)
-    if ('grpc' in system_deps) != ('protobuf' in system_deps):
-        print("ERROR: 'grpc' and 'protobuf' must both be either system deps or bundled.")
+    if ('grpc' in bundled_deps) != ('protobuf' in bundled_deps):
+        print("ERROR: 'grpc' and 'protobuf' must both be either bundled or taken from the system.")
         exit(1)
 
-    def file_import(name : str) -> dict[str, Any]:
-        return dict(source="file", path=".", repos=[dict(repo=name)])
-
-    def git_import(name : str) -> dict[str, Any]:
-        return dict(source="git",
-                    branch=f"{name}/system",
-                    url="https://github.com/jst-build/imports-cc",
-                    repos=[dict(repo=name)])
-
-    # generate system imports and remappings
-    system_imports : list[dict[str,Any]] = [file_import("toolchain")]
+    # generate remappings
     jst_remapping : dict[str, str] = {}
-    for name in system_deps.intersection(imports):
-        if os.path.exists(os.path.join(g_SRCDIR, f"etc/imports/{name}.TARGETS")):
-            # imports from etc/repos.json (system dependencies)
-            system_imports.append(file_import(name))
-        else:
-            # imports from github.com/jst-build/imports-cc (system branch)
-            system_imports.append(git_import(name))
-        jst_remapping[name] = name
+    for name in imports.difference(bundled_deps):
+        jst_remapping[name] = "system_deps"
         if name == "grpc":
             # grpc requires remapping the grpc_toolchain to the system toolchain
             jst_remapping["grpc_toolchain"] = "toolchain"
@@ -419,13 +401,16 @@ def write_bootstrap_config(system_deps : set[str]) -> str:
     # write bootstrap.in.json and generate lock file
     bootstrap_data = dict(
         main="jst",
-        imports=system_imports + [
+        imports=[
+            # import from etc/repos.json: toolchain and system_deps
+            dict(source="file", path=".", repos=[dict(repo="toolchain")]),
+            dict(source="file", path=".", repos=[dict(repo="system_deps")]),
             # import from etc/bundled.json: bundled jst with remappings
             dict(
                 source="file",
                 path=".",
                 config="etc/bundled.json",
-                repos=[dict(repo="jst", map=jst_remapping)],
+                repos=[dict(repo="jst", remap=jst_remapping)],
             ),
         ]
     )
@@ -455,11 +440,24 @@ def main(args: List[str]):
         g_DISTDIR = [os.path.join(Path.home(), ".distfiles")]
 
     repos_config = REPOS
-    is_system_build = "BUNDLED" not in os.environ
-    if not is_system_build:
-        system_deps = json.loads(os.environ.get("SYSTEM_DEPS", "[]"))
-        repos_config = write_bootstrap_config(set(system_deps))
-    bootstrap(repos_config, is_system_build)
+    bundled = os.environ.get("BUNDLED")
+    if bundled is not None:
+        if bundled == "ALL":
+            # fully bundled build
+            repos_config = "etc/bundled.json"
+        else:
+            # hybrid build: mixed bundled and system libs
+            try:
+                bundled_deps = json.loads(bundled)
+            except json.JSONDecodeError as e:
+                print(f"ERROR: BUNDLED is neither 'ALL' nor valid JSON: {e}")
+                exit(1)
+            if not isinstance(bundled_deps, list) or False in {
+                isinstance(d, str) for d in bundled_deps}:
+                print(f"ERROR: BUNDLED must be 'ALL' or JSON list of strings, but found: {bundled_deps}")
+                exit(1)
+            repos_config = write_bootstrap_config(set(bundled_deps))
+    bootstrap(repos_config, bundled is None)
 
 
 if __name__ == "__main__":

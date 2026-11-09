@@ -84,9 +84,12 @@ In case you do not have `jst`, you need to bootstrap it first:
 $ ./bin/bootstrap.py
 ```
 
-By default, all dependencies will be taken from the system. To avoid any need
-for system dependencies, you can request to fetch and build all dependencies
-from source by using the `BUNDLED` option described below.
+By default, all dependencies will be taken from the system. If the environment
+variable `PKG_CONFIG_PATH` is set, the bootstrap script forwards it to the build
+so that `pkg-config` can pick up the correct files.
+
+To avoid any need for system dependencies, you can request to fetch and build
+all dependencies from source by using the `BUNDLED` variable described below.
 
 ### Bootstrap Options
 
@@ -99,11 +102,10 @@ following environment variables are supported:
 | BOOTSTRAP_CONF    | The `jst` build options (JSON map) | { } |
 | BOOTSTRAP_TARGET  | The target to bootstrap | ALL |
 | BOOTSTRAP_MODULE  | The bootstrap target's module | "" (top-level module) |
-| BUNDLED           | Build with bundled dependencies | *not set* |
+| BUNDLED           | Build with bundled dependencies (`ALL` or JSON list) | *not set* |
 | PKG_CONFIG_PATH   | Custom path for `pkg-config` | *not set* |
 | LOCALBASE         | Path to local base for system dependencies | / |
 | PKG_PATHS         | `pkg-config` paths in *LOCALBASE* (JSON list) | ["lib/pkgconfig", "share/pkgconfig"] |
-| SYSTEM_DEPS       | Dependencies taken from system, for bundled builds (JSON list) | [ ] |
 | ENV               | Additional environment vars (JSON map) | { } |
 | SOURCE_DATE_EPOCH | Seconds since Unix epoch | *not set* |
 
@@ -118,21 +120,20 @@ $ BOOTSTRAP_CONF='{"BUILD_MANPAGES": true}' ./bin/bootstrap.py
 
 #### Example: Bootstrap with bundled dependencies
 
-To bootstrap with bundled dependencies built from source, specify the
-environment variable `BUNDLED`:
+To bootstrap with bundled dependencies built from source instead of being taken
+from the system, specify the environment variable `BUNDLED=ALL`:
 
 ``` sh
-$ BUNDLED='YES' \
-  SYSTEM_DEPS='["curl", "libarchive"]' \
-    ./bin/bootstrap.py
+$ BUNDLED=ALL ./bin/bootstrap.py
 ```
 
-If some dependencies should not be bundled but taken from the system, those can
-be specified in the `SYSTEM_DEPS` variable, which has to contain a JSON list.
-The full list of valid dependencies can be found in
-[`bundled.in.json`](./etc/bundled.in.json). If the environment variable
-`PKG_CONFIG_PATH` is set, the bootstrap script forwards it to the build so that
-`pkg-config` can pick up the correct files.
+If only some dependencies should be bundled, those can be specified in the
+`BUNDLED` variable as a JSON list. The full list of valid dependencies can be
+found in [`bundled.in.json`](./etc/bundled.in.json).
+
+``` sh
+$ BUNDLED='["curl","libarchive"]' ./bin/bootstrap.py
+```
 
 If you want to avoid fetching archives from the internet, you can pre-download
 the relevant archives listed in [`bundled.json`](./etc/bundled.json) and store
@@ -141,5 +142,5 @@ as well as the source and build directory, can be specified as optional
 arguments:
 
 ```sh
-$ BUNDLED=YES ./bin/bootstrap.py ${SRCDIR} ${BUILDDIR} ${DISTDIR}
+$ BUNDLED=ALL ./bin/bootstrap.py ${SRCDIR} ${BUILDDIR} ${DISTDIR}
 ```

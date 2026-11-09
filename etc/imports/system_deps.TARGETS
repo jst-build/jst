@@ -1,0 +1,82 @@
+// The targets defined in this file provide the external dependencies served
+// from the system. Most targets use the pkg-config rule to lookup system
+// libraries and compute compiler and linker flags. Some libraries (gsl) cannot
+// be resolved via pkg-config; for those, compiler and linker flags are computed
+// via expressions, parameterized via the configuration variable `LOCALBASE`.
+
+{
+  // System dependencies needed directly by jst
+
+  gsl: {
+    type: '@rules//CC:library',
+    arguments_config: ['LOCALBASE'],
+    cflags: if $LOCALBASE then ['-isystem=' + $LOCALBASE + '/include'],
+  },
+
+  cli11: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['CLI11'],
+  },
+
+  json: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['nlohmann_json'],
+  },
+
+  fmt: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['fmt'],
+  },
+
+  ssl: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['libssl'],
+  },
+
+  crypto: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['libcrypto'],
+  },
+
+  libprotobuf: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['protobuf'],
+  },
+
+  'grpc++': {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['grpc++'],
+  },
+
+  grpc: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['grpc'],
+  },
+
+  git2: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['libgit2'],
+  },
+
+  curl: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['libcurl'],
+  },
+
+  archive: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['libarchive'],
+  },
+
+  // System dependencies needed only for jst tests
+
+  catch2: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['catch2'],
+  },
+
+  catch2_main: {
+    type: '@rules//CC/pkgconfig:system_library',
+    name: ['catch2-with-main'],
+  },
+}
