@@ -1,6 +1,6 @@
 {
   object_type: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'object_type',
     hdrs: ['object_type.hpp'],
     deps: ['@gsl//:gsl'],
@@ -8,7 +8,7 @@
   },
 
   file_storage: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'file_storage',
     hdrs: ['file_storage.hpp'],
     deps: [
@@ -22,7 +22,7 @@
   },
 
   object_cas: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'object_cas',
     hdrs: ['object_cas.hpp'],
     deps: [
@@ -39,7 +39,7 @@
   },
 
   file_system_manager: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'file_system_manager',
     hdrs: ['file_system_manager.hpp'],
     deps: [
@@ -58,7 +58,7 @@
   },
 
   jsonfs: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'jsonfs',
     hdrs: ['jsonfs.hpp'],
     deps: [
@@ -72,7 +72,7 @@
   },
 
   git_cas: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_cas',
     hdrs: ['git_cas.hpp'],
     srcs: ['git_cas.cpp'],
@@ -83,7 +83,7 @@
       '//src/buildtool/logging:log_level',
     ],
     stage: 'src/buildtool/file_system',
-    'private-deps': [
+    private_deps: [
       'git_context',
       '//:libgit2',
       '//src/buildtool/logging:logging',
@@ -93,7 +93,7 @@
   },
 
   git_tree: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_tree',
     hdrs: ['git_tree.hpp'],
     srcs: ['git_tree.cpp'],
@@ -106,7 +106,7 @@
       '//src/utils/cpp:hex_string',
     ],
     stage: 'src/buildtool/file_system',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/common:common',
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
@@ -114,12 +114,12 @@
   },
 
   git_context: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_context',
     hdrs: ['git_context.hpp'],
     srcs: ['git_context.cpp'],
     stage: 'src/buildtool/file_system',
-    'private-deps': [
+    private_deps: [
       '@gsl//:gsl',
       '//:libgit2',
       '//src/buildtool/logging:log_level',
@@ -128,7 +128,7 @@
   },
 
   git_repo: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_repo',
     hdrs: ['git_repo.hpp'],
     srcs: ['git_repo.cpp'],
@@ -143,7 +143,7 @@
       '//src/utils/cpp:expected',
     ],
     stage: 'src/buildtool/file_system',
-    'private-deps': [
+    private_deps: [
       'git_context',
       '@fmt//:fmt',
       '//:libgit2',
@@ -160,13 +160,13 @@
   },
 
   git_utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_utils',
     hdrs: ['git_utils.hpp'],
     srcs: ['git_utils.cpp'],
     deps: ['@gsl//:gsl'],
     stage: 'src/buildtool/file_system',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//:libgit2',
       '//src/buildtool/logging:log_level',
@@ -176,21 +176,21 @@
   },
 
   git_types: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_types',
     hdrs: ['git_types.hpp'],
     stage: 'src/buildtool/file_system',
   },
 
   file_type: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'file_type',
     hdrs: ['file_type.hpp'],
     stage: 'src/buildtool/file_system',
   },
 
   file_root: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'file_root',
     hdrs: ['file_root.hpp'],
     deps: [
@@ -221,7 +221,7 @@
   },
 
   precomputed_root: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'precomputed_root',
     hdrs: ['precomputed_root.hpp'],
     srcs: ['precomputed_root.cpp'],
@@ -231,7 +231,7 @@
       '//src/buildtool/logging:logging',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@gsl//:gsl',
       '//src/utils/cpp:hash_combine',
@@ -240,18 +240,18 @@
   },
 
   atomic: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'atomic',
     hdrs: ['atomic.hpp'],
     srcs: ['atomic.cpp'],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
     ],
     stage: 'src/buildtool/file_system',
   },
 
   git_tree_utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_tree_utils',
     hdrs: ['git_tree_utils.hpp'],
     srcs: ['git_tree_utils.cpp'],
@@ -260,7 +260,7 @@
       'git_tree',
       '//src/buildtool/storage:config',
     ],
-    'private-deps': [
+    private_deps: [
       'file_system_manager',
       'object_type',
       '@gsl//:gsl',

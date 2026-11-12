@@ -7,7 +7,7 @@
       '//:mr-tool-under-test',
       '//:tool-under-test',
     ],
-    'keep-dirs': ['log'],
+    keep_dirs: ['log'],
   },
 
   'failing build': {
@@ -18,7 +18,7 @@
       '//:mr-tool-under-test',
       '//:tool-under-test',
     ],
-    'keep-dirs': ['log'],
+    keep_dirs: ['log'],
   },
 
   time: {
@@ -29,18 +29,18 @@
       '//:mr-tool-under-test',
       '//:tool-under-test',
     ],
-    'keep-dirs': ['log'],
+    keep_dirs: ['log'],
   },
 
   'time, remote': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'time-remote',
     test: 'time.sh',
     deps: [
       '//:mr-tool-under-test',
       '//:tool-under-test',
     ],
-    'keep-dirs': ['log'],
+    keep_dirs: ['log'],
   },
 
   analysis: {
@@ -51,7 +51,7 @@
       '//:mr-tool-under-test',
       '//:tool-under-test',
     ],
-    'keep-dirs': ['log'],
+    keep_dirs: ['log'],
   },
 
   TESTS: {

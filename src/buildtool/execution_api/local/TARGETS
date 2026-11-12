@@ -1,6 +1,6 @@
 {
   config: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'config',
     hdrs: ['config.hpp'],
     deps: [
@@ -11,7 +11,7 @@
   },
 
   local_api: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'local_api',
     hdrs: [
       'local_api.hpp',
@@ -25,7 +25,7 @@
       'local_cas_reader.cpp',
     ],
     // uses deprecated RBEv2 fields to stay compatible with older clients
-    'private-cflags': ["-Wno-deprecated-declarations"],
+    private_cflags: ["-Wno-deprecated-declarations"],
     deps: [
       'context',
       '@fmt//:fmt',
@@ -52,9 +52,9 @@
       '//src/utils/cpp:tmp_dir',
     ],
     stage: 'src/buildtool/execution_api/local',
-    'private-deps': [
+    private_deps: [
       'config',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@json//:json',
       '//src/buildtool/execution_api/bazel_msg:directory_tree',
       '//src/buildtool/execution_api/common:common_api',
@@ -69,7 +69,7 @@
   },
 
   context: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'context',
     hdrs: ['context.hpp'],
     deps: [

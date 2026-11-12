@@ -1,6 +1,6 @@
 {
   'serve-target-remote-build': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'serve-target-remote-build',
     test: 'serve_target_remote_build.sh',
     deps: [
@@ -15,7 +15,7 @@
   },
 
   'serve-target-failed-build': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'serve-target-failed-build',
     test: 'serve_target_failed_build.sh',
     deps: [
@@ -65,7 +65,7 @@
   },
 
   'serve-target-cache-hit': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'serve-target-cache-hit',
     test: 'serve_target_cache_hit.sh',
     deps: [
@@ -92,7 +92,7 @@
   },
 
   'serve-export-deps': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'serve-export-deps',
     test: 'serve_export_deps.sh',
     deps: [
@@ -116,7 +116,7 @@
   },
 
   'serve-tree': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'serve-tree',
     test: 'serve-tree.sh',
     deps: [
@@ -137,7 +137,7 @@
   },
 
   'serve-target-remote-build-dispatch': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'serve-target-remote-build-dispatch',
     test: 'serve_target_remote_build_dispatch.sh',
     deps: [
@@ -148,7 +148,7 @@
   },
 
   'serve-query-target-cache-value': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'serve-query-target-cache-value',
     test: 'serve_query_target_cache_value.sh',
     deps: [
@@ -171,7 +171,7 @@
   },
 
   describe: {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'describe',
     test: 'describe.sh',
     deps: [
@@ -195,7 +195,7 @@
   },
 
   'failure-report': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'failure-report',
     test: 'failure-report.sh',
     deps: [
@@ -221,7 +221,7 @@
   },
 
   'deep tree': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'deep-tree',
     test: 'deep-tree.sh',
     deps: [
@@ -229,7 +229,7 @@
       '//:tool-under-test',
     ],
     repos: ['deep tree (data)'],
-    'keep-dirs': ['out'],
+    keep_dirs: ['out'],
   },
 
   'interruption-test (data)': {
@@ -241,7 +241,7 @@
   },
 
   'interruption-test': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'interruption-test',
     test: 'interruption-test.sh',
     deps: [
@@ -249,7 +249,7 @@
       '//:tool-under-test',
     ],
     repos: ['interruption-test (data)'],
-    'keep-dirs': ['out'],
+    keep_dirs: ['out'],
   },
 
   'load test (data)': {
@@ -265,7 +265,7 @@
   },
 
   'load test': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'load-test',
     test: 'load-test.sh',
     deps: [
@@ -273,7 +273,7 @@
       '//:tool-under-test',
     ],
     repos: ['load test (data)'],
-    'keep-dirs': ['out'],
+    keep_dirs: ['out'],
   },
 
   'serve-many-targets (data)': {
@@ -293,7 +293,7 @@
   },
 
   'serve-many-targets': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'serve-many-targets',
     test: 'serve_many_targets.sh',
     deps: [
@@ -307,7 +307,7 @@
   },
 
   'deduplication-of-serve-requests': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'deduplication-of-serve-requests',
     test: 'deduplication_of_serve_requests.sh',
     deps: [

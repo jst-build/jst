@@ -1,6 +1,6 @@
 {
   proto_bindings: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     proto: [
       '@bazel_remote_apis//:remote_execution_proto',
       '@googleapis//:google_bytestream_proto',
@@ -12,11 +12,11 @@
   },
 
   jst_extern_hdrs: {
-    type: '@rules//CC:install-with-deps',
-    'hdrs-only': true,
+    type: '@rules//cc:install_with_deps',
+    hdrs_only: true,
     targets: [
       '@ssl//:crypto',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '@fmt//:fmt',
       '@cli11//:cli11',

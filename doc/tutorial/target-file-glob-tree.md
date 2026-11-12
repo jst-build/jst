@@ -37,7 +37,7 @@ following content.
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       }
@@ -217,7 +217,7 @@ enumerating them in a target.
 
 ``` {.jsonnet srcname="TARGETS.units"}
 ...
-  'data-draft': {
+  data_draft: {
     type: 'install',
     deps: ['definitions.units', 'currency.units'],
   },
@@ -228,10 +228,10 @@ In this way, we get the desired collection of one unmodified source file
 and the output of the patch action.
 
 ``` sh
-$ jst analyse data-draft
+$ jst analyse data_draft
 INFO: Found 4 repositories involved
-INFO: Requested target '@units//:data-draft' with config: {}
-INFO: Result of target ['@units//:data-draft',{}]: {
+INFO: Requested target '@units//:data_draft' with config: {}
+INFO: Result of target ['@units//:data_draft',{}]: {
         "artifacts": {
           "currency.units": {"data":{"file_type":"f","id":"ac6da8afaac0f34e114e123e4ab3a41e59121b10","size":14707},"type":"KNOWN"},
           "definitions.units": {"data":{"id":"25d6d534845e948a49064e394712e529b4f6bd915de19d5d42549dacfa60dc41","path":"patched"},"type":"ACTION"}
@@ -256,7 +256,7 @@ and the rationale behind it.
 
  - First of all, the artifact (and runfiles) map has an entry for each
    file that matches. In particular, targets have the option to define
-   individual actions for each file, like `'//CC:binary'` does for
+   individual actions for each file, like `'//cc:binary'` does for
    the source files. This is different from `jst.tree()`, where the artifact
    map contains a single artifact that happens to be a directory. The
    tree behaviour is preferable when the internals of the directory
@@ -291,7 +291,7 @@ is the rule `'@rules//data:overlay'` taking the union of the artifacts of
 the specified targets, accepting conflicts and resolving them in a
 latest-wins fashion. Keep in mind that our target fields are lists, not
 sets. Looking at the definition of the rule, one finds that it is simply
-a `"map_union"`. Hence, we refine our `"data-draft"` target into the target
+a `"map_union"`. Hence, we refine our `"data_draft"` target into the target
 `"data"` reading
 
 ``` {.jsonnet srcname="TARGETS.units"}
@@ -317,13 +317,13 @@ defining the binary is as follows.
 
 ``` {.jsonnet srcname="TARGETS.units"}
 ...
-  'units-draft': {
-    type: '@rules//CC:binary',
+  units_draft: {
+    type: '@rules//cc:binary',
     name: 'units',
-    'private-ldflags': ['-lm'],
-    'pure C': true,
+    private_ldflags: ['-lm'],
+    pure_C: true,
     srcs: [jst.glob('*.c')],
-    'private-hdrs': [jst.glob('*.h')],
+    private_hdrs: [jst.glob('*.h')],
   },
 ...
 ```
@@ -332,9 +332,9 @@ The result basically works and shows that we have 5 source files in
 total, giving 5 compile actions and one link action.
 
 ``` sh
-$ jst build units-draft
+$ jst build units_draft
 INFO: Found 4 repositories involved
-INFO: Requested target '@units//:units-draft' with config: {}
+INFO: Requested target '@units//:units_draft' with config: {}
 INFO: Discovered 6 actions, 0 tree overlays, 1 trees, 0 blobs
 INFO (action:a6adae74a8b50103a46700203f32e2286cec0a31ac41667b88d5b1ebe9b9860c):
      Stderr of command ["cc","-I","work","-isystem","include","-c","work/strfunc.c","-o","work/strfunc.o"] in environment {"PATH":"/bin:/usr/bin"}
@@ -376,15 +376,15 @@ Then we amend our `"units"` target.
 ``` {.jsonnet srcname="TARGETS.units"}
 ...
   units: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'units',
-    'private-ldflags': ['-lm'],
-    'pure C': true,
-    srcs: ['patched srcs'],
-    'private-hdrs': [jst.glob('*.h')],
+    private_ldflags: ['-lm'],
+    pure_C: true,
+    srcs: ['patched_srcs'],
+    private_hdrs: [jst.glob('*.h')],
   },
 
-  'patched srcs': {
+  patched_srcs: {
     type: '@rules//data:overlay',
     deps: [jst.glob('*.c'), 'strfunc.c'],
   },

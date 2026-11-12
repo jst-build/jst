@@ -1,6 +1,6 @@
 {
   clidefaults: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'clidefaults',
     hdrs: ['clidefaults.hpp'],
     stage: 'src/buildtool/common',
@@ -10,7 +10,7 @@
   },
 
   retry_cli: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'retry_cli',
     hdrs: ['retry_cli.hpp'],
     stage: 'src/buildtool/common',
@@ -21,7 +21,7 @@
   },
 
   cli: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'cli',
     hdrs: ['cli.hpp'],
     deps: [
@@ -43,7 +43,7 @@
   },
 
   defines: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: ['defines'],
     hdrs: ['defines.hpp'],
     srcs: ['defines.cpp'],
@@ -51,12 +51,12 @@
       '@json//:json',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': ['@fmt//:fmt'],
+    private_deps: ['@fmt//:fmt'],
     stage: ['src', 'buildtool', 'common'],
   },
 
   bazel_types: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bazel_types',
     hdrs: ['bazel_types.hpp'],
     proto: ['@bazel_remote_apis//:remote_execution_proto'],
@@ -65,7 +65,7 @@
   },
 
   bazel_digest_factory: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bazel_digest_factory',
     hdrs: ['bazel_digest_factory.hpp'],
     srcs: ['bazel_digest_factory.cpp'],
@@ -76,7 +76,7 @@
       '//src/buildtool/file_system:object_type',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       'protocol_traits',
       '@gsl//:gsl',
       '//src/buildtool/crypto:hasher',
@@ -85,7 +85,7 @@
   },
 
   artifact_blob: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'artifact_blob',
     hdrs: ['artifact_blob.hpp'],
     srcs: ['artifact_blob.cpp'],
@@ -97,7 +97,7 @@
       '//src/utils/cpp:incremental_reader',
       '//src/utils/cpp:tmp_dir',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/file_system:file_system_manager',
       '//src/utils/cpp:hash_combine',
@@ -107,7 +107,7 @@
   },
 
   common: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'common',
     hdrs: [
       'action.hpp',
@@ -128,7 +128,7 @@
       '//src/utils/cpp:expected',
       '//src/utils/cpp:hash_combine',
     ],
-    'private-deps': [
+    private_deps: [
       'bazel_digest_factory',
       'bazel_types',
       'protocol_traits',
@@ -138,7 +138,7 @@
   },
 
   artifact_description: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'artifact_description',
     hdrs: ['artifact_description.hpp'],
     srcs: ['artifact_description.cpp'],
@@ -148,7 +148,7 @@
       '//src/buildtool/crypto:hash_function',
       '//src/buildtool/file_system:object_type',
     ],
-    'private-deps': [
+    private_deps: [
       '@gsl//:gsl',
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
@@ -159,7 +159,7 @@
   },
 
   action_description: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'action_description',
     hdrs: ['action_description.hpp'],
     deps: [
@@ -175,7 +175,7 @@
   },
 
   tree: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'tree',
     hdrs: ['tree.hpp'],
     deps: [
@@ -190,7 +190,7 @@
   },
 
   tree_overlay: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'tree_overlay',
     hdrs: ['tree_overlay.hpp'],
     deps: [
@@ -205,7 +205,7 @@
   },
 
   config: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'config',
     hdrs: ['repository_config.hpp'],
     srcs: ['repository_config.cpp'],
@@ -224,14 +224,14 @@
       '//src/buildtool/storage:storage',
     ],
     stage: 'src/buildtool/common',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/file_system:git_tree_utils',
       '//src/utils/automata:dfa_minimizer',
     ],
   },
 
   user_structs: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'user_structs',
     hdrs: ['user_structs.hpp'],
     stage: 'src/buildtool/common',
@@ -243,7 +243,7 @@
   },
 
   location: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'location',
     hdrs: ['location.hpp'],
     srcs: ['location.cpp'],
@@ -252,7 +252,7 @@
       '//src/utils/cpp:expected',
     ],
     stage: 'src/buildtool/common',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/file_system:file_system_manager',
       '//src/buildtool/logging:log_level',
@@ -261,7 +261,7 @@
   },
 
   git_hashes_converter: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_hashes_converter',
     hdrs: ['git_hashes_converter.hpp'],
     deps: [
@@ -273,7 +273,7 @@
   },
 
   protocol_traits: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'protocol_traits',
     hdrs: ['protocol_traits.hpp'],
     deps: ['//src/buildtool/crypto:hash_function'],
@@ -281,7 +281,7 @@
   },
 
   statistics: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'statistics',
     hdrs: ['statistics.hpp'],
     stage: 'src/buildtool/common',

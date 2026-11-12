@@ -1,6 +1,6 @@
 {
   critical_git_op_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'critical_git_op_map',
     hdrs: ['critical_git_op_map.hpp'],
     srcs: ['critical_git_op_map.cpp'],
@@ -11,11 +11,11 @@
       '//src/utils/cpp:path_hash',
     ],
     stage: 'src/other_tools/ops_maps',
-    'private-deps': ['//src/other_tools/git_operations:git_operations'],
+    private_deps: ['//src/other_tools/git_operations:git_operations'],
   },
 
   import_to_git_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'import_to_git_map',
     hdrs: ['import_to_git_map.hpp'],
     srcs: ['import_to_git_map.cpp'],
@@ -30,7 +30,7 @@
       '//src/utils/cpp:path_hash',
     ],
     stage: 'src/other_tools/ops_maps',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/multithreading:task_system',
       '//src/other_tools/git_operations:git_ops_types',
@@ -40,7 +40,7 @@
   },
 
   git_update_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_update_map',
     hdrs: ['git_update_map.hpp'],
     srcs: ['git_update_map.cpp'],
@@ -55,14 +55,14 @@
       '//src/utils/cpp:hash_combine',
     ],
     stage: 'src/other_tools/ops_maps',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/other_tools/git_operations:git_repo_remote',
     ],
   },
 
   content_cas_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'content_cas_map',
     hdrs: ['content_cas_map.hpp'],
     srcs: ['content_cas_map.cpp'],
@@ -82,7 +82,7 @@
       '//src/utils/cpp:hash_combine',
     ],
     stage: 'src/other_tools/ops_maps',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/common:common',
       '//src/buildtool/crypto:hasher',
@@ -99,7 +99,7 @@
   },
 
   archive_fetch_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'archive_fetch_map',
     hdrs: ['archive_fetch_map.hpp'],
     srcs: ['archive_fetch_map.cpp'],
@@ -114,7 +114,7 @@
       '//src/other_tools/just_mr/progress_reporting:statistics',
     ],
     stage: 'src/other_tools/ops_maps',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/common:common',
       '//src/buildtool/file_system:file_system_manager',
@@ -123,7 +123,7 @@
   },
 
   git_tree_fetch_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_tree_fetch_map',
     hdrs: ['git_tree_fetch_map.hpp'],
     srcs: ['git_tree_fetch_map.cpp'],
@@ -140,7 +140,7 @@
       '//src/other_tools/ops_maps:import_to_git_map',
     ],
     stage: 'src/other_tools/ops_maps',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@json//:json',
       '//src/buildtool/common:common',

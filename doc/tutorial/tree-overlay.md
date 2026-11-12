@@ -130,7 +130,7 @@ the results at build time.
 ``` {.jsonnet srcname="TARGETS"}
 ...
   both: {type: 'tree_overlay', deps: ['foo', 'bar']},
-  'both-noconflict': {type: 'disjoint_tree_overlay', deps: ['foo', 'bar']},
+  both_noconflict: {type: 'disjoint_tree_overlay', deps: ['foo', 'bar']},
 ...
 ```
 
@@ -148,7 +148,7 @@ INFO: 'bin' not a direct logical path of the specified target; will take subobje
   "down": "[53aa524d39aff972c976bfd729a3fd26c5d364fd::x]",
   "up": "[3bfadc230e82da61f056e1d9acd854298f0b19c3::x]"
 }
-$ jst build -DFOO_BINS='["ci","co"]' -DBAR_BINS='["up","down"]' -P bin both-noconflict
+$ jst build -DFOO_BINS='["ci","co"]' -DBAR_BINS='["up","down"]' -P bin both_noconflict
 ...
 INFO: Processed 2 actions, 2 cache hits.
 INFO: Artifacts built, logical paths are:
@@ -174,9 +174,9 @@ INFO: Artifacts built, logical paths are:
          [2a26b3dc1774df55eb1f1d9a865611a413204ab2:30:t]
 INFO: 'bin/version' not a direct logical path of the specified target; will take subobject 'bin/version' of ''
 bar binary version
-$ jst build -DFOO_BINS='["version","ci","co"]' -DBAR_BINS='["version","up","down"]' both-noconflict || :
+$ jst build -DFOO_BINS='["version","ci","co"]' -DBAR_BINS='["version","up","down"]' both_noconflict || :
 INFO: Found 1 repositories involved
-INFO: Requested target '""//:both-noconflict' with config: {
+INFO: Requested target '""//:both_noconflict' with config: {
         "BAR_BINS": ["version","up","down"],
         "FOO_BINS": ["version","ci","co"]
       }
@@ -195,7 +195,7 @@ ERROR (action:aec6a6e881d3c3884420bee1330fbe9702ad3a7af11ee7f21fb59f88d6ba8f38):
 ERROR (action:aec6a6e881d3c3884420bee1330fbe9702ad3a7af11ee7f21fb59f88d6ba8f38):
      Failed to execute tree-overlay action.
      requested by
-      - ['""//:both-noconflict',{"BAR_BINS":["version","up","down"],"FOO_BINS":["version","ci","co"]}]#0
+      - ['""//:both_noconflict',{"BAR_BINS":["version","up","down"],"FOO_BINS":["version","ci","co"]}]#0
      inputs were
       - 394c2bd3bf4a07f8e22f6e73c2adcb03f28349df:30:t
       - e83b879ac94530f49855004138ea96df758b14d1:30:t

@@ -1,7 +1,7 @@
 { "main":
-  { "type": ["@", "rules", "CC", "binary"]
+  { "type": ["@", "rules", "cc", "binary"]
   , "name": ["main"]
   , "srcs": ["main.cpp"]
-  , "private-deps": [["@", "greet", "", "greet"]]
+  , "private_deps": [["@", "greet", "", "greet"]]
   }
 }

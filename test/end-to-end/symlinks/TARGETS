@@ -1,13 +1,13 @@
 {
   'stage-links': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'stage-links',
     test: 'stage-links.sh',
     deps: ['//:tool-under-test'],
   },
 
   'tree-reference': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'tree-reference',
     test: 'tree-reference.sh',
     deps: [

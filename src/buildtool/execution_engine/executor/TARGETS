@@ -1,6 +1,6 @@
 {
   executor: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'executor',
     hdrs: ['executor.hpp'],
     deps: [
@@ -46,7 +46,7 @@
   },
 
   context: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'context',
     hdrs: ['context.hpp'],
     deps: [

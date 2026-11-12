@@ -51,7 +51,7 @@
   },
 
   absent_tree_structure: {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'absent_tree_structure',
     test: 'absent_tree_structure.sh',
     deps: [

@@ -23,9 +23,6 @@ local options = [
     used C and C++ compilers and uses the generic "cc" and "c++" as
     names for the respective compilers; typically used in conjunction with
     setting "CC" and "CXX" explicitly and building for host.
-
-    Use field "BUILD_STATIC" to specify that binaries should be
-    statically linked. Boolean, default false.
   |||],
   ['ENV', |||
     Map from strings to strings. The build environment to be used for
@@ -33,11 +30,11 @@ local options = [
   |||],
   ['FINAL_LDFLAGS', 'Compiler flags for linking the final binary.'],
   ['DEBUG', |||
-    Map enabling and configuring the debug version.
+    Either true to build the debug version, or a map enabling and
+    configuring the debug version.
 
     The key "USE_DEBUG_FISSION" enables debug fission, but does not add
-    any flags. Explicitly setting it to a false value is needed to enable
-    regular debug mode.
+    any flags.
     The key "FISSION_CONFIG" expects a map configuring debug fission.
     - subkey "USE_SPLIT_DWARF" expects a flag that, if true, adds the
       -gsplit-dwarf compile flag.
@@ -68,6 +65,7 @@ local options = [
   ['PKG_CONFIG_ARGS', 'Additional pkg-config arguments.'],
   ['LOCALBASE', 'Use this localbase for building against system libs'],
   ['BUILD_MANPAGES', 'Generate manpages, requires pandoc in PATH (default: false)'],
+  ['BUILD_SHARED', 'Boolean. Build all bundled libraries as shared libraries (default: false)'],
 ];
 
 // Create configuration documentation map from options list
@@ -173,7 +171,7 @@ local default_options =
 
   // Installs the native binaries into a LOCALBASE-shaped tree (bin,lib,...).
   install_cc: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['jst', 'jst_backend'],
   },
 
@@ -244,7 +242,7 @@ local default_options =
       ENABLE_LIBB2: false,
       ENABLE_LZ4: false,
       ENABLE_LZMA: true,
-      ENABLE_ZSTD: false,
+      ENABLE_ZSTD: true,
       ENABLE_LIBXML2: false,
       ENABLE_EXPAT: false,
       ENABLE_PCREPOSIX: false,

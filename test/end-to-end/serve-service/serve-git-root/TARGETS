@@ -1,6 +1,6 @@
 {
   present: {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'present',
     test: 'present.sh',
     deps: [
@@ -14,7 +14,7 @@
   },
 
   absent: {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'absent',
     test: 'absent.sh',
     deps: [
@@ -28,7 +28,7 @@
   },
 
   'absent-upload': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'absent-upload',
     test: 'absent-upload.sh',
     deps: [

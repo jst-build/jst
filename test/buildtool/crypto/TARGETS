@@ -1,9 +1,9 @@
 {
   hasher: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'hasher',
     srcs: ['hasher.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/crypto:hasher',
       '//:catch-main',
@@ -12,10 +12,10 @@
   },
 
   hash_function: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'hash_function',
     srcs: ['hash_function.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/crypto:hash_function',
       '@src//src/buildtool/crypto:hasher',
@@ -25,10 +25,10 @@
   },
 
   hash_info: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'hash_info',
     srcs: ['hash_info.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/crypto:hash_function',
       '@src//src/buildtool/crypto:hash_info',

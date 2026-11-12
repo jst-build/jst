@@ -1,5 +1,5 @@
 { "greetlib":
-  { "type": ["@", "rules", "CC", "library"]
+  { "type": ["@", "rules", "cc", "library"]
   , "name": ["greet"]
   , "hdrs": [["include", "hdrs"]]
   , "srcs": ["greet.cpp"]

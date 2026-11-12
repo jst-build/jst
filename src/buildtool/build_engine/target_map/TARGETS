@@ -1,6 +1,6 @@
 {
   configured_target: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'configured_target',
     hdrs: ['configured_target.hpp'],
     deps: [
@@ -14,7 +14,7 @@
   },
 
   result_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'result_map',
     hdrs: ['result_map.hpp'],
     deps: [
@@ -40,7 +40,7 @@
   },
 
   target_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'target_map',
     hdrs: ['target_map.hpp'],
     srcs: [
@@ -49,7 +49,7 @@
       'export.cpp',
       'target_map.cpp',
     ],
-    'private-hdrs': [
+    private_hdrs: [
       'built_in_rules.hpp',
       'export.hpp',
       'utils.hpp',
@@ -69,7 +69,7 @@
       '//src/buildtool/multithreading:async_map_consumer',
     ],
     stage: 'src/buildtool/build_engine/target_map',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/build_engine/analysed_target:graph_information',
       '//src/buildtool/build_engine/base_maps:entities_file',
@@ -111,7 +111,7 @@
   },
 
   target_map_testable_internals: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     tainted: ['test'],
     name: 'target_map_testable_internals',
     hdrs: ['utils.hpp'],
@@ -132,7 +132,7 @@
   },
 
   absent_target_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'absent_target_map',
     hdrs: ['absent_target_map.hpp'],
     srcs: ['absent_target_map.cpp'],
@@ -146,7 +146,7 @@
       '//src/utils/cpp:hash_combine',
     ],
     stage: 'src/buildtool/build_engine/target_map',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/build_engine/analysed_target:graph_information',
       '//src/buildtool/build_engine/base_maps:entity_name_data',

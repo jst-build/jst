@@ -1,11 +1,11 @@
 {
   execution_server: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'execution_server',
     hdrs: ['execution_server.hpp'],
     srcs: ['execution_server.cpp'],
     // uses deprecated RBEv2 fields to stay compatible with older clients
-    'private-cflags': ["-Wno-deprecated-declarations"],
+    private_cflags: ["-Wno-deprecated-declarations"],
     proto: [
       '@bazel_remote_apis//:remote_execution_proto',
       '@googleapis//:google_longrunning_operations_proto',
@@ -14,7 +14,7 @@
     stage: 'src/buildtool/execution_api/execution_service',
     deps: [
       'operation_cache',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '//src/buildtool/common:bazel_types',
       '//src/buildtool/execution_api/common:common',
@@ -25,7 +25,7 @@
       '//src/buildtool/storage:storage',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@json//:json',
       '@protoc//:libprotobuf',
@@ -38,21 +38,21 @@
       '//src/buildtool/storage:garbage_collector',
       '//src/utils/cpp:hex_string',
     ],
-    'private-ldflags': [
+    private_ldflags: [
       '-pthread',
       '-Wl,--whole-archive,-lpthread,--no-whole-archive',
     ],
   },
 
   ac_server: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'ac_server',
     hdrs: ['ac_server.hpp'],
     srcs: ['ac_server.cpp'],
     proto: ['@bazel_remote_apis//:remote_execution_proto'],
     stage: 'src/buildtool/execution_api/execution_service',
     deps: [
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '//src/buildtool/common:bazel_types',
       '//src/buildtool/execution_api/local:context',
@@ -60,7 +60,7 @@
       '//src/buildtool/storage:config',
       '//src/buildtool/storage:storage',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@json//:json',
       '//src/buildtool/common:common',
@@ -72,7 +72,7 @@
   },
 
   cas_server: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'cas_server',
     hdrs: ['cas_server.hpp'],
     srcs: ['cas_server.cpp'],
@@ -82,7 +82,7 @@
     ],
     stage: 'src/buildtool/execution_api/execution_service',
     deps: [
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '//src/buildtool/common:bazel_types',
       '//src/buildtool/execution_api/common:message_limits',
@@ -91,7 +91,7 @@
       '//src/buildtool/storage:config',
       '//src/buildtool/storage:storage',
     ],
-    'private-deps': [
+    private_deps: [
       'cas_utils',
       '@fmt//:fmt',
       '@json//:json',
@@ -105,7 +105,7 @@
   },
 
   server_implementation: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'server_implementation',
     hdrs: ['server_implementation.hpp'],
     srcs: ['server_implementation.cpp'],
@@ -116,7 +116,7 @@
       '//src/buildtool/execution_api/local:context',
       '//src/buildtool/execution_api/remote:context',
     ],
-    'private-deps': [
+    private_deps: [
       'ac_server',
       'bytestream_server',
       'capabilities_server',
@@ -124,7 +124,7 @@
       'execution_server',
       'operations_server',
       '@fmt//:fmt',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@json//:json',
       '//src/buildtool/auth:auth',
       '//src/buildtool/common:protocol_traits',
@@ -140,21 +140,21 @@
   },
 
   bytestream_server: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bytestream',
     hdrs: ['bytestream_server.hpp'],
     srcs: ['bytestream_server.cpp'],
     proto: ['@googleapis//:google_bytestream_proto'],
     stage: 'src/buildtool/execution_api/execution_service',
     deps: [
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '//src/buildtool/execution_api/local:context',
       '//src/buildtool/logging:logging',
       '//src/buildtool/storage:config',
       '//src/buildtool/storage:storage',
     ],
-    'private-deps': [
+    private_deps: [
       'cas_utils',
       '@fmt//:fmt',
       '@json//:json',
@@ -171,7 +171,7 @@
   },
 
   capabilities_server: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'capabilities_server',
     hdrs: ['capabilities_server.hpp'],
     srcs: ['capabilities_server.cpp'],
@@ -181,18 +181,18 @@
     ],
     stage: 'src/buildtool/execution_api/execution_service',
     deps: [
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '//src/buildtool/common:bazel_types',
       '//src/buildtool/crypto:hash_function',
       '//src/buildtool/execution_api/common:message_limits',
     ],
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/common:protocol_traits',
     ],
   },
 
   operation_cache: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'operation_cache',
     hdrs: ['operation_cache.hpp'],
     srcs: ['operation_cache.cpp'],
@@ -202,20 +202,20 @@
   },
 
   operations_server: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'operations_server',
     hdrs: ['operations_server.hpp'],
     srcs: ['operations_server.cpp'],
     deps: [
       'operation_cache',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '@protoc//:libprotobuf',
       '//src/buildtool/logging:logging',
     ],
     proto: ['@googleapis//:google_longrunning_operations_proto'],
     stage: 'src/buildtool/execution_api/execution_service',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/logging:log_level',
       '//src/utils/cpp:hex_string',
@@ -223,18 +223,18 @@
   },
 
   cas_utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'cas_utils',
     hdrs: ['cas_utils.hpp'],
     srcs: ['cas_utils.cpp'],
     stage: 'src/buildtool/execution_api/execution_service',
     deps: [
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '//src/buildtool/common:common',
       '//src/buildtool/storage:storage',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@gsl//:gsl',
       '//src/buildtool/common:protocol_traits',

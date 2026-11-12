@@ -1,9 +1,9 @@
 {
   path: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'path',
     srcs: ['path.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/utils/cpp:path',
       '//:catch-main',
@@ -12,10 +12,10 @@
   },
 
   path_rebase: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'path_rebase',
     srcs: ['path_rebase.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/utils/cpp:path_rebase',
       '//:catch-main',
@@ -24,10 +24,10 @@
   },
 
   file_locking: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'file_locking',
     srcs: ['file_locking.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/file_system:file_system_manager',
       '@src//src/utils/cpp:atomic',
@@ -35,14 +35,14 @@
       '//:catch-main',
     ],
     stage: 'test/utils/cpp',
-    'private-ldflags': ['-pthread'],
+    private_ldflags: ['-pthread'],
   },
 
   prefix: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'prefix',
     srcs: ['prefix.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/utils/cpp:prefix',
       '//:catch-main',
@@ -51,10 +51,10 @@
   },
 
   tmp_dir: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'tmp_dir',
     srcs: ['tmp_dir.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/file_system:file_system_manager',
       '@src//src/utils/cpp:tmp_dir',
@@ -64,10 +64,10 @@
   },
 
   incremental_reader: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'incremental_reader',
     srcs: ['incremental_reader.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/storage:config',
       '@src//src/utils/cpp:expected',

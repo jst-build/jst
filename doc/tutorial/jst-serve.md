@@ -333,11 +333,11 @@ Our `repos.json` at this stage reads:
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults"
+      "target_root": "tutorial-config"
     },
     "tutorial": {
       "repository": {
@@ -349,10 +349,10 @@ Our `repos.json` at this stage reads:
         "format": "fmtlib"
       }
     },
-    "tutorial-defaults": {
+    "tutorial-config": {
       "repository": {
         "type": "file",
-        "path": "./tutorial-defaults",
+        "path": "./tutorial-config",
         "pragma": {"to_git": true}
       }
     },
@@ -403,7 +403,7 @@ What this diagram showcases is that for the `"fmt"` target
   ensure that the client never has to fetch this repository locally.
 - the target description is provided by repository `"fmt-targets-layer"`, made
   content-defined by the `"to_git"` pragma and available locally in the Git
-  checkout `./tutorial-defaults`. What makes `jst serve` more than a simple
+  checkout `./tutorial-config`. What makes `jst serve` more than a simple
   dependency manager is that it allows for the target description to be changed
   locally and dispatch a build of a target without ever having to have the
   source code.
@@ -581,11 +581,11 @@ We are now ready to see how this setup works. At this point the `repos.json` is
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults"
+      "target_root": "tutorial-config"
     },
     "tutorial": {
       "repository": {
@@ -597,10 +597,10 @@ We are now ready to see how this setup works. At this point the `repos.json` is
         "format": "fmtlib"
       }
     },
-    "tutorial-defaults": {
+    "tutorial-config": {
       "repository": {
         "type": "file",
-        "path": "./tutorial-defaults",
+        "path": "./tutorial-config",
         "pragma": {"to_git": true}
       }
     },
@@ -734,11 +734,11 @@ removing any `"absent"` pragma fields
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults"
+      "target_root": "tutorial-config"
     },
     "tutorial": {
       "repository": {
@@ -750,10 +750,10 @@ removing any `"absent"` pragma fields
         "format": "fmtlib"
       }
     },
-    "tutorial-defaults": {
+    "tutorial-config": {
       "repository": {
         "type": "file",
-        "path": "./tutorial-defaults",
+        "path": "./tutorial-config",
         "pragma": {"to_git": true}
       }
     },

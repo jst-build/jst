@@ -1,6 +1,6 @@
 {
   traverser: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'traverser',
     hdrs: ['traverser.hpp'],
     deps: [

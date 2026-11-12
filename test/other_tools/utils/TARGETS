@@ -1,10 +1,10 @@
 {
   curl_usage_install: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     tainted: ['test'],
     name: 'curl_usage_install',
     srcs: ['curl_usage.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/file_system:file_system_manager',
       '@src//src/other_tools/utils:curl_context',
@@ -25,10 +25,10 @@
   },
 
   curl_url: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'curl_url',
     srcs: ['curl_url.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/other_tools/utils:curl_url_handle',
       '//:catch-main',

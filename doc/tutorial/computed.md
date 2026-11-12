@@ -33,7 +33,6 @@ separate the infrastructure files from the sources, we add the generator as
 ```{.python srcname="utils/generate.py"}
 #!/usr/bin/env python3
 
-import json
 import sys
 
 name = sys.argv[1]
@@ -43,26 +42,31 @@ if len(sys.argv) > 2:
     with open(sys.argv[2]) as f:
         deps = f.read().splitlines()
 
-target = {"type": ["@", "rules", "CC", "library"],
-          "name": [name],
-          "hdrs": [["GLOB", None, "*.hpp"]],
-          "srcs": [["GLOB", None, "*.cpp"]],
-          "stage": [name],
-          }
-if deps:
-    target["deps"] = [[x, ""] for x in deps]
+# references to the default target "" of each dependency's module
+refs = ", ".join(f"'//{dep}:\"\"'" for dep in deps)
 
-targets = {"": target}
-
+# the target file in jstlang (literal braces are doubled in the f-string)
 with open("TARGETS", "w") as f:
-    json.dump(targets, f)
-    f.write("\n")
+    f.write(f"""\
+{{
+  '': {{
+    type: '@rules//cc:library',
+    name: '{name}',
+    hdrs: [jst.glob('*.hpp')],
+    srcs: [jst.glob('*.cpp')],
+    deps: [{refs}],
+    stage: '{name}',
+  }},
+}}
+""")
 ```
 
 A `TARGETS` file has to be created for every directory containing
 files (and not just other directories). Additionally, there needs to be
 an exported top-level target staging all those files. This can
 be implemented by another script, say `utils/call-generator-targets.py`.
+As its target file needs no `jst` functions, it can simply be written as
+JSON, which is valid jstlang, with references as plain strings.
 
 ```{.python srcname="utils/call-generator-targets.py"}
 #!/usr/bin/env python3
@@ -81,8 +85,8 @@ for root, dirs, files in os.walk("."):
         deps_name = os.path.join(root, "deps")
         entry = {"type": "generic",
                  "outs": ["TARGETS"],
-                 "deps": ([["@", "utils", "", "generate.py"]]
-                          + ([["", deps_name]] if with_deps else [])),
+                 "deps": (["@utils//:generate.py"]
+                          + ([":" + deps_name] if with_deps else [])),
                  "cmds": ["./generate.py " + os.path.normpath(root)
                           + (" " + deps_name if with_deps else "")]}
         targets[target_name] = entry
@@ -183,13 +187,13 @@ build the target files we want.
 $ jst build --main 'src target tasks description' -p
 INFO: Found 3 repositories involved
 INFO: Repository "src target tasks description" depends on 1 top-level computed roots
-INFO: Requested target 'src target tasks description//:""' with config: {}
+INFO: Requested target '@src target tasks description//:""' with config: {}
 INFO: Export targets found: 0 cached, 1 uncached, 0 not eligible for caching
 INFO: Discovered 1 actions, 0 tree overlays, 0 trees, 0 blobs
-INFO: Processed 1 actions, 0 cache hits.
 INFO: Artifacts built, logical paths are:
-        TARGETS [68336b9823a86d0f64a5a79990c6b171d4f6523b:434:f]
-{"": {"target": "stage", "type": "export"}, "lib ./bar": {"cmds": ["./generate.py bar ./bar/deps"], "deps": [["@", "utils", "", "generate.py"], ["", "./bar/deps"]], "outs": ["TARGETS"], "type": "generic"}, "lib ./foo": {"cmds": ["./generate.py foo"], "deps": [["@", "utils", "", "generate.py"]], "outs": ["TARGETS"], "type": "generic"}, "stage": {"files": {"bar/TARGETS": "lib ./bar", "foo/TARGETS": "lib ./foo"}, "type": "install"}}
+        TARGETS [d3bdb5a4e100351af39109914638601fb94a0a50:407:f]
+INFO: Processed 1 actions in 0.0s (0 cache hits).
+{"": {"target": "stage", "type": "export"}, "lib ./bar": {"cmds": ["./generate.py bar ./bar/deps"], "deps": ["@utils//:generate.py", ":./bar/deps"], "outs": ["TARGETS"], "type": "generic"}, "lib ./foo": {"cmds": ["./generate.py foo"], "deps": ["@utils//:generate.py"], "outs": ["TARGETS"], "type": "generic"}, "stage": {"files": {"bar/TARGETS": "lib ./bar", "foo/TARGETS": "lib ./foo"}, "type": "install"}}
 INFO: Backing up artifacts of 1 export targets
 ```
 
@@ -266,7 +270,7 @@ Therefore, our final repository description looks as follows.
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       }
@@ -280,48 +284,59 @@ wrote in `src/bar/deps` is honored. With increased log level we can also see
 hints on the computation of the computed roots.
 
 ```shell
-$ jst analyse --log-limit 4 bar ''
+$ jst analyse --log-limit 4 '//bar:""'
 INFO: Found 8 repositories involved
 INFO: Repository "" depends on 1 top-level computed roots
-PERF: Export target ['src target tasks description//:""',{}] taken from cache: [52dd0203238644382280dc9ae79c75d1f7e5adf1:120:f] -> [79a4114597a03d82acfd95a5f95f0d22c6f09ccb:582:f]
-PERF: Root ['src target tasks description//:""',{}] evaluated to e5dfc10a073e3e101a256bc38fae67ec234afccb, log aa803f1f445bfe20826495e33252ea02c4c1d7e0
-PERF: Export target ['src target build//:""',{}] registered for caching: [309aac8800c83359aa900b7368b25b03bb343110:120:f]
-PERF: Root ['src target build//:""',{}] evaluated to db732bc9b76cb485970795dad3de7941567f4caa, log c33eb0167ccd7b5b3b8db51657d0d80885c61f98
-INFO: Requested target '""//bar:""' with config: {}
-INFO: Result of target ['""//bar:""',{}]: {
+PERF: Export target '@src target tasks description//:""' taken from cache: [9f1b119a221f31c7203c4f7b63e9c100f136c8d0:120:f] -> [24666fce5a8e614ab5cabf6324f8a38cd70fd7f0:582:f]
+PERF: Root ['@src target tasks description//:""',{}] evaluated to be8c2c5f6babb3110e599739a7ba86e43a801693, log ec9cc96288d27291ed788d1967f4aeefd710f1ed
+PERF: Export target '@src target build//:""' registered for caching: [f287cc11e86e18a7bcc0fbd7a8ee7df54ae71df2:120:f]
+PERF: Root ['@src target build//:""',{}] evaluated to cb7fd75456853142191efdd3a80818700bb71603, log 9808456a839beb94d8e90f530d68586935335b30
+INFO: Requested target '@""//bar:""' with config: {}
+INFO: Result of target ['@""//bar:""',{}]: {
         "artifacts": {
           "bar/libbar.a": {"data":{"id":"081122c668771bb09ef30b12687c6f131583506714a992595133ab9983366ce7","path":"work/bar/libbar.a"},"type":"ACTION"}
         },
         "provides": {
-          "compile-args": [
+          "compile_args": [
           ],
-          "compile-deps": {
+          "compile_deps": {
             "foo/foo.hpp": {"data":{"path":"foo/foo.hpp","repository":""},"type":"LOCAL"}
           },
-          "debug-hdrs": {
+          "debug_hdrs": {
           },
-          "debug-srcs": {
+          "debug_srcs": {
           },
-          "dwarf-pkg": {
+          "dwarf_pkg": {
           },
-          "link-args": [
+          "link_args": [
             "bar/libbar.a",
             "foo/libfoo.a"
           ],
-          "link-deps": {
+          "link_cxx": true,
+          "link_deps": {
             "foo/libfoo.a": {"data":{"id":"613a6756639b7fac44a698379581f7ac9113536f95722e4180cae3af45befeb9","path":"work/foo/libfoo.a"},"type":"ACTION"}
           },
           "lint": [
           ],
+          "own_archive_ids": {
+            "bar/libbar.a": true
+          },
           "package": {
-            "cflags-files": {},
-            "ldflags-files": {},
-            "name": "bar"
+            "cflags_files": {},
+            "ldflags_files": {},
+            "name": "bar",
+            "version": null
           },
-          "run-libs": {
+          "public_archive_ids": {
+            "bar/libbar.a": true,
+            "foo/libfoo.a": true
           },
-          "run-libs-args": [
-          ]
+          "run_libs": {
+          },
+          "run_libs_args": [
+          ],
+          "static_lib_contents": {
+          }
         },
         "runfiles": {
           "bar/bar.hpp": {"data":{"path":"bar/bar.hpp","repository":""},"type":"LOCAL"}
@@ -350,20 +365,19 @@ $ git add . && git commit -m 'New library baz'
 
 After that, we can immediately build the new library.
 ```shell
-$ jst build --log-limit 4 baz ''
+$ jst build --log-limit 4 '//baz:""'
 INFO: Found 8 repositories involved
 INFO: Repository "" depends on 1 top-level computed roots
-PERF: Export target ['src target tasks description//:""',{}] registered for caching: [02e0545e14758f7fe08a90b56cbfae2e12bdd51e:120:f]
-PERF: Root ['src target tasks description//:""',{}] evaluated to 43a0b068d6065519061b508a22725c50e68279be, log bf4cc2d0d803bcff78bd7e4e835440467f3a3674
-PERF: Export target ['src target build//:""',{}] registered for caching: [00c234393fc6986c308c16d6847ed09e79282097:120:f]
-PERF: Root ['src target build//:""',{}] evaluated to 739a4750d43328ad9c6ff7d9445246a6506368fd, log 51525391c622a398b5190adee07c9de6338d56ba
-INFO: Requested target '""//baz:""' with config: {}
+PERF: Export target '@src target tasks description//:""' registered for caching: [5233ef720fe9db00ddff2b53e9ad1ca916941249:120:f]
+PERF: Root ['@src target tasks description//:""',{}] evaluated to fc0fc26a09f9a562014f5e440ff653f23b9725e5, log a3aa4d19dfe11d1a14c2cd12709c90f4b10c846d
+PERF: Export target '@src target build//:""' registered for caching: [a6f9cc8756d21f6dfc577fa50f231d4ccdcf8c05:120:f]
+PERF: Root ['@src target build//:""',{}] evaluated to 2037fd2345efdb4fc5bb1c32cf6fb11f0a1fecb5, log 6c9c61fffb8f7fb34e9a4036c67a3c5a691e72c8
+INFO: Requested target '@""//baz:""' with config: {}
 INFO: Discovered 6 actions, 0 tree overlays, 3 trees, 0 blobs
-INFO: Processed 2 actions, 0 cache hits.
 INFO: Artifacts built, logical paths are:
-        baz/libbaz.a [c6eb3219ec0b1017f242889327f9c2f93a316546:1060:f]
+        baz/libbaz.a [48a5c76db6e39397d9f2f1be1f9a38b93fe3a506:1060:f]
       (1 runfiles omitted.)
-INFO: Target tainted ["test"].
+INFO: Processed 2 actions in 0.0s (0 cache hits).
 ```
 
 Obviously, the tree structure has changed, so the `"src target tasks

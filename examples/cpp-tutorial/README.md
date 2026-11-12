@@ -63,14 +63,14 @@ support different fields. Please consider the following example:
 ``` jsonnet
 {
   example: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: [/* binary name */],
     srcs: [/* C++ sources */],
   },
 }
 ```
 
-The target with name `example` uses the rule [`//CC:binary`](https://github.com/jst-build/rules-cc#rule-cc-binary) from repository
+The target with name `example` uses the rule [`//cc:binary`](https://github.com/jst-build/rules-cc#rule-ccbinary) from repository
 `rules`, which is used to build executable binaries from C++ sources. This rule
 supports the additional fields `name`, `srcs`, and many more.
 
@@ -167,14 +167,14 @@ the binary target in the `src/TARGETS` file.
 ``` jsonnet
 {
   helloworld: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'helloworld',
     srcs: ['helloworld.cpp'],
   },
 }
 ```
 
-The target `helloworld` uses the rule [`//CC:binary`](https://github.com/jst-build/rules-cc#rule-cc-binary) from `rules` and
+The target `helloworld` uses the rule [`//cc:binary`](https://github.com/jst-build/rules-cc#rule-ccbinary) from `rules` and
 specifies the binary `name` and the `srcs` to use.
 
 Use subcommand `build` to build the binary:
@@ -233,10 +233,10 @@ The full list of variables supported by the imported toolchain can be obtained
 from the [General Configuration](https://github.com/jst-build/toolchains-cc/blob/system/README.md#general-configuration) section of the toolchain repository.
 
 One of the supported variables is `DEBUG`, which is not set by default. Setting
-it to a non-empty map will result in a debug build.
+it (to `true`) will result in a debug build.
 
 ```sh
-$ jst build //src:helloworld -DDEBUG='{"ENABLE":true}' -v
+$ jst build //src:helloworld -DDEBUG -v
 ```
 
 The `-v` flag shows that the compile command now contains debug flags
@@ -294,14 +294,14 @@ description in file `src/TARGETS`:
 ``` jsonnet
 {
   helloworld: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'helloworld',
     srcs: ['helloworld.cpp'],
-    'private-deps': ['libgreet'],   // same as '//src:libgreet'
+    private_deps: ['libgreet'],   // same as '//src:libgreet'
   },
 
   libgreet: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'greet',    // produces libgreet.a
     hdrs: ['greet.hpp'],
     srcs: ['greet.cpp'],
@@ -310,10 +310,10 @@ description in file `src/TARGETS`:
 }
 ```
 
-The target `libgreet` uses the rule [`//CC:library`](https://github.com/jst-build/rules-cc#rule-cc-library)
+The target `libgreet` uses the rule [`//cc:library`](https://github.com/jst-build/rules-cc#rule-cclibrary)
 from binding `rules` to produce the static library `libgreet.a`. To link the
 `helloworld` binary with this library, you only need to add the library target
-to the private dependencies specified in the field `private-deps`.
+to the private dependencies specified in the field `private_deps`.
 
 Build the `helloworld` binary again.
 
@@ -373,26 +373,29 @@ repository as a binding for rules.
 
 Now run `jst lock` to apply these changes to the `repos.json` lock-file.
 
-The actual C/C++ settings are defined in target `defaults` of submodule `CC` in
-the project's own rules target root: `config/CC/TARGETS`.
+The actual C/C++ settings are defined in the target `cc_opts` of the project's
+own rules target root, in the single file `config/TARGETS`.
 
 ``` jsonnet
 // Project flags, common for C and C++
 local common_flags = ['-Wall', '-Werror', '-pedantic'];
 
 {
-  defaults: {
-    type: '//CC:defaults',
-    base: '@base//CC:defaults',
-    ADD_CFLAGS: ['-std=c11'] + common_flags,
-    ADD_CXXFLAGS: ['-std=c++14'] + common_flags,
+  cc_opts: {
+    type: '//cc:options',
+    base: '@base//:cc_opts',
+    add_cflags: ['-std=c11'] + common_flags,
+    add_cxxflags: ['-std=c++14'] + common_flags,
   },
 }
 ```
 
-This target uses the rule [`//CC:defaults`](https://github.com/jst-build/rules-cc#rule-cc-defaults)
-to inherit the toolchain settings from `base//CC:defaults` and extend them with
-project-wide compile flags using the fields `ADD_CFLAGS` and `ADD_CXXFLAGS`.
+This target uses the rule [`//cc:options`](https://github.com/jst-build/rules-cc#rule-ccoptions)
+to inherit the toolchain settings from `@base//:cc_opts` and extend them with
+project-wide compile flags using the fields `add_cflags` and `add_cxxflags`.
+All C/C++ rules take their options from the target `cc_opts`; other parts of the
+rules have options targets of their own (e.g., `sh_opts` for the shell options),
+which only need to be defined if rules using them are used.
 
 Now build the `helloworld` target again with the verbose flag `-v`.
 
@@ -468,8 +471,8 @@ to define which strings their targets are tainted with.
 The [C/C++ rule set](https://github.com/jst-build/rules-cc) supports two
 types of test rules:
 
-1. *Binary test* rule [`//CC/test:test`](https://github.com/jst-build/rules-cc#rule-cctest-test) for testing native libraries
-2. *Shell test* rule [`//shell/test:script`](https://github.com/jst-build/rules-cc#rule-shelltest-script) for running shell tests
+1. *Binary test* rule [`//cc/test:test`](https://github.com/jst-build/rules-cc#rule-cctesttest) for testing native libraries
+2. *Shell test* rule [`//shell/test:script`](https://github.com/jst-build/rules-cc#rule-shelltestscript) for running shell tests
 
 The test report produced by these rules will contain the artifacts `result`,
 `stderr`, `stdout`, `time-start`, and `time-stop`.
@@ -481,10 +484,10 @@ Let's create a binary test for the `libgreet` library in `test/TARGETS`.
 ``` jsonnet
 { // ...
   test_libgreet: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'libgreet',
     srcs: ['test_libgreet.cpp'],
-    'private-deps': [
+    private_deps: [
       '//src:libgreet',
     ],
   },
@@ -504,8 +507,17 @@ $ jst build //test:test_libgreet -P stdout
 
 From the output you should see that the test was run successfully.
 
-> Note: you need to create a module in `config/CC/test/TARGETS` to run
-> the toolchain's test launchers.
+> Note: tests also use the shell options, so you need to add the target
+> `sh_opts` to `config/TARGETS`, inheriting the toolchain's shell options:
+>
+> ``` jsonnet
+> { // ...
+>   sh_opts: {
+>     type: '//shell:options',
+>     base: '@base//:sh_opts',
+>   },
+> }
+> ```
 
 Now try to change the `test_libgreet.cpp` source file to produce a test failure
 and trigger a rebuild. You should see a warning about *failed artifacts* that
@@ -531,7 +543,8 @@ Let's create the shell test for the `helloworld` binary in `test/TARGETS`.
 
 Shell tests contain no sources but a shell script, specified via field `test`.
 The shebang of this script will be ignored. Instead, it will be run with the
-default shell configured in `config/shell/TARGETS` (typically `/bin/sh`).
+default shell configured by the target `sh_opts` in `config/TARGETS`
+(typically `/bin/sh`).
 For building the report, the test has access to the artifacts produced by the
 targets listed as dependencies in field `deps`, the binary target
 `//src:helloworld`.
@@ -544,12 +557,9 @@ $ jst build //test:test_helloworld -P stdout
 
 From the output you should see that the test was run successfully.
 
-> Note: you need to create a module in `config/shell/test/TARGETS` to run
-> the toolchain's test launchers.
-
 ### Define a test suite
 
-To not run every test individually, the rule [`//test:suite`](https://github.com/jst-build/rules-cc#rule-test-suite)
+To not run every test individually, the rule [`//test:suite`](https://github.com/jst-build/rules-cc#rule-testsuite)
 can be used to combine multiple tests in a single target, the test suite.
 
 Let's create the test suite target `ALL`:
@@ -665,14 +675,12 @@ Now the `libgreet` target can access the top-level target `fmt` from
 ``` jsonnet
 { // ...
   libgreet: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     arguments_config: ['BUILD_SHARED', 'USE_FMTLIB'],
     name: 'greet',    // produces libgreet.[a|so]
     shared: $BUILD_SHARED,
-    'private-cflags':
-      if $USE_FMTLIB then ['-DUSE_FMTLIB'],
-    'private-deps':
-      if $USE_FMTLIB then ['@fmtlib//:fmt'],
+    private_cflags: if $USE_FMTLIB then ['-DHAVE_FMTLIB'],
+    private_deps: if $USE_FMTLIB then ['@fmtlib//:fmt'],
     hdrs: ['greet.hpp'],
     srcs: ['greet.cpp'],
     stage: 'greet',   // prefix used for public headers
@@ -681,8 +689,8 @@ Now the `libgreet` target can access the top-level target `fmt` from
 ```
 
 The target `libgreet` was modified to honor the configuration variable
-`USE_FMTLIB` (see `arguments_config`). If set, additional `private-cflags` and
-`private-deps` are specified. Try building `helloworld` with this variable:
+`USE_FMTLIB` (see `arguments_config`). If set, additional `private_cflags` and
+`private_deps` are specified. Try building `helloworld` with this variable:
 
 ``` sh
 $ jst build //src:helloworld -DUSE_FMTLIB -v
@@ -750,7 +758,7 @@ The last missing piece is providing the target description in file
 ``` jsonnet
 {
   gtest_main: {
-    type: '@rules//CC/foreign/cmake:library',
+    type: '@rules//cc/foreign/cmake:library',
     arguments_config: ['DEBUG'],
     name: 'gtest_main',
     project: [jst.tree('.')],
@@ -761,12 +769,12 @@ The last missing piece is providing the target description in file
     ],
     out_libs: ['libgtest_main.a', 'libgtest.a'],
     out_hdr_dirs: ['gtest'],
-    'pkg-config': ['gtest.pc'],
+    pkg_config: ['gtest.pc'],
   },
 }
 ```
 
-As googletest is a CMake project, the rule [`//CC/foreign/cmake:library`](https://github.com/jst-build/rules-cc#rule-ccforeigncmake-library) is used.
+As googletest is a CMake project, the rule [`//cc/foreign/cmake:library`](https://github.com/jst-build/rules-cc#rule-ccforeigncmakelibrary) is used.
 As a project directory, we specify the entire local tree `"."`. Depending on
 the `DEBUG` variable, slightly different CMake defines are used. The output
 artifacts collected for this target are the libraries `libgtest_main.a` and
@@ -851,12 +859,12 @@ Please see the top-level `TARGETS` file.
 ``` jsonnet
 { // ...
   APPS: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['helloworld'],
   },
 
   LIBS: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['libgreet'],
   },
 
@@ -871,7 +879,7 @@ Please see the top-level `TARGETS` file.
 }
 ```
 
-The install targets `APPS` and `LIBS` use the rule [`//CC:install-with-deps`](https://github.com/jst-build/rules-cc#rule-cc-install-with-deps)
+The install targets `APPS` and `LIBS` use the rule [`//cc:install_with_deps`](https://github.com/jst-build/rules-cc#rule-ccinstall_with_deps)
 to install the export targets listed in the field `targets`, including their
 required transitive dependencies.
 

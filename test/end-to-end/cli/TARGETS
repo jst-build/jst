@@ -79,7 +79,7 @@
   },
 
   'git cas fallback': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'git-cas-fallback',
     test: 'git-cas-fallback.sh',
     deps: [

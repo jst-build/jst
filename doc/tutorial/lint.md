@@ -32,11 +32,11 @@ INFO: Result of target ['@tutorial//:helloworld',{"LINT":true}]: {
           "helloworld": {"data":{"id":"1154ef311dff82653bc6a1a92bfc6152bc116cb86652b4b5218385fe39054391","path":"work/helloworld"},"type":"ACTION"}
         },
         "provides": {
-          "debug-hdrs": {
+          "debug_hdrs": {
           },
-          "debug-srcs": {
+          "debug_srcs": {
           },
-          "dwarf-pkg": {
+          "dwarf_pkg": {
           },
           "lint": [
             {"id":"aec2651a9f3b869554e3a2e5cc3ab85d86610a79aae388a4f7839396dc2167d2","type":"NODE"},
@@ -46,7 +46,7 @@ INFO: Result of target ['@tutorial//:helloworld',{"LINT":true}]: {
           "package": {
             "to_bin": true
           },
-          "run-libs": {
+          "run_libs": {
           }
         },
         "runfiles": {
@@ -73,8 +73,8 @@ INFO: Target nodes of target '@tutorial//:helloworld':
       },
       "provides": {
         "cmd": ["c++","-O2","-Wall","-I","work","-isystem","include","-E","work/greet/greet.hpp"],
-        "direct deps artifact names": ["include/fmt","work/greet/greet.hpp"],
-        "extra outs": [],
+        "direct_inputs": ["include/fmt","work/greet/greet.hpp"],
+        "extra_outputs": [],
         "src": "work/greet/greet.hpp"
       },
       "runfiles": {
@@ -101,8 +101,8 @@ INFO: Target nodes of target '@tutorial//:helloworld':
       },
       "provides": {
         "cmd": ["c++","-O2","-Wall","-I","work","-isystem","include","-c","work/main.cpp","-o","work/main.o"],
-        "direct deps artifact names": ["include/greet/greet.hpp"],
-        "extra outs": [],
+        "direct_inputs": ["include/greet/greet.hpp"],
+        "extra_outputs": [],
         "src": "work/main.cpp"
       },
       "runfiles": {
@@ -136,8 +136,8 @@ INFO: Target nodes of target '@tutorial//:helloworld':
       },
       "provides": {
         "cmd": ["c++","-O2","-Wall","-I","work","-isystem","include","-c","work/greet/greet.cpp","-o","work/greet/greet.o"],
-        "direct deps artifact names": ["include/fmt","work/greet/greet.hpp"],
-        "extra outs": [],
+        "direct_inputs": ["include/fmt","work/greet/greet.hpp"],
+        "extra_outputs": [],
         "src": "work/greet/greet.cpp"
       },
       "runfiles": {
@@ -167,7 +167,7 @@ As for every rule, the details can be obtained with the `describe`
 subcommand.
 
 ``` sh
-$ jst describe --main rules-cc --rule lint targets
+$ jst describe --main rules-cc --rule //lint:targets
 INFO: Found 2 repositories involved
  | Run a given linter on the lint information provided by the given targets.
 ...
@@ -304,16 +304,25 @@ Now we can define our lint target.
 ...
 ```
 
-Like most rules, the lint rules also have a `"defaults"` target,
-which allows `PATH` to be set appropriately for all lint actions.
-This can be useful if the linters are installed in a non-standard
-directory.
+The lint rules have no options target of their own; their actions run
+with the `path` of the C/C++ options `cc_opts`, followed by the one of
+the shell options `sh_opts`. This allows `PATH` to be set appropriately
+for all lint actions, which can be useful if the linters are installed
+in a non-standard directory, e.g., `/opt/lint/bin`. To do so, we add that
+directory to the shell options in `tutorial-config/TARGETS`
+
+``` {.jsonnet srcname="tutorial-config/TARGETS"}
+{
+  ...
+  sh_opts: {type: '//shell:options', path: ['/opt/lint/bin']},
+}
+```
+
+and commit the change.
 
 ``` sh
-$ mkdir -p tutorial-defaults/lint
-$ echo '{"defaults": {"type": "defaults", "PATH": ["'"${TOOLCHAIN_PATH}"'"]}}' > tutorial-defaults/lint/TARGETS
-$ git add tutorial-defaults
-$ git commit -m 'add lint defaults'
+$ git add tutorial-config
+$ git commit -m 'add lint tool path'
 ```
 
 We can now build our lint report in the same way as any test report.

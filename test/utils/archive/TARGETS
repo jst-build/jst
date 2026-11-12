@@ -1,9 +1,9 @@
 {
   archive_usage: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'archive_usage',
     srcs: ['archive_usage.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//:libarchive',
       '@src//src/buildtool/file_system:file_system_manager',

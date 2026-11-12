@@ -40,7 +40,7 @@ def run_lint(src: str, cmd: List[str]) -> int:
 
     direct: List[str] = []
     with open(META) as f:
-        direct = json.load(f)["direct deps artifact names"]
+        direct = json.load(f)["direct_inputs"]
 
     include_dirs: List[str] = []
     for i in range(len(cmd)):

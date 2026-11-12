@@ -1,9 +1,9 @@
 {
   install_cas: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'install_cas',
     srcs: ['install_cas.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/common:common',
       '@src//src/buildtool/crypto:hash_function',

@@ -10,7 +10,7 @@ required build description via an overlay layer without the need to
 touch the original code base. This mechanism is independent of the
 actual *jst-build* description eventually used, and the latter might
 well be a
-[rule calling a foreign buildsystem](https://github.com/jst-build/rules-cc#rule-ccforeigncmake-library).
+[rule calling a foreign buildsystem](https://github.com/jst-build/rules-cc#rule-ccforeigncmakelibrary).
 In this section, however, we describe the cleaner approach of providing
 a native build description.
 
@@ -91,7 +91,7 @@ description in `src/TARGETS` will look like this:
 ``` {.jsonnet srcname="fmt-layer/src/TARGETS"}
 {
   fmt: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'fmt',
     hdrs: ['//include/fmt:hdrs'],
     srcs: ['format.cc', 'os.cc'],
@@ -152,11 +152,11 @@ additional binding `"format"` for it:
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults"
+      "target_root": "tutorial-config"
     },
     "tutorial": {
       "repository": {
@@ -168,10 +168,10 @@ additional binding `"format"` for it:
         "format": "fmtlib"
       }
     },
-    "tutorial-defaults": {
+    "tutorial-config": {
       "repository": {
         "type": "file",
-        "path": "./tutorial-defaults"
+        "path": "./tutorial-config"
       }
     },
     "fmt-targets-layer": {
@@ -200,12 +200,12 @@ in `greet/TARGETS`:
 ``` {.jsonnet srcname="greet/TARGETS"}
 {
   greet: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'greet',
     hdrs: ['greet.hpp'],
     srcs: ['greet.cpp'],
     stage: 'greet',
-    'private-deps': ['@format//:fmt'],
+    private_deps: ['@format//:fmt'],
   },
 }
 ```
@@ -260,20 +260,20 @@ To make use of high-level target caching for exported targets, we need
 to ensure that all inputs to an export target are transitively
 content-fixed. This is automatically the case for `"type":"git"`
 repositories. However, the `libfmt` repository also depends on
-`"rules-cc"`, `"tutorial-defaults"`, and `"fmt-target-layer"`. As the
+`"rules-cc"`, `"tutorial-config"`, and `"fmt-target-layer"`. As the
 latter two are `"type":"file"` repositories, they must be put under Git
 versioning first:
 
 ``` sh
 $ git init .
-$ git add tutorial-defaults fmt-layer
+$ git add tutorial-config fmt-layer
 $ git commit -m "fix compile flags and fmt targets layer"
 [master (root-commit) 0337c65] fix compile flags and fmt targets layer
  4 files changed, 37 insertions(+)
  create mode 100644 fmt-layer/TARGETS
  create mode 100644 fmt-layer/include/fmt/TARGETS
  create mode 100644 fmt-layer/src/TARGETS
- create mode 100644 tutorial-defaults/CC/TARGETS
+ create mode 100644 tutorial-config/TARGETS
 ```
 
 Note that `rules-cc` is already under Git versioning.
@@ -290,11 +290,11 @@ be set for them in `repos.json`:
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults"
+      "target_root": "tutorial-config"
     },
     "tutorial": {
       "repository": {
@@ -306,10 +306,10 @@ be set for them in `repos.json`:
         "format": "fmtlib"
       }
     },
-    "tutorial-defaults": {
+    "tutorial-config": {
       "repository": {
         "type": "file",
-        "path": "./tutorial-defaults",
+        "path": "./tutorial-config",
         "pragma": {"to_git": true}
       }
     },
@@ -411,11 +411,11 @@ example, the following `repos.json` defines the overlay
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults"
+      "target_root": "tutorial-config"
     },
     "tutorial": {
       "repository": {
@@ -427,10 +427,10 @@ example, the following `repos.json` defines the overlay
         "format": "fmtlib"
       }
     },
-    "tutorial-defaults": {
+    "tutorial-config": {
       "repository": {
         "type": "file",
-        "path": "./tutorial-defaults",
+        "path": "./tutorial-config",
         "pragma": {"to_git": true}
       }
     },
@@ -509,11 +509,11 @@ staging mechanism the logical repository it belongs to is rooted in the
 ``` {.jsonnet srcname="etc/import.prebuilt/TARGETS.fmt"}
 {
   fmt: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'fmt',
     stage: 'fmt',
     hdrs: [jst.tree('.')],
-    'private-ldflags': ['-lfmt'],
+    private_ldflags: ['-lfmt'],
   },
 }
 ```
@@ -526,7 +526,7 @@ and the actual packaging-build version of `libfmt`, as provided in
 
 ``` {.jsonnet srcname="etc/import.pkgconfig/TARGETS.fmt"}
 {
-  fmt: {type: '@rules//CC/pkgconfig:system_library', name: 'fmt'},
+  fmt: {type: '@rules//cc/pkgconfig:system_library', name: 'fmt'},
 }
 ```
 

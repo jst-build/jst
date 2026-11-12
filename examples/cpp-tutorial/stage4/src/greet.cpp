@@ -1,6 +1,6 @@
 #include "greet/greet.hpp"
 
-#ifdef USE_FMTLIB
+#ifdef HAVE_FMTLIB
 #include <fmt/format.h>
 #else
 #include <sstream>
@@ -9,7 +9,7 @@
 std::string greet(std::string const &name) {
   auto greeting = "Hello";
 
-#ifdef USE_FMTLIB
+#ifdef HAVE_FMTLIB
   return fmt::format("{} {}!", greeting, name);
 #else
   std::ostringstream out{};

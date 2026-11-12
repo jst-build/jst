@@ -1,20 +1,23 @@
-local common = import '@rules//expressions.jst';
+local types = import '@rules//types.jst';
+
+
+// Module: end-to-end tests of jst.
 
 // Run the test script, staged as test.sh, together with the implicit
-// remote-execution (and serve) endpoint started by the runner.
-local test_action(name, test_type_name, test_sh, data, extra_infra, keep, keep_dirs, transition, test_remote_execution, uses_serve, attempt=null) =
+// remote-execution (and serve) endpoint started by the runner; return the
+// test results as artifact map.
+local test_run_artifacts(name, test_type_name, test_sh, data, extra_infra, keep, keep_dirs, transition, test_remote_execution, uses_serve, attempt=null) =
   local test_env = jst.env('TEST_ENV', default={});
   local timeout_scale = jst.env('TIMEOUT_SCALE', default=1.0);
-  local runner = common.stage_singleton_field(
-    fieldname='runner',
+  local runner = types.Dependencies(
+    ['runner'],
     transition=transition,
-    location='runner',
-  );
-  local just = common.field_artifacts(fieldname='just', transition=transition);
+  ).single_artifact('runner');
+  local just = types.Dependencies(['just'], transition=transition).artifacts();
   local deps = jst.make_tree(
     jst.union(
-      common.field_runfiles_list(fieldname='deps', transition=transition)
-      + common.field_artifacts_list(fieldname='deps', transition=transition),
+      types.Dependencies(['deps'], transition=transition).runfiles_list()
+      + types.Dependencies(['deps'], transition=transition).artifacts_list(),
       disjoint=true,
       msg='Field "deps" has to stage in a conflict free way',
     ),
@@ -106,9 +109,9 @@ local test_action(name, test_type_name, test_sh, data, extra_infra, keep, keep_d
       ),
     );
 
-// Result of a single run of the test, see test_action.
+// Result of a single run of the test, see test_run_artifacts.
 local test_result(name, test_type_name, test_sh, data, extra_infra, keep, keep_dirs, transition, test_remote_execution, uses_serve) =
-  local test_results = test_action(
+  local test_results = test_run_artifacts(
     name=name,
     test_type_name=test_type_name,
     test_sh=test_sh,
@@ -125,4 +128,7 @@ local test_result(name, test_type_name, test_sh, data, extra_infra, keep, keep_d
     runfiles={[name]: jst.make_tree(test_results)},
   );
 
-{test_action: test_action, test_result: test_result}
+{
+  test_run_artifacts: test_run_artifacts,
+  test_result: test_result,
+}

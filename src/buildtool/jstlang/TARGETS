@@ -1,10 +1,10 @@
 {
   ref: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'ref',
     hdrs: ['ref.hpp'],
     srcs: ['ref.cpp'],
-    'private-deps': [
+    private_deps: [
       'json_string',
       '@json//:json',
     ],
@@ -12,7 +12,7 @@
   },
 
   lexer: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'lexer',
     hdrs: ['lexer.hpp'],
     srcs: ['lexer.cpp'],
@@ -21,12 +21,12 @@
       './ast:ast',
       '@gsl//:gsl',
     ],
-    'private-deps': ['static_error'],
+    private_deps: ['static_error'],
     stage: 'src/buildtool/jstlang',
   },
 
   parser: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'parser',
     hdrs: ['parser.hpp'],
     srcs: ['parser.cpp'],
@@ -35,7 +35,7 @@
       './ast:ast',
       '@gsl//:gsl',
     ],
-    'private-deps': [
+    private_deps: [
       'lexer',
       'ref',
       'static_error',
@@ -45,7 +45,7 @@
   },
 
   evaluator: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'evaluator',
     hdrs: ['evaluator.hpp'],
     srcs: ['evaluator.cpp'],
@@ -55,7 +55,7 @@
       './ast:eval_error',
       '@json//:json',
     ],
-    'private-deps': [
+    private_deps: [
       './ast:builtins',
       './ast:eval_visitor',
       './ast:to_json_visitor',
@@ -66,7 +66,7 @@
   },
 
   json_string: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'json_string',
     hdrs: ['json_string.hpp'],
     deps: ['@json//:json'],
@@ -74,7 +74,7 @@
   },
 
   file_data: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     hdrs: ['file_data.hpp'],
     deps: [
       'ref',
@@ -85,10 +85,10 @@
   },
 
   jstlangc: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'jstlangc',
     srcs: ['jstlangc.cpp'],
-    'private-deps': [
+    private_deps: [
       'file_data',
       '@gsl//:gsl',
       '@json//:json',
@@ -98,7 +98,7 @@
   },
 
   static_error: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'static_error',
     hdrs: ['static_error.hpp'],
     deps: ['./ast:ast'],

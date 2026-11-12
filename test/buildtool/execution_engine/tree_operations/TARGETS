@@ -1,9 +1,9 @@
 {
   tree_operations_utils: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'tree_operations_utils',
     srcs: ['tree_operations_utils.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/common:common',

@@ -1,6 +1,6 @@
 {
   analyse_and_build: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'analyse_and_build',
     hdrs: ['analyse_and_build.hpp'],
     srcs: ['analyse_and_build.cpp'],
@@ -14,7 +14,7 @@
       '//src/buildtool/main:analyse_context',
     ],
     stage: 'src/buildtool/computed_roots',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/build_engine/target_map:result_map',
       '//src/buildtool/common:artifact_description',
       '//src/buildtool/logging:log_level',
@@ -25,7 +25,7 @@
   },
 
   inquire_serve: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'inquire_serve',
     hdrs: ['inquire_serve.hpp'],
     srcs: ['inquire_serve.cpp'],
@@ -35,7 +35,7 @@
       '//src/buildtool/logging:logging',
       '//src/buildtool/main:analyse_context',
     ],
-    'private-deps': [
+    private_deps: [
       'artifacts_root',
       '@json//:json',
       '//src/buildtool/build_engine/base_maps:entity_name_data',
@@ -55,7 +55,7 @@
   },
 
   artifacts_root: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'artifacts_root',
     hdrs: ['artifacts_root.hpp'],
     srcs: ['artifacts_root.cpp'],
@@ -65,7 +65,7 @@
       '//src/buildtool/execution_api/utils:rehash_utils',
       '//src/buildtool/multithreading:async_map_consumer',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@gsl//:gsl',
       '@json//:json',
@@ -79,7 +79,7 @@
   },
 
   roots_progress: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'roots_progress',
     hdrs: ['roots_progress.hpp'],
     srcs: ['roots_progress.cpp'],
@@ -91,17 +91,17 @@
       '//src/buildtool/progress_reporting:base_progress_reporter',
       '//src/buildtool/progress_reporting:task_tracker',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/logging:log_level',
     ],
   },
 
   evaluate: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'evaluate',
     hdrs: ['evaluate.hpp'],
-    'private-hdrs': ['lookup_cache.hpp'],
+    private_hdrs: ['lookup_cache.hpp'],
     srcs: [
       'evaluate.cpp',
       'lookup_cache.cpp',
@@ -115,7 +115,7 @@
       '//src/buildtool/serve_api/remote:serve_api',
       '//src/buildtool/storage:config',
     ],
-    'private-deps': [
+    private_deps: [
       'analyse_and_build',
       'artifacts_root',
       'inquire_serve',

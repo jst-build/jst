@@ -1,11 +1,11 @@
 {
   system: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     arguments_config: ['VALGRIND_BUILD'],
     name: 'system',
     hdrs: ['system.hpp'],
     srcs: ['system.cpp'],
-    'private-defines':
+    private_defines:
       if $VALGRIND_BUILD then
         ['VALGRIND_BUILD'],
     deps: ['//src/utils/cpp:concepts'],
@@ -13,7 +13,7 @@
   },
 
   system_command: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'system_command',
     hdrs: ['system_command.hpp'],
     deps: [
@@ -27,7 +27,7 @@
   },
 
   terminal: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'terminal',
     hdrs: ['terminal.hpp'],
     stage: 'src/buildtool/system',

@@ -1,20 +1,20 @@
 {
   statistics: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'statistics',
     hdrs: ['statistics.hpp'],
     stage: 'src/other_tools/just_mr/progress_reporting',
   },
 
   progress: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'progress',
     hdrs: ['progress.hpp'],
     stage: 'src/other_tools/just_mr/progress_reporting',
   },
 
   setup_style: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'setup_style',
     hdrs: ['setup_style.hpp'],
     stage: 'src/other_tools/just_mr/progress_reporting',
@@ -22,7 +22,7 @@
   },
 
   setup_log: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'setup_log',
     hdrs: ['setup_log.hpp'],
     srcs: ['setup_log.cpp'],
@@ -31,7 +31,7 @@
       'progress',
       '@gsl//:gsl',
     ],
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/progress_reporting:progress_style',
       '@fmt//:fmt',
       '//src/buildtool/logging:log_level',
@@ -40,7 +40,7 @@
   },
 
   setup_reporter: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'setup_reporter',
     hdrs: ['setup_reporter.hpp'],
     srcs: ['setup_reporter.cpp'],
@@ -50,7 +50,7 @@
       '@gsl//:gsl',
       '//src/buildtool/progress_reporting:base_progress_reporter',
     ],
-    'private-deps': [
+    private_deps: [
       'setup_style',
       '//src/buildtool/progress_reporting:progress_style',
       '@fmt//:fmt',

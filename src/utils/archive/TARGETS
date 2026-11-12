@@ -1,11 +1,11 @@
 {
   archive_ops: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'archive_ops',
     hdrs: ['archive_ops.hpp'],
     srcs: ['archive_ops.cpp'],
     stage: 'src/utils/archive',
-    'private-deps': [
+    private_deps: [
       '//:libarchive',
       '//src/buildtool/file_system:file_system_manager',
       '//src/buildtool/logging:log_level',

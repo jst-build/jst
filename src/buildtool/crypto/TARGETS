@@ -1,12 +1,12 @@
 {
   hasher: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'hasher',
     hdrs: ['hasher.hpp'],
     srcs: ['hasher.cpp'],
     stage: 'src/buildtool/crypto',
     deps: ['//src/utils/cpp:hex_string'],
-    'private-deps': [
+    private_deps: [
       '@gsl//:gsl',
       '@ssl//:crypto',
       '//src/buildtool/logging:log_level',
@@ -15,7 +15,7 @@
   },
 
   hash_function: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'hash_function',
     hdrs: ['hash_function.hpp'],
     srcs: ['hash_function.cpp'],
@@ -23,7 +23,7 @@
       'hasher',
       '@gsl//:gsl',
     ],
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
       '//src/utils/cpp:expected',
@@ -33,7 +33,7 @@
   },
 
   hash_info: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'hash_info',
     hdrs: ['hash_info.hpp'],
     srcs: ['hash_info.cpp'],
@@ -41,7 +41,7 @@
       'hash_function',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       'hasher',
       '@fmt//:fmt',
       '//src/buildtool/common:protocol_traits',

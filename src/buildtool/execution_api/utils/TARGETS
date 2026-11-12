@@ -1,6 +1,6 @@
 {
   subobject: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'subobject',
     hdrs: ['subobject.hpp'],
     srcs: ['subobject.cpp'],
@@ -8,7 +8,7 @@
       '//src/buildtool/common:common',
       '//src/buildtool/execution_api/common:api_bundle',
     ],
-    'private-deps': [
+    private_deps: [
       '@gsl//:gsl',
       '//src/buildtool/common:bazel_types',
       '//src/buildtool/common:protocol_traits',
@@ -23,7 +23,7 @@
   },
 
   outputscheck: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'outputscheck',
     hdrs: ['outputscheck.hpp'],
     deps: [
@@ -34,7 +34,7 @@
   },
 
   rehash_utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'utils',
     hdrs: ['rehash_utils.hpp'],
     srcs: ['rehash_utils.cpp'],
@@ -48,7 +48,7 @@
       '//src/utils/cpp:expected',
     ],
     stage: 'src/buildtool/execution_api/utils',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/common:protocol_traits',
       '//src/buildtool/crypto:hash_function',

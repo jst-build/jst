@@ -1,15 +1,16 @@
-local common = import '@rules//expressions.jst';
-local transitions = import '@rules//transitions/expressions.jst';
-local test = import 'expressions.jst';
+local transitions = import '@rules//transitions.jst';
+local shell_test = import '@rules//shell/test/utils.jst';
+local test = import 'utils.jst';
+local types = import '@rules//types.jst';
 
 {
-  'with remote': {
+  with_remote: {
     doc: |||
       Shell test, given by a test script,
       implicitly assuming a remote execution in the background.
     |||,
     target_fields: ['deps', 'test'],
-    string_fields: ['keep', 'name', 'keep-dirs'],
+    string_fields: ['keep', 'name', 'keep_dirs'],
     config_vars: [
       'ARCH',
       'HOST_ARCH',
@@ -51,7 +52,7 @@ local test = import 'expressions.jst';
         the test might generate that should be kept as part of the output.
         This might be useful for further analysis of the test
       |||,
-      'keep-dirs': |||
+      keep_dirs: |||
         List of names (relative to the test working directory) of directories
         that the test might generate that should be kept as part of the
         output. This might be useful for further analysis of the test
@@ -90,7 +91,7 @@ local test = import 'expressions.jst';
       remotestdout/remotestderr: Any output of the remote-execution server
               implicit to that test
       work:   In this directory, all the files specified to "keep" and
-              "keep-dirs" are staged
+              `keep_dirs` are staged
       time-start/time-stop: The time (decimally coded) in seconds since the
               epoch when the test invocation started and ended.
       pwd:    the directory in which the test was carried out
@@ -102,7 +103,7 @@ local test = import 'expressions.jst';
     |||,
     implicit: {
       runner: ['with_remote_test_runner.py'],
-      summarizer: ['@rules//shell/test:summarizer'],
+      summarizer: ['@rules//:shell/test/summarizer'],
       just: ['//:tool-under-test'],
     },
     config_transitions: {
@@ -117,7 +118,7 @@ local test = import 'expressions.jst';
       local extra_infra = [];
       local data = {};
       local test_sh = jst.context(
-        common.stage_singleton_field(fieldname='test', location='test.sh'),
+        types.Dependencies(['test']).single_artifact('test.sh'),
         'Expecting \'test\' to specify precisely one file containing a shell script',
       );
       local name = jst.assert_non_empty(
@@ -125,11 +126,11 @@ local test = import 'expressions.jst';
         msg='Have to provide a non-empty name for the test (e.g., for result staging)',
       );
       local keep = jst.field('keep');
-      local keep_dirs = jst.field('keep-dirs');
+      local keep_dirs = jst.field('keep_dirs');
       local transition = transitions.for_host();
       if $RUNS_PER_TEST then
         local attempts_plain = {
-          [attempt]: test.test_action(
+          [attempt]: test.test_run_artifacts(
             attempt=attempt,
             name=name,
             test_type_name=test_type_name,
@@ -144,17 +145,14 @@ local test = import 'expressions.jst';
           )
           for attempt in jst.range($RUNS_PER_TEST)
         };
-        local summarizer = common.stage_singleton_field(
-          fieldname='summarizer',
+        local summarizer = types.Dependencies(
+          ['summarizer'],
           transition=transition,
-          location='summarizer',
-        );
+        ).single_artifact('summarizer');
         local summary_artifacts =
           ['result']
-          + common.field_list_provider(
-            fieldname='summarizer',
-            provider='artifacts',
-            transition=transition,
+          + shell_test.summarizer_artifact_names(
+            types.Dependencies(['summarizer'], transition=transition),
           );
         local attempts_for_summary = jst.union(
           jst.zip_with(
@@ -211,14 +209,14 @@ local test = import 'expressions.jst';
         ),
   },
 
-  'with serve': {
+  with_serve: {
     doc: |||
       Shell test, given by a test script,
       implicitly assuming a remote execution and a just serve instance
       in the background.
     |||,
     target_fields: ['deps', 'test', 'repos'],
-    string_fields: ['keep', 'keep-dirs', 'name'],
+    string_fields: ['keep', 'keep_dirs', 'name'],
     config_vars: [
       'ARCH',
       'HOST_ARCH',
@@ -270,7 +268,7 @@ local test = import 'expressions.jst';
         the test might generate that should be kept as part of the output.
         This might be useful for further analysis of the test
       |||,
-      'keep-dirs': |||
+      keep_dirs: |||
         List of names (relative to the test working directory) of directories
         that the test might generate that should be kept as part of the
         output. This might be useful for further analysis of the test
@@ -322,7 +320,7 @@ local test = import 'expressions.jst';
     |||,
     implicit: {
       runner: ['with_serve_test_runner.py'],
-      summarizer: ['@rules//shell/test:summarizer'],
+      summarizer: ['@rules//:shell/test/summarizer'],
       just: ['//:tool-under-test'],
     },
     config_transitions: {
@@ -337,7 +335,7 @@ local test = import 'expressions.jst';
       local uses_serve = true;
       local extra_infra = ['servestdout', 'servestderr'];
       local test_sh = jst.context(
-        common.stage_singleton_field(fieldname='test', location='test.sh'),
+        types.Dependencies(['test']).single_artifact('test.sh'),
         'Expecting \'test\' to specify precisely one file containing a shell script',
       );
       local name = jst.assert_non_empty(
@@ -345,7 +343,7 @@ local test = import 'expressions.jst';
         msg='Have to provide a non-empty name for the test (e.g., for result staging)',
       );
       local keep = jst.field('keep');
-      local keep_dirs = jst.field('keep-dirs');
+      local keep_dirs = jst.field('keep_dirs');
       local transition = transitions.for_host();
       local repos = jst.enumerate(jst.field('repos'));
       local data = jst.to_subdir(
@@ -366,7 +364,7 @@ local test = import 'expressions.jst';
         if $TEST_STANDALONE_SERVE then true else false;
       if $RUNS_PER_TEST then
         local attempts_plain = {
-          [attempt]: test.test_action(
+          [attempt]: test.test_run_artifacts(
             attempt=attempt,
             name=name,
             test_type_name=test_type_name,
@@ -381,17 +379,14 @@ local test = import 'expressions.jst';
           )
           for attempt in jst.range($RUNS_PER_TEST)
         };
-        local summarizer = common.stage_singleton_field(
-          fieldname='summarizer',
+        local summarizer = types.Dependencies(
+          ['summarizer'],
           transition=transition,
-          location='summarizer',
-        );
+        ).single_artifact('summarizer');
         local summary_artifacts =
           ['result']
-          + common.field_list_provider(
-            fieldname='summarizer',
-            provider='artifacts',
-            transition=transition,
+          + shell_test.summarizer_artifact_names(
+            types.Dependencies(['summarizer'], transition=transition),
           );
         local attempts_for_summary = jst.union(
           jst.zip_with(

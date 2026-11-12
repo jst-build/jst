@@ -11,14 +11,14 @@
   },
 
   local_cas: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'local_cas',
     srcs: ['local_cas.test.cpp'],
     data: [[
       'buildtool/storage',
       'test_data',
     ]],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/common:common',
       '@src//src/buildtool/crypto:hash_function',
@@ -33,10 +33,10 @@
   },
 
   local_ac: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'local_ac',
     srcs: ['local_ac.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/common:bazel_types',
@@ -52,10 +52,10 @@
   },
 
   large_object_cas: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'large_object_cas',
     srcs: ['large_object_cas.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/common:common',
       '@src//src/buildtool/common:protocol_traits',

@@ -1,6 +1,6 @@
 { "": {"type": "export", "target": "lib"}
 , "lib":
-  { "type": ["@", "rules", "CC", "library"]
+  { "type": ["@", "rules", "cc", "library"]
   , "name": ["foo"]
   , "srcs": ["foo.cpp"]
   , "hdrs": ["foo.hpp"]

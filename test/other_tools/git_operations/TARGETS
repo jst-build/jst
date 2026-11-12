@@ -1,10 +1,10 @@
 {
   critical_git_ops_test_install: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     tainted: ['test'],
     name: 'critical_git_ops_test',
     srcs: ['critical_git_ops.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@fmt//:fmt',
       '@src//src/buildtool/execution_api/common:common',
@@ -30,11 +30,11 @@
   },
 
   git_repo_remote: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'git_repo_remote',
     srcs: ['git_repo_remote.test.cpp'],
     data: ['//buildtool/file_system:test_data'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@fmt//:fmt',
       '@src//src/buildtool/file_system:file_system_manager',
@@ -51,11 +51,11 @@
   },
 
   git_config_run: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     tainted: ['test'],
     name: 'git_config_run_test',
     srcs: ['git_config_run.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@src//:libgit2',
       '@src//src/buildtool/file_system:git_context',
       '@src//src/buildtool/file_system:git_utils',
@@ -84,11 +84,11 @@
   },
 
   ssh_support_probe: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     tainted: ['test'],
     name: 'ssh_support_probe',
     srcs: ['ssh_support_probe.cpp'],
-    'private-deps': [
+    private_deps: [
       '@src//src/buildtool/file_system:git_context',
       '@src//src/other_tools/git_operations:git_repo_remote',
     ],

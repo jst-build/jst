@@ -21,8 +21,13 @@ Code shared between rules is written as functions. Functions used by a
 single rules file are defined as `local` functions before the map of
 rules; functions used by several rules files are defined in separate
 Jstlang files and imported, either from the same rule root
-(`import '//CC/expressions.jst'`) or from the rule root of another
-repository (`import '@rules//CC/expressions.jst'`).
+(`import '//cc/utils.jst'`) or from the rule root of another
+repository (`import '@rules//cc/utils.jst'`). By convention, functions
+live in the file `utils.jst` and object types (maps of closures) in the
+file `types.jst`, at most one of each per directory. A types file evaluates
+to the map of the constructors of its object types, each named after its
+type (e.g., `local types = import '//types.jst';` and then
+`types.Dependencies(['srcs']).artifacts()`).
 
 ``` jsonnet
 // Stage all artifacts of the targets in field "srcs"
@@ -468,14 +473,14 @@ Then we have to do some additional considerations.
  - As our defining expression also needs the configuration transition
    to access the artifacts of that implicit target, we better define it
    as a reusable function. Other rules in our rule collection might also
-   have the same task; so `/transitions/expressions.jst` might be a good
+   have the same task; so `/transitions.jst` might be a good
    place to define it. In fact, it can look like the function `for_host`
    in our own code base.
 
 So, the overall organization of our rule might be as follows.
 
 ``` jsonnet
-local transitions = import '//transitions/expressions.jst';
+local transitions = import '//transitions.jst';
 
 {
   generated_code: {
@@ -523,7 +528,7 @@ and their meaning have to be agreed upon by a target and its consumers.
 As the latter, however, typically are a target of the same family
 (authored by the same group), this usually is not a problem.
 
-A typical example of computing a provided value is the `link-args` in
+A typical example of computing a provided value is the `link_args` in
 the rules used by `jst` itself. They are defined by the following
 expression.
 
@@ -544,6 +549,6 @@ This expression
  - deduplicates the resulting list, keeping only the right-most
    occurrence of each entry.
 
-In this way, the invariant is kept, that the `link-args` form a
+In this way, the invariant is kept, that the `link_args` form a
 topological ordering of the dependencies (in the order that each entry
 is mentioned before its dependencies).

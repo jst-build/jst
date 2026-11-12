@@ -1,6 +1,6 @@
 {
   target: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'target',
     hdrs: ['analysed_target.hpp'],
     srcs: ['analysed_target.cpp'],
@@ -13,14 +13,14 @@
       '//src/buildtool/common:tree_overlay',
     ],
     stage: 'src/buildtool/build_engine/analysed_target',
-    'private-deps': [
+    private_deps: [
       '@gsl//:gsl',
       '//src/buildtool/build_engine/expression:expression',
     ],
   },
 
   graph_information: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'graph_information',
     hdrs: ['target_graph_information.hpp'],
     srcs: ['target_graph_information.cpp'],

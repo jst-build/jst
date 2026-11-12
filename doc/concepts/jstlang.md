@@ -231,7 +231,7 @@ local foo = import '//foo.jst';  // contains: {bar: 'BAR', baz(): 'BAZ'}
 foo.bar;    // 'BAR'
 foo.baz();  // 'BAZ'
 
-local common = import '@rules//expressions.jst';
+local cc = import '@rules//cc/utils.jst';
 ```
 
 ### Runtime Variables
@@ -697,7 +697,7 @@ in a `TARGETS` file; their argument has to be a static string.
    submodule) matching the `pattern`.
 
    ``` jsonnet
-   {lib: {type: '@rules//CC:library', srcs: [jst.glob('*.c')]}}
+   {lib: {type: '@rules//cc:library', srcs: [jst.glob('*.c')]}}
    ```
 
 #### Constructs related to reporting of user errors

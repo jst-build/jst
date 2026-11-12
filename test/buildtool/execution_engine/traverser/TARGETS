@@ -1,9 +1,9 @@
 {
   traverser: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'traverser',
     srcs: ['traverser.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@json//:json',

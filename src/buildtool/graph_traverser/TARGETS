@@ -1,6 +1,6 @@
 {
   graph_traverser: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'graph_traverser',
     hdrs: ['graph_traverser.hpp'],
     srcs: ['graph_traverser.cpp'],
@@ -20,7 +20,7 @@
       '//src/buildtool/progress_reporting:base_progress_reporter',
     ],
     stage: 'src/buildtool/graph_traverser',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/common:artifact_blob',
       '//src/buildtool/common:statistics',
       '//src/buildtool/crypto:hash_function',

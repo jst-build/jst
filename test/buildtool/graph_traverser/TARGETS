@@ -1,6 +1,6 @@
 {
   graph_traverser_tests: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'graph_traverser_tests',
     hdrs: ['graph_traverser.test.hpp'],
     deps: [
@@ -37,11 +37,11 @@
   },
 
   graph_traverser_local: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'graph_traverser_local',
     srcs: ['graph_traverser_local.test.cpp'],
     data: ['test_data'],
-    'private-deps': [
+    private_deps: [
       'graph_traverser_tests',
       '@catch2//:catch2',
       '@src//src/buildtool/auth:auth',
@@ -56,11 +56,11 @@
   },
 
   graph_traverser_remote: {
-    type: '//utils/remote_execution:CC test',
+    type: '//utils/remote_execution:cc_test',
     name: 'graph_traverser_remote',
     srcs: ['graph_traverser_remote.test.cpp'],
     data: ['test_data'],
-    'private-deps': [
+    private_deps: [
       'graph_traverser_tests',
       '@catch2//:catch2',
       '@src//src/buildtool/execution_api/remote:config',

@@ -1,6 +1,6 @@
 {
   tree_structure_cache: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'tree_structure_cache',
     hdrs: ['tree_structure_cache.hpp'],
     srcs: ['tree_structure_cache.cpp'],
@@ -13,7 +13,7 @@
       '//src/buildtool/storage:config',
     ],
     stage: 'src/buildtool/tree_structure',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/crypto:hash_function',
       '//src/buildtool/file_system:file_system_manager',
       '//src/buildtool/storage:storage',
@@ -22,7 +22,7 @@
   },
 
   tree_structure_utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'tree_structure_utils',
     hdrs: ['tree_structure_utils.hpp'],
     srcs: ['tree_structure_utils.cpp'],
@@ -36,7 +36,7 @@
       '//src/utils/cpp:expected',
     ],
     stage: 'src/buildtool/tree_structure',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/common:config',
       '//src/buildtool/common:protocol_traits',

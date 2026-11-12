@@ -84,35 +84,37 @@ int main() {
 ```
 
 Next, a new test target needs to be created in module `greet`. This
-target uses the rule `'@rules//CC/test:test'` and needs to
+target uses the rule `'@rules//cc/test:test'` and needs to
 depend on the `'//greet:greet'` target. To create the test target,
 add the following to `tests/TARGETS`:
 
 ``` {.jsonnet srcname="tests/TARGETS"}
 {
   greet: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_greet',
     srcs: ['greet.test.cpp'],
-    'private-deps': ['//greet:greet'],
+    private_deps: ['//greet:greet'],
   },
 }
 ```
 
-Before we can run the test, a proper default module for `CC/test` must
-be provided. By specifying the appropriate target in this module, the
-default test runner can be overridden by a different test runner from
-the rule's workspace root. Moreover, all test targets share runner
-infrastructure from `shell/test`, e.g., summarizing multiple runs per
-test (to detect flakiness) if the configuration variable `RUNS_PER_TEST`
-is set. The precise location of those implicit dependencies can be
-seen via `jst describe`.
+Before we can run the test, the options for all parts of the rules the
+test uses have to be available in our target layer. Besides the C/C++
+options `cc_opts`, the test also uses the shell options `sh_opts`, e.g.,
+for summarizing multiple runs per test (to detect flakiness) if the
+configuration variable `RUNS_PER_TEST` is set. Moreover, the test runner
+and the summarizer are implicit dependencies as well; by defining a
+target of the respective name in the target layer, they can be
+overridden, otherwise the files of that name from the rules are used.
+The precise location of those implicit dependencies can be seen via
+`jst describe`.
 
 ``` sh
 $ jst describe //tests:greet
 INFO: Found 3 repositories involved
 TARGET  '@tutorial//tests:greet'
-RULE    '@rules-cc//CC/test:test'  (user-defined)
+RULE    '@rules-cc//cc/test:test'  (user-defined)
 
   A test written in C++
 
@@ -122,55 +124,53 @@ STRING FIELDS (7)
 ...
 
 IMPLICIT DEPENDENCIES (4)
-  defaults
-    The C/C++ toolchain to use
-    - '@rules-cc//CC:defaults'
+  cc_opts
+    The C/C++ options (tools, flags, paths, toolchain, and implicit
+    dependencies). Required target, defined with rule `//cc:options`.
+    - '@rules-cc//:cc_opts'
   runner
-    The test runner which starts the actual test binary after providing
-    the respective environment. The runner also takes care of capturing
-    stdout/stderr and timing information.
-    - '@rules-cc//CC/test:runner'
-  'shell-defaults'
-    The shell toolchain to use PATH from for calling the summary action
-    - '@rules-cc//shell:defaults'
+    The test runner which starts the actual test binary after providing the
+    respective environment. The runner also takes care of capturing
+    stdout/stderr and timing information. Optional target: if the target
+    layer does not define it, the file of that name is used. Any target with
+    a single executable artifact can be used.
+    - '@rules-cc//:cc/test/runner'
+  sh_opts
+    The shell options (shell, paths, and toolchain). Required target,
+    defined with rule `//shell:options`.
+    - '@rules-cc//:sh_opts'
   summarizer
     Tool to aggregate the results of individual test runs (for flakyness
-    detection) to an overall test result. If more fields than the result
-    itself is needed, those can be specified using the "summarizer" rule.
-    - '@rules-cc//shell/test:summarizer'
+    detection) to an overall test result. Optional target: if the target
+    layer does not define it, the file of that name is used. Besides
+    `'result'`, it gets the artifacts `'time-start'` and `'time-stop'` of
+    each run. A summarizer needing other artifacts has to be defined with
+    rule `//shell/test:summarizer`; otherwise any target with a single
+    executable artifact can be used.
+    - '@rules-cc//:shell/test/summarizer'
 ...
 ```
 
-However, in our case, we want to use the default runner and therefore it
-is sufficient to create an empty module. To do so, we create subdirectories
+In our case, we want to use the default runner and summarizer, so it is
+sufficient to add the shell options to our target layer. To do so, we
+extend the file `tutorial-config/TARGETS` by the target `sh_opts`
 
-``` sh
-$ mkdir -p ./tutorial-defaults/CC/test
-$ mkdir -p ./tutorial-defaults/shell/test
-```
-
-where we create, respectively, the file `tutorial-defaults/CC/test/TARGETS`
-with content
-
-``` {.jsonnet srcname="tutorial-defaults/CC/test/TARGETS"}
-{}
-```
-
-as well as the file `tutorial-defaults/shell/test/TARGETS` with content
-
-``` {.jsonnet srcname="tutorial-defaults/shell/test/TARGETS"}
-{}
-```
-
-and the file `tutorial-defaults/shell` with content
-
-``` {.jsonnet srcname="tutorial-defaults/shell/TARGETS"}
+``` {.jsonnet srcname="tutorial-config/TARGETS"}
 {
-  defaults: {type: 'defaults'},
+  cc_opts: {
+    type: '//cc:options',
+    cc: 'cc',
+    cxx: 'c++',
+    add_compile_flags: ['-O2', '-Wall'],
+    ar: 'ar',
+    dwp: 'dwp',
+    path: ['/bin', '/usr/bin'],
+  },
+  sh_opts: {type: '//shell:options'},
 }
 ```
 
-indicating that we simply use the defaults for the shell.
+indicating that we simply use the default options for the shell.
 Now we can run the test (i.e., build the test result):
 
 ``` sh
@@ -359,10 +359,10 @@ the `tests/TARGETS` file:
 ...
 ```
 
-A shell test depends on the default settings for the shell. Therefore,
-if we bring our own toolchain defaults for our rules, we have to do this
-here as well. In this case, however, we have already created the toolchain
-description before running the C++ test, as that also uses the shell toolchain
+A shell test depends on the shell options `sh_opts`. Therefore, if we
+bring our own options for our rules, we have to provide them here as
+well. In this case, however, we have already added them to our target
+layer before running the C++ test, as that also uses the shell options
 for summarizing results.
 
 Now we can run the shell test (i.e., build the test result):
@@ -408,7 +408,7 @@ module `"tests"`), add the following to the `tests/TARGETS` file:
 
 ``` {.jsonnet srcname="tests/TARGETS"}
 ...
-  'ALL-simple': {
+  ALL_simple: {
     type: 'install',
     tainted: ['test'],
     deps: ['greet', 'helloworld'],
@@ -417,12 +417,12 @@ module `"tests"`), add the following to the `tests/TARGETS` file:
 ```
 
 Now we can run all tests at once by just building the compound test
-target `"ALL-simple"`:
+target `"ALL_simple"`:
 
 ``` sh
-$ jst build //tests:ALL-simple
+$ jst build //tests:ALL_simple
 INFO: Found 3 repositories involved
-INFO: Requested target '@tutorial//tests:ALL-simple' with config: {}
+INFO: Requested target '@tutorial//tests:ALL_simple' with config: {}
 INFO: Target tainted ["test"].
 INFO: Discovered 8 actions, 0 tree overlays, 5 trees, 3 blobs
 INFO: Processed 8 actions, 8 cache hits.

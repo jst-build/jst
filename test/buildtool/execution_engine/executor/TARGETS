@@ -1,6 +1,6 @@
 {
   executor_api_tests: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'executor_api_tests',
     hdrs: ['executor_api.test.hpp'],
     deps: [
@@ -34,10 +34,10 @@
   },
 
   executor: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'executor',
     srcs: ['executor.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/auth:auth',
@@ -73,11 +73,11 @@
   },
 
   'local': {
-    type: '//utils/remote_execution:CC test',
+    type: '//utils/remote_execution:cc_test',
     name: 'local',
     srcs: ['executor_api_local.test.cpp'],
     data: ['test_data'],
-    'private-deps': [
+    private_deps: [
       'executor_api_tests',
       '@catch2//:catch2',
       '@gsl//:gsl',
@@ -97,11 +97,11 @@
   },
 
   remote_bazel: {
-    type: '//utils/remote_execution:CC test',
+    type: '//utils/remote_execution:cc_test',
     name: 'remote_bazel',
     srcs: ['executor_api_remote_bazel.test.cpp'],
     data: ['test_data'],
-    'private-deps': [
+    private_deps: [
       'executor_api_tests',
       '@catch2//:catch2',
       '@src//src/buildtool/auth:auth',

@@ -1,22 +1,23 @@
-local common = import '@rules//expressions.jst';
-local cc_test = import '@rules//CC/test/expressions.jst';
-local transitions = import '@rules//transitions/expressions.jst';
+local cc_test = import '@rules//cc/test/utils.jst';
+local transitions = import '@rules//transitions.jst';
+local types = import '@rules//types.jst';
+local cc_types = import '@rules//cc/types.jst';
 
 {
-  'CC test': {
+  cc_test: {
     doc:
       'A test written in C++, depending on serve service and remote execution',
     tainted: ['test'],
-    target_fields: ['srcs', 'private-hdrs', 'private-deps', 'data'],
-    bool_fields: ['pure C'],
+    target_fields: ['srcs', 'private_hdrs', 'private_deps', 'data'],
+    bool_fields: ['pure_C'],
     string_fields: [
       'name',
       'args',
       'stage',
-      'private-defines',
-      'private-cflags',
-      'private-ldflags',
-      'compatible remote',
+      'private_defines',
+      'private_cflags',
+      'private_ldflags',
+      'compatible_remote',
     ],
     config_vars: [
       'ARCH',
@@ -36,7 +37,7 @@ local transitions = import '@rules//transitions/expressions.jst';
       'LINT',
     ],
     implicit: {
-      defaults: ['@rules//CC:defaults'],
+      cc_opts: ['@rules//:cc_opts'],
       runner: ['test_runner.py'],
       just: ['//:tool-under-test'],
     },
@@ -48,17 +49,17 @@ local transitions = import '@rules//transitions/expressions.jst';
       |||,
       args: 'Command line arguments for the test binary',
       srcs: 'The sources of the test binary',
-      'private-hdrs': |||
+      private_hdrs: |||
         Any additional header files that need to be present when compiling
         the test binary.
       |||,
-      'private-defines': |||
+      private_defines: |||
         List of defines set for source files local to this target.
         Each list entry will be prepended by "-D".
       |||,
-      'private-cflags':
+      private_cflags:
         'List of compile flags set for source files local to this target.',
-      'private-ldflags': |||
+      private_ldflags: |||
         Additional linker flags for linking external libraries (not built
         by this tool, typically system libraries).
       |||,
@@ -66,7 +67,7 @@ local transitions = import '@rules//transitions/expressions.jst';
         The logical location of all header and source files.
         Individual directory components are joined with "/".
       |||,
-      'pure C': |||
+      pure_C: |||
         If true, compile as C sources rather than C++ sources.
         In particular, CC is used to compile rather than CXX (or their
         respective defaults).
@@ -78,19 +79,19 @@ local transitions = import '@rules//transitions/expressions.jst';
       CXX: 'The name of the C++ compiler to be used.',
       CFLAGS: |||
         The flags for CC to be used instead of the default ones
-        taken from the ["CC", "defaults"] target
+        taken from the C/C++ options (`@rules//:cc_opts`)
       |||,
       CXXFLAGS: |||
         The flags for CXX to be used instead of the default ones
-        taken from the ["CC", "defaults"] target
+        taken from the C/C++ options (`@rules//:cc_opts`)
       |||,
       ADD_CFLAGS: |||
         The flags to add to the default ones for CC
-        taken from the ["CC", "defaults"] target
+        taken from the C/C++ options (`@rules//:cc_opts`)
       |||,
       ADD_CXXFLAGS: |||
         The flags to add to the default ones for CXX
-        taken from the ["CC", "defaults"] target
+        taken from the C/C++ options (`@rules//:cc_opts`)
       |||,
       ENV: 'The environment for any action generated.',
       TEST_ENV: 'The environment for executing the test runner.',
@@ -116,13 +117,13 @@ local transitions = import '@rules//transitions/expressions.jst';
     runfiles_doc: |||
       A tree consisting of the artifacts staged at the name of the test.
       As the built-in "install" rule only takes the runfiles of its
-      "private-deps" argument, this gives an easy way of defining test
+      `private_deps` argument, this gives an easy way of defining test
       suites.
     |||,
     config_transitions: {
-      defaults: [transitions.for_host()],
-      'private-deps': [transitions.for_host()],
-      'private-hdrs': [transitions.for_host()],
+      cc_opts: [transitions.for_host()],
+      private_deps: [transitions.for_host()],
+      private_hdrs: [transitions.for_host()],
       srcs: [transitions.for_host()],
       data: [transitions.for_host()],
       just: [transitions.for_host()],
@@ -133,31 +134,25 @@ local transitions = import '@rules//transitions/expressions.jst';
         jst.join(jst.field('name')),
         msg='A non-empty name has to be provided for binaries',
       );
-      local pure_c = jst.field('pure C');
+      local pure_c = jst.field('pure_C');
       local stage = jst.join(jst.field('stage'), sep='/');
       local host_trans = transitions.for_host();
       local srcs = jst.to_subdir(
-        common.field_artifacts(fieldname='srcs', transition=host_trans),
+        types.Dependencies(['srcs'], transition=host_trans).artifacts(),
         subdir=stage,
       );
       local private_hdrs = jst.to_subdir(
-        common.field_artifacts(
-          fieldname='private-hdrs',
-          transition=host_trans,
-        ),
+        types.Dependencies(['private_hdrs'], transition=host_trans).artifacts(),
         subdir=stage,
       );
       local deps_transition = host_trans;
       local transition = transitions.for_host();
-      local runner = common.stage_singleton_field(
-        fieldname='runner',
+      local runner = types.Dependencies(
+        ['runner'],
         transition=transition,
-        location='runner',
-      );
-      local just = common.field_artifacts(
-        fieldname='just',
-        transition=transition,
-      );
+      ).single_artifact('runner');
+      local just =
+        types.Dependencies(['just'], transition=transition).artifacts();
       local compatible_remote = {
         'compatible-remote.json': jst.make_blob(
           if $TEST_COMPATIBLE_REMOTE then 'true' else 'false',
@@ -168,17 +163,23 @@ local transitions = import '@rules//transitions/expressions.jst';
         + jst.to_subdir(just, subdir='staged');
       local test_args = jst.field('args');
       local test_data =
-        common.field_runfiles(fieldname='data', transition=deps_transition)
-        + common.field_artifacts(fieldname='data', transition=deps_transition);
-      cc_test.run_test(
+        types.Dependencies(['data'], transition=deps_transition).runfiles()
+        + types.Dependencies(['data'], transition=deps_transition).artifacts();
+      cc_test.test_result(
         name=name,
         pure_c=pure_c,
         stage=stage,
         srcs=srcs,
         private_hdrs=private_hdrs,
-        defaults_transition=host_trans,
-        deps_transition=deps_transition,
-        deps_fieldnames=['private-deps', 'defaults'],
+        deps=cc_types.CcDependencies(
+          ['private_deps', 'cc_opts'],
+          transition=deps_transition,
+        ),
+        lint_deps=types.Dependencies(
+          ['private_hdrs', 'srcs', 'private_deps'],
+          transition=deps_transition,
+        ),
+        cc_opts=cc_types.CcOptions('cc_opts', transition=host_trans),
         runner=runner,
         runner_data=runner_data,
         test_args=test_args,

@@ -1,6 +1,6 @@
 {
   upload: {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'upload',
     test: 'upload.sh',
     deps: [

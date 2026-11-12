@@ -1,9 +1,9 @@
 {
   linked_map: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'linked_map',
     srcs: ['linked_map.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/build_engine/expression:linked_map',
       '//:catch-main',
@@ -12,10 +12,10 @@
   },
 
   expression: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'expression',
     srcs: ['expression.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/build_engine/expression:expression',
@@ -29,10 +29,10 @@
   },
 
   configuration: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'configuration',
     srcs: ['configuration.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/build_engine/expression:expression',
@@ -43,10 +43,10 @@
   },
 
   jstlang_evaluator: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'jstlang_evaluator',
     srcs: ['jstlang_evaluator.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/build_engine/base_maps:entity_name_data',

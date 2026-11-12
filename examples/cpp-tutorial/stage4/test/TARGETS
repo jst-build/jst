@@ -14,14 +14,14 @@
   },
 
   // Binary test for the 'libgreet' library
-  // - uses rule '//CC/test:test'
+  // - uses rule '//cc/test:test'
   // - test name 'libgreet'
   // - depends on exported public top-level targets 'libgreet' and 'gtest_main'
   test_libgreet: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'libgreet',
     srcs: ['test_libgreet.cpp'],
-    'private-deps': [
+    private_deps: [
       '//:libgreet',
       '@gtest//:gtest_main',
     ],
@@ -36,9 +36,7 @@
     type: '@rules//shell/test:script',
     name: 'helloworld',
     test: 'test_helloworld.sh',
-    deps: [
-      '//:helloworld',
-    ],
+    deps: ['//:helloworld'],
   },
 
   // Script used for shell test 'test_helloworld' above

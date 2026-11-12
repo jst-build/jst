@@ -1,6 +1,6 @@
 {
   git_ops_types: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_ops_types',
     hdrs: ['git_ops_types.hpp'],
     deps: [
@@ -11,7 +11,7 @@
   },
 
   git_operations: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_operations',
     hdrs: ['git_operations.hpp'],
     srcs: ['git_operations.cpp'],
@@ -20,7 +20,7 @@
       '//src/buildtool/multithreading:async_map_consumer',
     ],
     stage: 'src/other_tools/git_operations',
-    'private-deps': [
+    private_deps: [
       'git_repo_remote',
       '@fmt//:fmt',
       '//src/buildtool/file_system:file_system_manager',
@@ -28,7 +28,7 @@
   },
 
   git_repo_remote: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_repo_remote',
     hdrs: ['git_repo_remote.hpp'],
     srcs: ['git_repo_remote.cpp'],
@@ -39,7 +39,7 @@
       '//src/buildtool/storage:config',
     ],
     stage: 'src/other_tools/git_operations',
-    'private-deps': [
+    private_deps: [
       'git_config_settings',
       '@fmt//:fmt',
       '@gsl//:gsl',
@@ -54,12 +54,12 @@
   },
 
   git_config_settings: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_config_settings',
     hdrs: ['git_config_settings.hpp'],
     srcs: ['git_config_settings.cpp'],
     stage: 'src/other_tools/git_operations',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@gsl//:gsl',
       '//:libgit2',

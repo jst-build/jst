@@ -1,11 +1,11 @@
 {
   cas_server: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'cas_server',
     srcs: ['cas_server.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '@src//src/buildtool/common:bazel_digest_factory',
       '@src//src/buildtool/common:bazel_types',
@@ -26,15 +26,15 @@
   },
 
   execution_server: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'execution_server',
     srcs: ['execution_server.test.cpp'],
     // uses deprecated RBEv2 fields to stay compatible with older clients
-    'private-cflags': ['-Wno-deprecated-declarations'],
-    'private-deps': [
+    private_cflags: ['-Wno-deprecated-declarations'],
+    private_deps: [
       '@catch2//:catch2',
       '@fmt//:fmt',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '@protoc//:libprotobuf',
       '@src//src/buildtool/common:bazel_digest_factory',

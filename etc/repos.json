@@ -112,8 +112,7 @@
     },
     "toolchain": {
       "repository": "base_rules",
-      "target_root": "toolchain/targets",
-      "rule_root": "base_rules"
+      "target_root": "toolchain/targets"
     },
     "toolchain/targets": {
       "repository": {
@@ -148,7 +147,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/rules-cc",
         "branch": "master",
-        "commit": "9279f494cf11696d4ad28ad33480e1edfafb92c2",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "subdir": "rules"
       }
     },
@@ -157,7 +156,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/toolchains-cc",
         "branch": "system",
-        "commit": "c6ab89cb0f54ecf9dc7e7e37384466e81e9b09b4",
+        "commit": "5322682e189fa9344d1f83281fb53c850ca73af7",
         "subdir": "targets"
       }
     },
@@ -166,7 +165,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/toolchains-cc",
         "branch": "clang-amd64-gnu/v18.1.8",
-        "commit": "e0b095029387ce55a5e4a890b35a8e74cf07d4f0",
+        "commit": "4b94d07d202a7de5e5464aa4ea457ad6487aa429",
         "subdir": "targets"
       }
     },

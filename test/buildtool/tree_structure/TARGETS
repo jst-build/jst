@@ -1,9 +1,9 @@
 {
   tree_structure: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'tree_structure',
     srcs: ['tree_structure.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/common:common',

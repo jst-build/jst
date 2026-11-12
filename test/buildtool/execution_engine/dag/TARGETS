@@ -1,9 +1,9 @@
 {
   dag: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'dag',
     srcs: ['dag.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/common:action_description',

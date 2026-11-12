@@ -32,7 +32,7 @@ build system and don't change too often (yet often enough to not
 have them be part of the build image) are simply put in a single
 action, so that they get built only once, and then stay in cache for
 everyone. This is precisely what our `rules-cc` rules like
-`//CC/foreign/make:library` and `//CC/foreign/cmake:library` do.
+`//cc/foreign/make:library` and `//cc/foreign/cmake:library` do.
 
 For those compound actions, we of course expect them to run longer
 than normal actions that only consist of a single compiler or linker

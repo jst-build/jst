@@ -9,13 +9,13 @@
   },
 
   source_tree: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'source_tree',
     hdrs: ['source_tree.hpp'],
     srcs: ['source_tree.cpp'],
     proto: ['just_serve_proto'],
     deps: [
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '//src/buildtool/execution_api/common:api_bundle',
       '//src/buildtool/execution_api/local:context',
@@ -28,7 +28,7 @@
       '//src/utils/cpp:expected',
     ],
     stage: 'src/buildtool/serve_api/serve_service',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@json//:json',
       '@protoc//:libprotobuf',
@@ -60,7 +60,7 @@
   },
 
   serve_server_implementation: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'serve_server_implementation',
     hdrs: ['serve_server_implementation.hpp'],
     srcs: ['serve_server_implementation.cpp'],
@@ -73,12 +73,12 @@
       '//src/buildtool/serve_api/remote:serve_api',
     ],
     stage: 'src/buildtool/serve_api/serve_service',
-    'private-deps': [
+    private_deps: [
       'configuration_service',
       'source_tree',
       'target_service',
       '@fmt//:fmt',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@json//:json',
       '//src/buildtool/auth:auth',
       '//src/buildtool/common:protocol_traits',
@@ -106,13 +106,13 @@
   },
 
   target_service: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'target_service',
     hdrs: ['target.hpp'],
     srcs: ['target.cpp'],
     proto: ['just_serve_proto'],
     deps: [
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '//src/buildtool/common:common',
       '//src/buildtool/common/remote:remote_common',
@@ -126,7 +126,7 @@
       '//src/utils/cpp:expected',
     ],
     stage: 'src/buildtool/serve_api/serve_service',
-    'private-deps': [
+    private_deps: [
       'target_utils',
       '@fmt//:fmt',
       '@json//:json',
@@ -166,13 +166,13 @@
   },
 
   configuration_service: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'configuration_service',
     hdrs: ['configuration.hpp'],
     srcs: ['configuration.cpp'],
     proto: ['just_serve_proto'],
     deps: [
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '//src/buildtool/crypto:hash_function',
       '//src/buildtool/execution_api/remote:config',
@@ -180,7 +180,7 @@
       '//src/buildtool/serve_api/remote:config',
     ],
     stage: 'src/buildtool/serve_api/serve_service',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/common:protocol_traits',
       '//src/buildtool/common/remote:remote_common',
       '//src/buildtool/logging:log_level',
@@ -188,7 +188,7 @@
   },
 
   target_utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'target_utils',
     hdrs: ['target_utils.hpp'],
     srcs: ['target_utils.cpp'],
@@ -200,7 +200,7 @@
       '//src/buildtool/storage:config',
     ],
     stage: 'src/buildtool/serve_api/serve_service',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@json//:json',
       '//src/buildtool/file_system:file_root',

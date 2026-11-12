@@ -1,17 +1,17 @@
 {
   task: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'task',
     hdrs: ['task.hpp'],
     stage: 'src/buildtool/multithreading',
-    'private-ldflags': [
+    private_ldflags: [
       '-pthread',
       '-Wl,--whole-archive,-lpthread,--no-whole-archive',
     ],
   },
 
   notification_queue: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'notification_queue',
     hdrs: ['notification_queue.hpp'],
     deps: [
@@ -23,7 +23,7 @@
   },
 
   task_system: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'task_system',
     hdrs: ['task_system.hpp'],
     srcs: ['task_system.cpp'],
@@ -32,11 +32,11 @@
       '@gsl//:gsl',
     ],
     stage: 'src/buildtool/multithreading',
-    'private-deps': ['task'],
+    private_deps: ['task'],
   },
 
   async_map_node: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'async_map_node',
     hdrs: ['async_map_node.hpp'],
     deps: [
@@ -49,7 +49,7 @@
   },
 
   async_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'async_map',
     hdrs: ['async_map.hpp'],
     deps: [
@@ -61,7 +61,7 @@
   },
 
   async_map_consumer: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'async_map_consumer',
     hdrs: ['async_map_consumer.hpp'],
     deps: [
@@ -73,14 +73,14 @@
   },
 
   atomic_value: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'atomic_value',
     hdrs: ['atomic_value.hpp'],
     stage: 'src/buildtool/multithreading',
   },
 
   async_map_utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'async_map_utils',
     hdrs: ['async_map_utils.hpp'],
     deps: [

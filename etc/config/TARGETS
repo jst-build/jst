@@ -1,0 +1,43 @@
+{
+  // C/C++ options: project-wide flags on top of the toolchain's options
+  cc_opts: {
+    type: '//cc:options',
+    base: '@base//:cc_opts',
+    add_cflags: ['-std=gnu17'],
+    add_cxxflags: ['-std=c++20'],
+    add_compile_flags: [
+      '-Wall',
+      '-Wextra',
+      '-Wpedantic',
+      '-Wsign-conversion',
+      '-Werror',
+      '-pedantic-errors',
+    ],
+  },
+
+  // all other options are taken from the toolchain
+  cc_proto_opts: {
+    type: '//cc/proto:options',
+    base: '@base//:cc_proto_opts',
+  },
+  cc_grpc_opts: {
+    type: '//cc/grpc:options',
+    base: '@base//:cc_grpc_opts',
+  },
+  cc_foreign_opts: {
+    type: '//cc/foreign:options',
+    base: '@base//:cc_foreign_opts',
+  },
+  cc_pkgconfig_opts: {
+    type: '//cc/pkgconfig:options',
+    base: '@base//:cc_pkgconfig_opts',
+  },
+  sh_opts: {
+    type: '//shell:options',
+    base: '@base//:sh_opts',
+  },
+  patch_opts: {
+    type: '//patch:options',
+    base: '@base//:patch_opts',
+  },
+}

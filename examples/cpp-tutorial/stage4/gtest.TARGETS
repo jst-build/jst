@@ -1,16 +1,16 @@
 // Target definitions
 {
   // Foreign CMake target 'gtest_main'
-  // - uses rule '//CC/foreign/cmake:library' from binding 'rules'
+  // - uses rule '//cc/foreign/cmake:library' from binding 'rules'
   // - reads the entire workspace directory '.' (contains CMakeLists.txt files)
   // - collects libraries 'libgtest_main.a' and 'libgtest.a' (order matters)
   // - collects header directory 'gtest'
   // - collects pkg-config file 'gtest.pc' to infer public cflags
   gtest_main: {
-    type: '@rules//CC/foreign/cmake:library',
+    type: '@rules//cc/foreign/cmake:library',
     arguments_config: ['DEBUG'],
     name: 'gtest_main',
-    project: [jst.tree('.')],
+    project: jst.tree('.'),
     defines: [
       'BUILD_GMOCK=OFF',
       'gtest_force_shared_crt=OFF',
@@ -18,6 +18,6 @@
     ],
     out_libs: ['libgtest_main.a', 'libgtest.a'],
     out_hdr_dirs: ['gtest'],
-    'pkg-config': ['gtest.pc'],
+    pkg_config: ['gtest.pc'],
   },
 }

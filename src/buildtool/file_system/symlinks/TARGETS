@@ -1,6 +1,6 @@
 {
   resolve_symlinks_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'resolve_symlinks_map',
     hdrs: ['resolve_symlinks_map.hpp'],
     srcs: ['resolve_symlinks_map.cpp'],
@@ -15,7 +15,7 @@
       '//src/utils/cpp:path_hash',
     ],
     stage: 'src/buildtool/file_system/symlinks',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/utils/cpp:gsl',
       '//src/utils/cpp:hex_string',
@@ -23,14 +23,14 @@
   },
 
   pragma_special: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'pragma_special',
     hdrs: ['pragma_special.hpp'],
     stage: 'src/buildtool/file_system/symlinks',
   },
 
   resolve_special: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'resolve_special',
     hdrs: ['resolve_special.hpp'],
     stage: 'src/buildtool/file_system/symlinks',

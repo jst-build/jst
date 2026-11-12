@@ -1,10 +1,10 @@
 {
   jst: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     arguments_config: ['FINAL_LDFLAGS'],
     name: 'jst',
     srcs: ['main.cpp'],
-    'private-deps': [
+    private_deps: [
       'cli',
       'exit_codes',
       'external_subcommand',
@@ -37,15 +37,15 @@
       '//src/utils/cpp:expected',
     ],
     stage: 'src/other_tools/just_mr',
-    'private-ldflags': ['-Wl,-z,stack-size=8388608'] + (jst.env('FINAL_LDFLAGS', default=[])),
+    private_ldflags: ['-Wl,-z,stack-size=8388608'] + (jst.env('FINAL_LDFLAGS', default=[])),
   },
 
   external_subcommand: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: ['external_subcommand'],
     hdrs: ['external_subcommand.hpp'],
     srcs: ['external_subcommand.cpp'],
-    'private-deps': [
+    private_deps: [
       'exit_codes',
       '@json//:json',
       '//src/buildtool/logging:log_level',
@@ -55,7 +55,7 @@
   },
 
   utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'utils',
     hdrs: ['utils.hpp'],
     srcs: ['utils.cpp'],
@@ -67,7 +67,7 @@
       '//src/buildtool/storage:config',
     ],
     stage: 'src/other_tools/just_mr',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/build_engine/expression:expression',
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
@@ -75,14 +75,14 @@
   },
 
   exit_codes: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'exit_codes',
     hdrs: ['exit_codes.hpp'],
     stage: 'src/other_tools/just_mr',
   },
 
   cli: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'cli',
     hdrs: ['cli.hpp'],
     deps: [
@@ -101,7 +101,7 @@
   },
 
   setup_utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'setup_utils',
     hdrs: ['setup_utils.hpp'],
     srcs: ['setup_utils.cpp'],
@@ -115,7 +115,7 @@
       '//src/buildtool/serve_api/remote:config',
     ],
     stage: 'src/other_tools/just_mr',
-    'private-deps': [
+    private_deps: [
       'exit_codes',
       '@json//:json',
       '//src/buildtool/file_system:file_system_manager',
@@ -128,7 +128,7 @@
   },
 
   fetch: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'fetch',
     hdrs: ['fetch.hpp'],
     srcs: ['fetch.cpp'],
@@ -140,7 +140,7 @@
       '//src/buildtool/storage:storage',
     ],
     stage: 'src/other_tools/just_mr',
-    'private-deps': [
+    private_deps: [
       'exit_codes',
       'setup_utils',
       'utils',
@@ -188,7 +188,7 @@
   },
 
   update: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'update',
     hdrs: ['update.hpp'],
     srcs: ['update.cpp'],
@@ -198,7 +198,7 @@
       '//src/buildtool/storage:config',
     ],
     stage: 'src/other_tools/just_mr',
-    'private-deps': [
+    private_deps: [
       'exit_codes',
       'utils',
       '@fmt//:fmt',
@@ -221,7 +221,7 @@
   },
 
   setup: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'setup',
     hdrs: ['setup.hpp'],
     srcs: ['setup.cpp'],
@@ -233,7 +233,7 @@
       '//src/buildtool/storage:storage',
     ],
     stage: 'src/other_tools/just_mr',
-    'private-deps': [
+    private_deps: [
       'setup_utils',
       'utils',
       '@gsl//:gsl',
@@ -286,7 +286,7 @@
   },
 
   launch: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'launch',
     hdrs: ['launch.hpp'],
     srcs: ['launch.cpp'],
@@ -297,7 +297,7 @@
       '//src/buildtool/storage:storage',
     ],
     stage: 'src/other_tools/just_mr',
-    'private-deps': [
+    private_deps: [
       'exit_codes',
       'setup',
       'setup_utils',
@@ -323,7 +323,7 @@
   },
 
   mirrors: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'mirrors',
     hdrs: ['mirrors.hpp'],
     deps: [
@@ -336,7 +336,7 @@
   },
 
   rc: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'rc',
     hdrs: ['rc.hpp'],
     srcs: ['rc.cpp'],
@@ -344,7 +344,7 @@
       'cli',
       '@gsl//:gsl',
     ],
-    'private-deps': [
+    private_deps: [
       'exit_codes',
       'rc_merge',
       'utils',
@@ -364,12 +364,12 @@
   },
 
   rc_merge: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'rcmerge',
     hdrs: ['rc_merge.hpp'],
     srcs: ['rc_merge.cpp'],
     stage: 'src/other_tools/just_mr',
     deps: ['//src/buildtool/build_engine/expression:expression'],
-    'private-deps': ['//src/buildtool/build_engine/expression:expression_ptr_interface'],
+    private_deps: ['//src/buildtool/build_engine/expression:expression_ptr_interface'],
   },
 }

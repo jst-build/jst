@@ -1,6 +1,6 @@
 {
   log_level: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'log_level',
     hdrs: ['log_level.hpp'],
     deps: ['@gsl//:gsl'],
@@ -8,7 +8,7 @@
   },
 
   logging: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'logging',
     hdrs: [
       'log_config.hpp',
@@ -23,7 +23,7 @@
       '@gsl//:gsl',
     ],
     stage: 'src/buildtool/logging',
-    'private-ldflags': [
+    private_ldflags: [
       '-pthread',
       '-Wl,--whole-archive,-lpthread,--no-whole-archive',
     ],

@@ -1,11 +1,11 @@
 {
   curl_context: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'curl_context',
     hdrs: ['curl_context.hpp'],
     srcs: ['curl_context.cpp'],
     stage: 'src/other_tools/utils',
-    'private-deps': [
+    private_deps: [
       '//:libcurl',
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
@@ -13,7 +13,7 @@
   },
 
   curl_easy_handle: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'curl_easy_handle',
     hdrs: ['curl_easy_handle.hpp'],
     srcs: ['curl_easy_handle.cpp'],
@@ -23,7 +23,7 @@
       '//src/buildtool/logging:log_level',
     ],
     stage: 'src/other_tools/utils',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//:libcurl',
       '//src/buildtool/file_system:file_system_manager',
@@ -32,7 +32,7 @@
   },
 
   curl_url_handle: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'curl_url_handle',
     hdrs: ['curl_url_handle.hpp'],
     srcs: ['curl_url_handle.cpp'],
@@ -41,7 +41,7 @@
       '@gsl//:gsl',
     ],
     stage: 'src/other_tools/utils',
-    'private-deps': [
+    private_deps: [
       '//:libcurl',
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
@@ -49,7 +49,7 @@
   },
 
   content: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'content',
     hdrs: ['content.hpp'],
     deps: [
@@ -65,7 +65,7 @@
   },
 
   parse_archive: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'parse_archive',
     hdrs: ['parse_archive.hpp'],
     srcs: ['parse_archive.cpp'],
@@ -75,7 +75,7 @@
       '//src/other_tools/ops_maps:content_cas_map',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/build_engine/expression:expression',
       '//src/buildtool/crypto:hash_function',
@@ -87,7 +87,7 @@
   },
 
   parse_git_tree: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'parse_git_tree',
     hdrs: ['parse_git_tree.hpp'],
     srcs: ['parse_git_tree.cpp'],
@@ -96,7 +96,7 @@
       '//src/other_tools/ops_maps:git_tree_fetch_map',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@json//:json',
       '//src/buildtool/build_engine/expression:expression',
@@ -107,7 +107,7 @@
   },
 
   parse_precomputed_root: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'parse_precomputed_root',
     hdrs: ['parse_precomputed_root.hpp'],
     srcs: ['parse_precomputed_root.cpp'],
@@ -116,7 +116,7 @@
       '//src/buildtool/file_system:precomputed_root',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@json//:json',
       '//src/buildtool/build_engine/expression:expression',

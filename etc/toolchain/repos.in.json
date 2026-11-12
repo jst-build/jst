@@ -9,11 +9,9 @@
     }
   ],
   "repositories": {
-    "targets": {"repository": {"type": "file", "path": "targets"}},
     "toolchain": {
       "repository": "rules",
-      "target_root": "targets",
-      "rule_root": "rules"
+      "local_target_root": "targets"
     }
   }
 }

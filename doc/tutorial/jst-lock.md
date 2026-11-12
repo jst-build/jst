@@ -57,7 +57,7 @@ We define the following `repos.in.json` input configuration file for
   "repositories": {
     "rules-cc": {
       "repository": "rules-cc-rules-sources",
-      "target_root": "tutorial-defaults"
+      "target_root": "tutorial-config"
     },
     "tutorial": {
       "repository": {
@@ -69,10 +69,10 @@ We define the following `repos.in.json` input configuration file for
         "format": "fmtlib"
       }
     },
-    "tutorial-defaults": {
+    "tutorial-config": {
       "repository": {
         "type": "file",
-        "path": "./tutorial-defaults",
+        "path": "./tutorial-config",
         "pragma": {"to_git": true}
       }
     },
@@ -93,7 +93,7 @@ We define the following `repos.in.json` input configuration file for
     {
       "source": "git",
       "branch": "master",
-      "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+      "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
       "url": "https://github.com/jst-build/rules-cc.git",
       "repos": [{"alias": "rules-cc-rules-sources", "repo": "rules"}]
     },
@@ -199,17 +199,17 @@ $ diff -y <(jq --sort-keys . repos.out.json) <(jq --sort-keys . repos.json)
     },                                                              },
     "rules-cc": {                                                   "rules-cc": {
       "repository": "rules-cc-rules-sources",                 <
-      "target_root": "tutorial-defaults"                      <
+      "target_root": "tutorial-config"                        <
     },                                                        <
     "rules-cc-rules-sources": {                               <
       "repository": {                                                 "repository": {
         "branch": "master",                                             "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",           "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",           "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.           "repository": "https://github.com/jst-build/rules-cc.
         "subdir": "rules",                                              "subdir": "rules",
         "type": "git"                                                   "type": "git"
       }                                                       |       },
-                                                              >       "target_root": "tutorial-defaults"
+                                                              >       "target_root": "tutorial-config"
     },                                                              },
     "tutorial": {                                                   "tutorial": {
       "bindings": {                                                   "bindings": {
@@ -221,9 +221,9 @@ $ diff -y <(jq --sort-keys . repos.out.json) <(jq --sort-keys . repos.json)
         "type": "file"                                                  "type": "file"
       }                                                               }
     },                                                              },
-    "tutorial-defaults": {                                          "tutorial-defaults": {
+    "tutorial-config": {                                            "tutorial-config": {
       "repository": {                                                 "repository": {
-        "path": "./tutorial-defaults",                                  "path": "./tutorial-defaults",
+        "path": "./tutorial-config",                                    "path": "./tutorial-config",
         "pragma": {                                                     "pragma": {
           "to_git": true                                                  "to_git": true
         },                                                              },

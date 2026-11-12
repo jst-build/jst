@@ -70,7 +70,7 @@ Then, a `TARGETS` file describing a simple binary.
 ``` {.jsonnet srcname="TARGETS"}
 {
   helloworld: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'helloworld',
     srcs: ['main.cpp'],
   }

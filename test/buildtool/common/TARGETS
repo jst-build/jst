@@ -1,9 +1,9 @@
 {
   artifact_description: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'artifact_description',
     srcs: ['artifact_description.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/common:artifact_description',
@@ -17,10 +17,10 @@
   },
 
   action_description: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'action_description',
     srcs: ['action_description.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/common:action_description',
@@ -33,10 +33,10 @@
   },
 
   defines: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: ['defines'],
     srcs: ['defines.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/common:defines',
@@ -46,10 +46,10 @@
   },
 
   repository_config: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'repository_config',
     srcs: ['repository_config.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/common:common',

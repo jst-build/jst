@@ -1,9 +1,9 @@
 {
   result_map: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'result_map',
     srcs: ['result_map.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/build_engine/analysed_target:graph_information',
@@ -25,11 +25,11 @@
   },
 
   target_map: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'target_map',
     srcs: ['target_map.test.cpp'],
     data: ['test_data'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@json//:json',
@@ -78,10 +78,10 @@
   },
 
   target_map_internals: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'target_map_internals',
     srcs: ['target_map_internals.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/build_engine/expression:expression',

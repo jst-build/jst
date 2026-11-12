@@ -27,7 +27,7 @@
   },
 
   'unresolved-present': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'unresolved-present',
     test: 'unresolved-present.sh',
     deps: [
@@ -42,7 +42,7 @@
   },
 
   'unresolved-absent': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'unresolved-absent',
     test: 'unresolved-absent.sh',
     deps: [
@@ -57,7 +57,7 @@
   },
 
   'unresolved-absent-known': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'unresolved-absent-known',
     test: 'unresolved-absent-known.sh',
     deps: [
@@ -72,7 +72,7 @@
   },
 
   'unresolved-absent-known-upload': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'unresolved-absent-known-upload',
     test: 'unresolved-absent-known-upload.sh',
     deps: [
@@ -83,7 +83,7 @@
   },
 
   'resolved-present': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'resolved-present',
     test: 'resolved-present.sh',
     deps: [
@@ -95,7 +95,7 @@
   },
 
   'resolved-absent': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'resolved-absent',
     test: 'resolved-absent.sh',
     deps: [
@@ -107,7 +107,7 @@
   },
 
   'resolved-absent-known': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'resolved-absent-known',
     test: 'resolved-absent-known.sh',
     deps: [
@@ -119,7 +119,7 @@
   },
 
   'resolved-absent-known-upload': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'resolved-absent-known-upload',
     test: 'resolved-absent-known-upload.sh',
     deps: [

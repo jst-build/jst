@@ -1,10 +1,10 @@
 {
   source_tree_client: {
-    type: '//utils/serve_service:CC test',
+    type: '//utils/serve_service:cc_test',
     name: 'source_tree_client',
     srcs: ['source_tree_client.test.cpp'],
     data: ['//buildtool/file_system:test_data'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/auth:auth',

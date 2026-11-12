@@ -1,6 +1,6 @@
 {
   'target-cache-hit': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'target-cache-hit',
     test: 'target-cache-hit.sh',
     deps: [
@@ -23,7 +23,7 @@
   },
 
   'serve-sync': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'serve-sync',
     test: 'serve-sync.sh',
     deps: [

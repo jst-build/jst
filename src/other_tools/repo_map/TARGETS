@@ -1,6 +1,6 @@
 {
   repos_to_setup_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'repos_to_setup_map',
     hdrs: ['repos_to_setup_map.hpp'],
     srcs: ['repos_to_setup_map.cpp'],
@@ -19,7 +19,7 @@
       '//src/other_tools/root_maps:tree_id_git_map',
     ],
     stage: 'src/other_tools/repo_map',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/build_engine/expression:expression_ptr_interface',
       '//src/buildtool/crypto:hash_function',

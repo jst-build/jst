@@ -1,17 +1,17 @@
 {
   // Target 'helloworld'
-  // - uses rule '//CC:binary' from binding 'rules'
+  // - uses rule '//cc:binary' from binding 'rules'
   // - binary name 'helloworld'
   // - depends on exported top-level target 'libgreet'
   helloworld: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'helloworld',
     srcs: ['helloworld.cpp'],
-    'private-deps': ['//:libgreet'],
+    private_deps: ['//:libgreet'],
   },
 
   // Target 'libgreet'
-  // - uses rule '//CC:library' from binding 'rules'
+  // - uses rule '//cc:library' from binding 'rules'
   // - reads variables 'BUILD_SHARED' and 'USE_FMTLIB'
   //   - if 'BUILD_SHARED' is set: create shared library
   //   - if 'USE_FMTLIB' is set: add private cflags and dependencies
@@ -19,14 +19,12 @@
   // - stage 'greet', prefix used for library artifacts and its public headers
   //   (consumers include this library via '#include "greet/greet.hpp"')
   libgreet: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     arguments_config: ['BUILD_SHARED', 'USE_FMTLIB'],
     name: 'greet',    // produces libgreet.[a|so]
     shared: $BUILD_SHARED,
-    'private-cflags':
-      if $USE_FMTLIB then ['-DUSE_FMTLIB'],
-    'private-deps':
-      if $USE_FMTLIB then ['@fmtlib//:fmt'],
+    private_cflags: if $USE_FMTLIB then ['-DHAVE_FMTLIB'],
+    private_deps: if $USE_FMTLIB then ['@fmtlib//:fmt'],
     hdrs: ['greet.hpp'],
     srcs: ['greet.cpp'],
     stage: 'greet',   // prefix used for public headers

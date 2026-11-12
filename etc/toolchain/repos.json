@@ -1,16 +1,9 @@
 {
   "main": "toolchain",
   "repositories": {
-    "targets": {
-      "repository": {
-        "type": "file",
-        "path": "targets"
-      }
-    },
     "toolchain": {
       "repository": "rules",
-      "target_root": "targets",
-      "rule_root": "rules"
+      "target_root": "targets"
     },
     "rules": {
       "repository": {
@@ -19,6 +12,12 @@
         "branch": "master",
         "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "subdir": "rules"
+      }
+    },
+    "targets": {
+      "repository": {
+        "type": "file",
+        "path": "targets"
       }
     }
   }

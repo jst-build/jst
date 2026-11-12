@@ -1,9 +1,9 @@
 {
   cas_client: {
-    type: '//utils/remote_execution:CC test',
+    type: '//utils/remote_execution:cc_test',
     name: 'cas_client',
     srcs: ['bazel_cas_client.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/common:artifact_blob',
@@ -25,10 +25,10 @@
   },
 
   execution_client: {
-    type: '//utils/remote_execution:CC test',
+    type: '//utils/remote_execution:cc_test',
     name: 'execution_client',
     srcs: ['bazel_execution_client.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/common:bazel_digest_factory',
@@ -50,10 +50,10 @@
   },
 
   bytestream_client: {
-    type: '//utils/remote_execution:CC test',
+    type: '//utils/remote_execution:cc_test',
     name: 'bytestream_client',
     srcs: ['bytestream_client.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@grpc//:grpc',
       '@gsl//:gsl',
@@ -77,10 +77,10 @@
   },
 
   network: {
-    type: '//utils/remote_execution:CC test',
+    type: '//utils/remote_execution:cc_test',
     name: 'network',
     srcs: ['bazel_network.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@grpc//:grpc',
       '@gsl//:gsl',
@@ -106,11 +106,11 @@
   },
 
   msg_factory: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'msg_factory',
     srcs: ['bazel_msg_factory.test.cpp'],
     data: ['//buildtool/storage:test_data'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/common:artifact_blob',
       '@src//src/buildtool/common:artifact_description',
@@ -130,10 +130,10 @@
   },
 
   bazel_api: {
-    type: '//utils/remote_execution:CC test',
+    type: '//utils/remote_execution:cc_test',
     name: 'bazel_api',
     srcs: ['bazel_api.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/auth:auth',

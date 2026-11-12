@@ -1,6 +1,6 @@
 {
   common: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'common',
     hdrs: [
       'execution_api.hpp',
@@ -26,7 +26,7 @@
       '//src/utils/cpp:expected',
       '//src/utils/cpp:tmp_dir',
     ],
-    'private-deps': [
+    private_deps: [
       '@json//:json',
       '//src/buildtool/logging:log_level',
       '//src/utils/cpp:hex_string',
@@ -35,7 +35,7 @@
   },
 
   ids: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'common',
     hdrs: ['ids.hpp'],
     deps: [
@@ -51,7 +51,7 @@
   },
 
   bytestream_utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bytestream_utils',
     hdrs: ['bytestream_utils.hpp'],
     srcs: ['bytestream_utils.cpp'],
@@ -60,7 +60,7 @@
       '//src/buildtool/crypto:hash_function',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/common:bazel_types',
     ],
@@ -68,7 +68,7 @@
   },
 
   api_bundle: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'api_bundle',
     hdrs: ['api_bundle.hpp'],
     srcs: ['api_bundle.cpp'],
@@ -83,7 +83,7 @@
       '//src/buildtool/execution_api/local:context',
       '//src/buildtool/execution_api/remote:context',
     ],
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/crypto:hash_function',
       '//src/buildtool/execution_api/bazel_msg:execution_config',
       '//src/buildtool/execution_api/local:local_api',
@@ -94,16 +94,16 @@
   },
 
   message_limits: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'message_limits',
     hdrs: ['message_limits.hpp'],
     srcs: ['message_limits.cpp'],
-    'private-deps': ['@grpc//:grpc'],
+    private_deps: ['@grpc//:grpc'],
     stage: 'src/buildtool/execution_api/common',
   },
 
   common_api: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'common_api',
     hdrs: ['common_api.hpp'],
     srcs: ['common_api.cpp'],
@@ -118,7 +118,7 @@
       '//src/buildtool/logging:logging',
     ],
     stage: 'src/buildtool/execution_api/common',
-    'private-deps': [
+    private_deps: [
       'message_limits',
       '@fmt//:fmt',
       '//src/buildtool/file_system:object_type',
@@ -128,7 +128,7 @@
   },
 
   blob_tree: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'blob_tree',
     hdrs: ['blob_tree.hpp'],
     srcs: ['blob_tree.cpp'],
@@ -137,7 +137,7 @@
       '//src/buildtool/common:artifact_blob',
       '//src/buildtool/execution_api/bazel_msg:directory_tree',
     ],
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/common:common',
       '//src/buildtool/crypto:hash_function',
       '//src/buildtool/file_system:git_repo',

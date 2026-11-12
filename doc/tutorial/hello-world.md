@@ -31,7 +31,7 @@ Second, we also need to create the multi-repository configuration
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       }
@@ -50,7 +50,7 @@ Second, we also need to create the multi-repository configuration
 In that configuration, two repositories are defined:
 
 1. The `"rules-cc"` repository located in the subdirectory `rules` of
-   [jst-build/rules-cc:7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6](https://github.com/jst-build/rules-cc/tree/7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6),
+   [jst-build/rules-cc:889fdd1f0d055589671cedb5b7694a35ad45e60c](https://github.com/jst-build/rules-cc/tree/889fdd1f0d055589671cedb5b7694a35ad45e60c),
    which contains the high-level concepts for building C/C++ binaries
    and libraries.
 
@@ -82,14 +82,14 @@ a `TARGETS` file with the following content:
 ``` {.jsonnet srcname="TARGETS"}
 {
   helloworld: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'helloworld',
     srcs: ['main.cpp'],
   },
 }
 ```
 
-The `"type"` field refers to the rule `"binary"` from the module `"CC"`
+The `"type"` field refers to the rule `"binary"` from the module `"cc"`
 of the `"rules"` repository. This rule additionally requires the string
 field `"name"`, which specifies the name of the binary to produce; as
 the generic interface of rules is to have fields either take a list of
@@ -177,55 +177,58 @@ INFO: Artifacts built, logical paths are:
 $
 ```
 
-Defining project defaults
--------------------------
+Defining project options
+------------------------
 
-To define a custom set of defaults (toolchain and compile flags) for
-your project, you need to create a separate file root for providing
-required `TARGETS` file, which contains the `"defaults"` target that
-should be used by the rules. This file root is then used as the *target
-root* for the rules, i.e., the search path for `TARGETS` files. In this
-way, the description of the `"defaults"` target, while logically part
-of the rules repository is physically located in a separate directory
-to keep the rules repository independent of these project-specific
-definitions.
+To define a custom set of options (toolchain and compile flags) for
+your project, you need to create a separate file root providing the
+required `TARGETS` file, which contains the options targets that should
+be used by the rules. This file root is then used as the *target root*
+for the rules, i.e., the search path for `TARGETS` files. In this way,
+the description of the options targets, while logically part of the
+rules repository, is physically located in a separate directory to keep
+the rules repository independent of these project-specific definitions.
 
-We will call the new file root `tutorial-defaults` and need to create a
-module directory `CC` in it:
+The rules take their options from targets in the top-level module of
+their target root, one options target per part of the rules: all C/C++
+rules use the target `cc_opts`, the shell-based rules use `sh_opts`,
+and so on. Only the options targets of the rules actually used need to
+be defined; for our C++ project, this is just `cc_opts`.
+
+We will call the new file root `tutorial-config`:
 
 ``` sh
-$ mkdir -p ./tutorial-defaults/CC
+$ mkdir -p ./tutorial-config
 ```
 
-In that module, we need to create the file
-`tutorial-defaults/CC/TARGETS` that contains the target `"defaults"` and
-specifies which toolchain and compile flags to use; it has to specify
-the complete toolchain, but can specify a `"base"` toolchain to inherit
-from. In our case, we don't use any base.
+In it, we need to create the file `tutorial-config/TARGETS` that
+contains the target `cc_opts` and specifies which toolchain and compile
+flags to use; it has to specify the complete toolchain, but can specify
+a `base` to inherit from. In our case, we don't use any base.
 
-``` {.jsonnet srcname="tutorial-defaults/CC/TARGETS"}
+``` {.jsonnet srcname="tutorial-config/TARGETS"}
 {
-  defaults: {
-    type: '//CC:defaults',
-    CC: 'cc',
-    CXX: 'c++',
-    ADD_COMPILE_FLAGS: ['-O2', '-Wall'],
-    AR: 'ar',
-    DWP: 'dwp',
-    PATH: ['/bin', '/usr/bin'],
+  cc_opts: {
+    type: '//cc:options',
+    cc: 'cc',
+    cxx: 'c++',
+    add_compile_flags: ['-O2', '-Wall'],
+    ar: 'ar',
+    dwp: 'dwp',
+    path: ['/bin', '/usr/bin'],
   },
 }
 ```
 
-Here we used `"ADD_COMPILE_FLAGS"` to add flags for both, `C` and
+Here we used `add_compile_flags` to add flags for both, `C` and
 `C++` compilation. Those flags are added to the ones inherited
-from `"base"`, in our case (as we did not specify a `"base"`) the
-empty list. There are also `"ADD_CFLAGS"` and `"ADD_CXXFLAGS"` if
-we want to add flags for just `C` or just `C++`. Finally, there
-it is also possible to explicitly specify `"CFLAGS"` and
-`"CXXFLAGS"` (completely ignoring anything inherited).
+from `base`, in our case (as we did not specify a `base`) the
+empty list. There are also `add_cflags` and `add_cxxflags` if
+we want to add flags for just `C` or just `C++`. Finally, it is
+also possible to explicitly specify `cflags` and `cxxflags`
+(completely ignoring anything inherited).
 
-To use the project defaults, modify the existing `repos.json` to reflect
+To use the project options, modify the existing `repos.json` to reflect
 the following content:
 
 ``` {.json srcname="repos.json"}
@@ -236,11 +239,11 @@ the following content:
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       },
-      "target_root": "tutorial-defaults"
+      "target_root": "tutorial-config"
     },
     "tutorial": {
       "repository": {
@@ -249,26 +252,25 @@ the following content:
       },
       "bindings": {"rules": "rules-cc"}
     },
-    "tutorial-defaults": {
+    "tutorial-config": {
       "repository": {
         "type": "file",
-        "path": "./tutorial-defaults"
+        "path": "./tutorial-config"
       }
     }
   }
 }
 ```
 
-Note that the `"defaults"` target uses the rule `'//CC:defaults'`
-without specifying any external repository (e.g., `'@rules//...'`). This is because `"tutorial-defaults"` is not a
-full-fledged repository but merely a file root that is considered local
-to the `"rules-cc"` repository. In fact, the `"rules-cc"` repository
-cannot refer to any external repository as it does not have any defined
-bindings. The naming for rules follows the same scheme we've already
-seen for targets, so a single string refers to an entity in the same
-directory. As our `"defaults"` target is in the directory `"CC"` of
-the rules repository we could also have written the rule `"type"`
-simply as `"defaults"`.
+Note that the `cc_opts` target uses the rule `'//cc:options'`
+without specifying any external repository (e.g., `'@rules//...'`).
+This is because `"tutorial-config"` is not a full-fledged repository
+but merely a file root that is considered local to the `"rules-cc"`
+repository. In fact, the `"rules-cc"` repository cannot refer to any
+external repository as it does not have any defined bindings. The
+naming for rules follows the same scheme we've already seen for
+targets, so `'//cc:options'` refers to the rule `options` in the
+directory `cc` of the rules repository.
 
 To rebuild the project, we rerun `jst` (note that due to configuration
 changes, we expect the intermediary configuration file hash reported to also
@@ -285,9 +287,9 @@ INFO: Artifacts built, logical paths are:
 $
 ```
 
-Note that the output binary has changed due to different defaults.
+Note that the output binary has changed due to different options.
 
-In this tutorial we simply set the correct parameters of the defaults target.
+In this tutorial we simply set the correct parameters of the options target.
 It is, however, not necessary to remember all the fields of a rule; we can
 always ask `jst backend` to present us the available field names and configuration
 variables together with any documentation the rule author provided. For
@@ -296,7 +298,7 @@ the `rules-cc` repository, which is not the default repository, we also
 have to specify the repository name.
 
 ``` sh
-$ jst describe --main rules-cc CC defaults
+$ jst describe --main rules-cc :cc_opts
 ```
 
 Of course, the `describe` subcommand works generically on all
@@ -346,7 +348,7 @@ do so, we need to create the following target description in
 ``` {.jsonnet srcname="greet/TARGETS"}
 {
   greet: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'greet',
     hdrs: ['greet.hpp'],
     srcs: ['greet.cpp'],
@@ -385,10 +387,10 @@ The target `"helloworld"` will have a direct dependency to the target
 ``` {.jsonnet srcname="TARGETS"}
 {
   helloworld: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'helloworld',
     srcs: ['main.cpp'],
-    'private-deps': ['//greet:greet'],
+    private_deps: ['//greet:greet'],
   },
 }
 ```
@@ -439,32 +441,40 @@ INFO: Result of target ['@tutorial//greet:greet',{}]: {
           "greet/libgreet.a": {"data":{"id":"d964a2747015935adc5fd7f06bbd910d5dde99e990436be0b1f7034270b5b11d","path":"work/greet/libgreet.a"},"type":"ACTION"}
         },
         "provides": {
-          "compile-args": [
+          "compile_args": [
           ],
-          "compile-deps": {
+          "compile_deps": {
           },
-          "debug-hdrs": {
+          "debug_hdrs": {
           },
-          "debug-srcs": {
+          "debug_srcs": {
           },
-          "dwarf-pkg": {
+          "dwarf_pkg": {
           },
-          "link-args": [
+          "link_args": [
             "greet/libgreet.a"
           ],
-          "link-deps": {
+          "link_deps": {
           },
           "lint": [
           ],
+          "own_archive_ids": {
+            "greet/libgreet.a": true
+          },
           "package": {
-            "cflags-files": {},
-            "ldflags-files": {},
+            "cflags_files": {},
+            "ldflags_files": {},
             "name": "greet"
           },
-          "run-libs": {
+          "public_archive_ids": {
+            "greet/libgreet.a": true
           },
-          "run-libs-args": [
-          ]
+          "run_libs": {
+          },
+          "run_libs_args": [
+          ],
+          "static_lib_contents": {
+          }
         },
         "runfiles": {
           "greet/greet.hpp": {"data":{"path":"greet/greet.hpp","repository":"tutorial"},"type":"LOCAL"}

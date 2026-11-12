@@ -1,9 +1,9 @@
 {
   task: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'task',
     srcs: ['task.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/multithreading:task',
       '@src//src/buildtool/multithreading:task_system',
@@ -13,10 +13,10 @@
   },
 
   task_system: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'task_system',
     srcs: ['task_system.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/multithreading:task_system',
       '@src//src/utils/cpp:atomic',
@@ -27,10 +27,10 @@
   },
 
   async_map_node: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'async_map_node',
     srcs: ['async_map_node.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/multithreading:async_map_node',
       '@src//src/buildtool/multithreading:task_system',
@@ -41,10 +41,10 @@
   },
 
   async_map: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'async_map',
     srcs: ['async_map.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/multithreading:async_map',
       '@src//src/buildtool/multithreading:task_system',
@@ -55,10 +55,10 @@
   },
 
   async_map_consumer: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'async_map_consumer',
     srcs: ['async_map_consumer.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/multithreading:async_map_consumer',
       '@src//src/buildtool/multithreading:task_system',

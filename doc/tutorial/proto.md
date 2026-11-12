@@ -190,17 +190,17 @@ can simply use them. Our target file hence continues as follows.
 ``` {.jsonnet srcname="TARGETS"}
 ...
   add_person: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'add_person',
     srcs: ['add_person.cc'],
-    'private-proto': ['address'],
+    private_proto: ['address'],
   },
 
   list_people: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'list_people',
     srcs: ['list_people.cc'],
-    'private-proto': ['address'],
+    private_proto: ['address'],
   },
 ...
 ```
@@ -238,18 +238,18 @@ INFO: Result of target ['""//:add_person',{}]: {
           "add_person": {"data":{"id":"cb403cfeb7af26f83cb268056847f465d330ac44f7a563788305436b2640df2e","path":"work/add_person"},"type":"ACTION"}
         },
         "provides": {
-          "debug-hdrs": {
+          "debug_hdrs": {
           },
-          "debug-srcs": {
+          "debug_srcs": {
           },
-          "dwarf-pkg": {
+          "dwarf_pkg": {
           },
           "lint": [
           ],
           "package": {
             "to_bin": true
           },
-          "run-libs": {
+          "run_libs": {
           }
         },
         "runfiles": {
@@ -298,18 +298,18 @@ INFO: Result of target ['""//:add_person',{}]: {
           "add_person": {"data":{"id":"cb403cfeb7af26f83cb268056847f465d330ac44f7a563788305436b2640df2e","path":"work/add_person"},"type":"ACTION"}
         },
         "provides": {
-          "debug-hdrs": {
+          "debug_hdrs": {
           },
-          "debug-srcs": {
+          "debug_srcs": {
           },
-          "dwarf-pkg": {
+          "dwarf_pkg": {
           },
           "lint": [
           ],
           "package": {
             "to_bin": true
           },
-          "run-libs": {
+          "run_libs": {
           }
         },
         "runfiles": {
@@ -333,7 +333,7 @@ INFO: List of analysed targets:
       "CC": {
         "defaults": [{"ARCH":null,"DEBUG":null,"HOST_ARCH":null,"OS":null,"TARGET_ARCH":null,"TOOLCHAIN_CONFIG":null}]
       },
-      "CC/proto": {
+      "cc/proto": {
         "defaults": [{"ADD_CFLAGS":null,"ADD_CXXFLAGS":null,"AR":null,"ARCH":null,"CC":null,"CFLAGS":null,"CXX":null,"CXXFLAGS":null,"DEBUG":null,"ENV":null,"HOST_ARCH":null,"OS":null,"PKG_CONFIG_ARGS":null,"PREFIX":null,"TARGET_ARCH":null,"TOOLCHAIN_CONFIG":null}]
       }
     },
@@ -373,7 +373,7 @@ purpose.
 ``` {.jsonnet srcname="TARGETS"}
 ...
   address_proto_library: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     proto: ['address'],
   },
 ...
@@ -388,17 +388,17 @@ INFO: Result of target ['""//:address_proto_library',{}]: {
         },
         "provides": {
           ...
-          "compile-deps": {
+          "compile_deps": {
             ...
             "addressbook.pb.h": {"data":{"id":"bab5472beed7f032000d2d2cbf7d772c22c8c95cccdecbe70e73e9494ee34bf0","path":"work/addressbook.pb.h"},"type":"ACTION"},
             ...
           },
           ...
-          "link-args": [
+          "link_args": [
             "libaddressbook.a",
             ...
           ],
-          "link-deps": {
+          "link_deps": {
             ...
             "libaddressbook.a": {"data":{"id":"fa60ded058e1fc7663b4b925a1274d1fe330bedb12c8785a7042e450ef17a7c1","path":"work/libaddressbook.a"},"type":"ACTION"},
             ...
@@ -494,7 +494,7 @@ INFO: List of analysed targets:
       "CC": {
         "defaults": [{"ARCH":null,"DEBUG":null,"HOST_ARCH":null,"OS":null,"TARGET_ARCH":null,"TOOLCHAIN_CONFIG":null}]
       },
-      "CC/proto": {
+      "cc/proto": {
         "defaults": [{"ADD_CFLAGS":null,"ADD_CXXFLAGS":null,"AR":null,"ARCH":null,"CC":null,"CFLAGS":null,"CXX":null,"CXXFLAGS":null,"DEBUG":null,"ENV":null,"HOST_ARCH":null,"OS":null,"PKG_CONFIG_ARGS":null,"PREFIX":null,"TARGET_ARCH":null,"TOOLCHAIN_CONFIG":null}]
       },
       "shell": {
@@ -568,11 +568,11 @@ in the chapter on [*Debugging*](./hello-world.md)).
   list_people_debug: {
     type: 'configure',
     target: 'list_people',
-    config: {DEBUG: {USE_DEBUG_FISSION: false}},
+    config: {DEBUG: true},
   },
 
   list_people_debug_staged: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['list_people_debug'],
   },
 ...

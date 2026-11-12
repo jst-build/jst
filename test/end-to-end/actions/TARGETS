@@ -57,7 +57,7 @@
   },
 
   'incomplete-retry': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'incompete-retry',
     test: 'incomplete-retry.sh',
     deps: ['//:tool-under-test'],

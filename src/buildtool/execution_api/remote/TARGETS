@@ -1,6 +1,6 @@
 {
   bazel_network: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bazel_network',
     hdrs: [
       'bazel/bytestream_client.hpp',
@@ -49,9 +49,9 @@
       '@googleapis//:google_rpc_status_proto',
     ],
     stage: 'src/buildtool/execution_api/remote',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@protoc//:libprotobuf',
       '//src/buildtool/common:protocol_traits',
       '//src/buildtool/common/remote:retry',
@@ -63,7 +63,7 @@
   },
 
   bazel_api: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bazel_api',
     hdrs: [
       'bazel/bazel_api.hpp',
@@ -76,10 +76,10 @@
       'bazel/bazel_response.cpp',
     ],
     // uses deprecated RBEv2 fields to stay compatible with older clients
-    'private-cflags': ["-Wno-deprecated-declarations"],
+    private_cflags: ["-Wno-deprecated-declarations"],
     deps: [
       'bazel_network',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '//src/buildtool/auth:auth',
       '//src/buildtool/common:common',
@@ -92,7 +92,7 @@
       '//src/utils/cpp:tmp_dir',
     ],
     stage: 'src/buildtool/execution_api/remote',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@protoc//:libprotobuf',
       '//src/buildtool/common:artifact_blob',
@@ -115,7 +115,7 @@
   },
 
   config: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'config',
     hdrs: ['config.hpp'],
     srcs: ['config.cpp'],
@@ -124,7 +124,7 @@
       '//src/utils/cpp:expected',
     ],
     stage: 'src/buildtool/execution_api/remote',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@json//:json',
       '//src/buildtool/file_system:file_system_manager',
@@ -132,7 +132,7 @@
   },
 
   context: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'context',
     hdrs: ['context.hpp'],
     deps: [

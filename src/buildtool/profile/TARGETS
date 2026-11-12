@@ -1,6 +1,6 @@
 {
   profile: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'profile',
     hdrs: ['profile.hpp'],
     srcs: ['profile.cpp'],
@@ -10,7 +10,7 @@
       '//src/buildtool/execution_api/remote:config',
       '//src/buildtool/main:cli',
     ],
-    'private-deps': [
+    private_deps: [
       '@gsl//:gsl',
       '//src/buildtool/common:cli',
       '//src/buildtool/common:common',

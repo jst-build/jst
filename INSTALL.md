@@ -31,9 +31,10 @@ variables. The full list can be obtained via `jst describe`.
 | ARCH | x86, x86_64, arm, arm64 | x86_64 |
 | HOST_ARCH | x86, x86_64, arm, arm64 | *derived from ARCH* |
 | TARGET_ARCH | x86, x86_64, arm, arm64 | *derived from ARCH* |
-| DEBUG | map, anything logically false | null |
+| DEBUG | true, map, anything logically false | null |
+| BUILD_SHARED | true, false | false |
+| BUILD_MANPAGES | true, false | false |
 | TOOLCHAIN_CONFIG["FAMILY"] | gnu, clang, unknown | unknown |
-| TOOLCHAIN_CONFIG["BUILD_STATIC"] | true, false | false |
 
 > Note that you can choose a different stack size for resulting binaries by
 > adding `"-Wl,-z,stack-size=<size-in-bytes>"` to variable `"FINAL_LDFLAGS"`
@@ -46,7 +47,7 @@ arguments using the command line option `-D`. The following example specifies
 the configuration variable `DEBUG` to obtain a debug build:
 
 ```sh
-$ jst install -o ${DESTDIR} -D '{"DEBUG": {"ENABLE": true}}'
+$ jst install -o ${DESTDIR} -DDEBUG
 ```
 
 #### Example: Bundled build
@@ -61,16 +62,22 @@ bundled build:
 $ jst install -C etc/bundled.json -o ${DESTDIR}
 ```
 
+You can also build with all bundled dependencies as shared libraries:
+
+```sh
+$ jst install -C etc/bundled.json -o ${DESTDIR} -DBUILD_SHARED
+```
+
 #### Example: Cross-compilation
 
 First, make sure that the cross-compiler for the desired architecture is
 installed and working properly. For example, to build `jst` for 64-bit ARM,
-specify `arm64` as the target architecture and `gnu` (GCC) as the target
+specify `"arm64"` as the target architecture and `"gnu"` (GCC) as the target
 compiler family:
 
 ```sh
 $ jst install -C etc/bundled.json -o ${DESTDIR} \
-    -D '{"TARGET_ARCH": "arm64", "TOOLCHAIN_CONFIG": {"FAMILY": "gnu"}}'
+    -DTARGET_ARCH=\"arm64\" -DTOOLCHAIN_CONFIG='{"FAMILY": "gnu"}'
 ```
 
 > Note that cross-compilation is only supported for `gnu` and `clang` compiler

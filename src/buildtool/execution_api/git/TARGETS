@@ -1,6 +1,6 @@
 {
   git_api: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'git_api',
     hdrs: ['git_api.hpp'],
     srcs: ['git_api.cpp'],
@@ -10,7 +10,7 @@
       '//src/buildtool/common:config',
       '//src/buildtool/execution_api/common:common',
     ],
-    'private-deps': [
+    private_deps: [
       '@json//:json',
       '//src/buildtool/common:artifact_blob',
       '//src/buildtool/crypto:hash_function',

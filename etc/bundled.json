@@ -9,8 +9,7 @@
     },
     "toolchain": {
       "repository": "toolchain/base_rules",
-      "target_root": "toolchain/toolchain/targets",
-      "rule_root": "toolchain/base_rules"
+      "target_root": "toolchain/toolchain/targets"
     },
     "toolchain/base_rules": {
       "repository": {
@@ -49,7 +48,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "cli11/v2.5.0",
-        "commit": "2fa3837779e891ebdf2c9fe9054ba33e5832a417",
+        "commit": "971b267472928e802e34a6f5081a186cebf66aa6",
         "subdir": "targets"
       }
     },
@@ -72,7 +71,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "fmt/v12.2.0",
-        "commit": "3b196fc09a604311fc4bf431b7f535f01426e448",
+        "commit": "822b6f3526302ae17ede8b939b263a3226269e11",
         "subdir": "targets"
       }
     },
@@ -95,7 +94,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "microsoft_gsl/v4.0.0",
-        "commit": "ab2179db8da02989559aafeddce2b7fcd6c87b18",
+        "commit": "5a11727dbc6e95b44a8e220acec4593f8ca30ff1",
         "subdir": "targets"
       }
     },
@@ -118,7 +117,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "nlohmann_json/v3.11.3",
-        "commit": "2f1224798a809797e9e2750472ca6759dfd3d231",
+        "commit": "8b630ce24762f5e84098c02579cb085dff8ac7be",
         "subdir": "targets"
       }
     },
@@ -139,7 +138,6 @@
     "ssl/rules": {
       "repository": "toolchain",
       "target_root": "ssl/config",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain"
       }
@@ -149,7 +147,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "boringssl/v0.20260803.0",
-        "commit": "11cd6b9d74ca3e8fbf5a981380a7ad41e26285e5",
+        "commit": "70d46f21c6c31a72ab6532565edde96e51637e1f",
         "subdir": "config"
       }
     },
@@ -158,7 +156,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "boringssl/v0.20260803.0",
-        "commit": "11cd6b9d74ca3e8fbf5a981380a7ad41e26285e5",
+        "commit": "70d46f21c6c31a72ab6532565edde96e51637e1f",
         "subdir": "targets"
       }
     },
@@ -178,11 +176,11 @@
       "bindings": {
         "rules": "grpc/grpc/rules",
         "protobuf": "protobuf",
-        "ssl": "ssl",
         "absl": "grpc/absl",
-        "zlib": "zlib",
+        "cares": "cares",
         "re2": "grpc/re2",
-        "cares": "cares"
+        "ssl": "ssl",
+        "zlib": "zlib"
       }
     },
     "grpc/absl": {
@@ -205,14 +203,13 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "absl/v20260526.0",
-        "commit": "e74dbbb72f2ef384bc453e552bd8900fd58dbdea",
+        "commit": "02a3ee3a9111945a7d70ed6ada31fc5ff318b9f1",
         "subdir": "patches"
       }
     },
     "grpc/absl/rules": {
       "repository": "toolchain",
       "target_root": "grpc/absl/config",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain"
       }
@@ -220,7 +217,6 @@
     "grpc/cares/rules": {
       "repository": "toolchain",
       "target_root": "grpc/cares/config",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain"
       }
@@ -228,7 +224,6 @@
     "grpc/grpc/rules": {
       "repository": "grpc/proto_toolchain",
       "target_root": "grpc/grpc/config",
-      "rule_root": "grpc/proto_toolchain",
       "bindings": {
         "base": "grpc/proto_toolchain"
       }
@@ -236,7 +231,6 @@
     "grpc/proto_toolchain": {
       "repository": "toolchain",
       "target_root": "grpc/proto_toolchain/targets",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain",
         "protobuf": "protobuf"
@@ -245,7 +239,6 @@
     "grpc/protobuf/rules": {
       "repository": "toolchain",
       "target_root": "grpc/protobuf/config",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain"
       }
@@ -268,7 +261,6 @@
     "grpc/re2/rules": {
       "repository": "toolchain",
       "target_root": "grpc/re2/config",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain"
       }
@@ -278,7 +270,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "absl/v20260526.0",
-        "commit": "e74dbbb72f2ef384bc453e552bd8900fd58dbdea",
+        "commit": "02a3ee3a9111945a7d70ed6ada31fc5ff318b9f1",
         "subdir": "config"
       }
     },
@@ -287,7 +279,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "absl/v20260526.0",
-        "commit": "e74dbbb72f2ef384bc453e552bd8900fd58dbdea",
+        "commit": "02a3ee3a9111945a7d70ed6ada31fc5ff318b9f1",
         "subdir": "targets"
       }
     },
@@ -296,7 +288,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "cares/v1.34.8",
-        "commit": "f003428b9eebe3c59c997876bfdc819d585bfd84",
+        "commit": "1159d0b4b787ec93a8aa43093aeef8dec8cc5e79",
         "subdir": "config"
       }
     },
@@ -305,7 +297,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "cares/v1.34.8",
-        "commit": "f003428b9eebe3c59c997876bfdc819d585bfd84",
+        "commit": "1159d0b4b787ec93a8aa43093aeef8dec8cc5e79",
         "subdir": "targets"
       }
     },
@@ -314,7 +306,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "grpc/v1.83.0",
-        "commit": "3fad66381cfa155e1f6bf3bb9521513f9c9b3349",
+        "commit": "facba71d34baa232138bf76c01defa5ececafc8f",
         "subdir": "config"
       }
     },
@@ -323,7 +315,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "grpc/v1.83.0",
-        "commit": "3fad66381cfa155e1f6bf3bb9521513f9c9b3349",
+        "commit": "facba71d34baa232138bf76c01defa5ececafc8f",
         "subdir": "targets"
       }
     },
@@ -332,7 +324,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/toolchains-cc.git",
         "branch": "protobuf/v35.1",
-        "commit": "e726ec464a97bc7af58fe04549bb6139c26e03ae",
+        "commit": "581f3afb21f75b1d869e076f38faaeb2915e304c",
         "subdir": "targets"
       }
     },
@@ -341,7 +333,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "protobuf/v35.1",
-        "commit": "b5674c0aeca954c0eeaa804374931135131becf3",
+        "commit": "b5ac2eb5441d1103190f15c8a935b38d03f2e622",
         "subdir": "config"
       }
     },
@@ -350,7 +342,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "protobuf/v35.1",
-        "commit": "b5674c0aeca954c0eeaa804374931135131becf3",
+        "commit": "b5ac2eb5441d1103190f15c8a935b38d03f2e622",
         "subdir": "targets"
       }
     },
@@ -359,7 +351,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "re2/v2025-11-05",
-        "commit": "12645207170dd71e131ead4d2a9a3a83c45f773d",
+        "commit": "b876c491208d87efdb11e7272aece8cd20faa7fc",
         "subdir": "config"
       }
     },
@@ -368,7 +360,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "re2/v2025-11-05",
-        "commit": "12645207170dd71e131ead4d2a9a3a83c45f773d",
+        "commit": "b876c491208d87efdb11e7272aece8cd20faa7fc",
         "subdir": "targets"
       }
     },
@@ -377,7 +369,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "zlib/v1.3.1",
-        "commit": "bed9d827862863261b547d6ae45bfb4079102e4f",
+        "commit": "3352985a4a74c02f7498e72e297309cddd792ad8",
         "subdir": "targets"
       }
     },
@@ -393,8 +385,8 @@
       "target_root": "grpc/protobuf/targets",
       "bindings": {
         "rules": "grpc/protobuf/rules",
-        "zlib": "zlib",
-        "absl": "grpc/absl"
+        "absl": "grpc/absl",
+        "zlib": "zlib"
       }
     },
     "zlib": {
@@ -437,15 +429,14 @@
       "target_root": "curl/curl/targets",
       "bindings": {
         "rules": "curl/curl/rules",
-        "zlib": "zlib",
+        "cares": "cares",
         "ssl": "ssl",
-        "cares": "cares"
+        "zlib": "zlib"
       }
     },
     "curl/curl/rules": {
       "repository": "toolchain",
       "target_root": "curl/curl/config",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain"
       }
@@ -455,7 +446,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "curl/v8.6.0",
-        "commit": "49c0d973375ded889e2f9fc8b3855afe79b2b974",
+        "commit": "ce28c7d9dd654dc01f785b5bed90fc5bd655cc07",
         "subdir": "config"
       }
     },
@@ -464,7 +455,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "curl/v8.6.0",
-        "commit": "49c0d973375ded889e2f9fc8b3855afe79b2b974",
+        "commit": "ce28c7d9dd654dc01f785b5bed90fc5bd655cc07",
         "subdir": "targets"
       }
     },
@@ -480,10 +471,11 @@
       "target_root": "libarchive/libarchive/targets",
       "bindings": {
         "rules": "libarchive/libarchive/rules",
-        "zlib": "zlib",
-        "ssl": "ssl",
         "bzip2": "libarchive/bzip2",
-        "lzma": "libarchive/lzma"
+        "lzma": "libarchive/lzma",
+        "ssl": "ssl",
+        "zlib": "zlib",
+        "zstd": "libarchive/zstd"
       }
     },
     "libarchive/bzip2": {
@@ -503,7 +495,6 @@
     "libarchive/bzip2/rules": {
       "repository": "toolchain",
       "target_root": "libarchive/bzip2/config",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain"
       }
@@ -511,7 +502,6 @@
     "libarchive/libarchive/rules": {
       "repository": "toolchain",
       "target_root": "libarchive/libarchive/config",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain"
       }
@@ -533,7 +523,27 @@
     "libarchive/lzma/rules": {
       "repository": "toolchain",
       "target_root": "libarchive/lzma/config",
-      "rule_root": "toolchain",
+      "bindings": {
+        "base": "toolchain"
+      }
+    },
+    "libarchive/zstd": {
+      "repository": {
+        "type": "archive",
+        "content": "1f79ac5b11527957cbe5ea35da05d1efff46b14d",
+        "fetch": "https://github.com/facebook/zstd/releases/download/v1.5.7/zstd-1.5.7.tar.gz",
+        "sha256": "eb33e51f49a15e023950cd7825ca74a4a2b43db8354825ac24fc1b7ee09e6fa3",
+        "sha512": "b4de208f179b68d4c6454139ca60d66ed3ef3893a560d6159a056640f83d3ee67cdf6ffb88971cdba35449dba4b597eaa8b4ae908127ef7fd58c89f40bf9a705",
+        "subdir": "zstd-1.5.7"
+      },
+      "target_root": "libarchive/zstd/targets",
+      "bindings": {
+        "rules": "libarchive/zstd/rules"
+      }
+    },
+    "libarchive/zstd/rules": {
+      "repository": "toolchain",
+      "target_root": "libarchive/zstd/config",
       "bindings": {
         "base": "toolchain"
       }
@@ -543,7 +553,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "bzip2/v1.0.8",
-        "commit": "76cfa63eaf6894dd37a5fdb23d64bf8ec723b6d0",
+        "commit": "3d7a6889b1907e9d63b2300bb976ea9409f33ed9",
         "subdir": "config"
       }
     },
@@ -552,7 +562,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "bzip2/v1.0.8",
-        "commit": "76cfa63eaf6894dd37a5fdb23d64bf8ec723b6d0",
+        "commit": "3d7a6889b1907e9d63b2300bb976ea9409f33ed9",
         "subdir": "targets"
       }
     },
@@ -561,7 +571,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "libarchive/v3.7.7",
-        "commit": "9d08e3ea7ff1b5a4d9efd556aaaacfd5e4ef9ef4",
+        "commit": "a45663731a04d558b576126dae01898fb2b48a2d",
         "subdir": "config"
       }
     },
@@ -570,7 +580,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "libarchive/v3.7.7",
-        "commit": "9d08e3ea7ff1b5a4d9efd556aaaacfd5e4ef9ef4",
+        "commit": "a45663731a04d558b576126dae01898fb2b48a2d",
         "subdir": "targets"
       }
     },
@@ -579,7 +589,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "lzma/v5.6.3",
-        "commit": "d4e1bfa3a798f1220fdb9e04a7ec1626798e4e3a",
+        "commit": "ab8cad235b72abfeb2b5eac35f5dcd0f3a6e45d9",
         "subdir": "config"
       }
     },
@@ -588,7 +598,25 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc.git",
         "branch": "lzma/v5.6.3",
-        "commit": "d4e1bfa3a798f1220fdb9e04a7ec1626798e4e3a",
+        "commit": "ab8cad235b72abfeb2b5eac35f5dcd0f3a6e45d9",
+        "subdir": "targets"
+      }
+    },
+    "libarchive/zstd/config": {
+      "repository": {
+        "type": "git",
+        "repository": "https://github.com/jst-build/imports-cc.git",
+        "branch": "zstd/v1.5.7",
+        "commit": "a3a31bbd2b5da6862f24f81a89fdc56521301d2e",
+        "subdir": "config"
+      }
+    },
+    "libarchive/zstd/targets": {
+      "repository": {
+        "type": "git",
+        "repository": "https://github.com/jst-build/imports-cc.git",
+        "branch": "zstd/v1.5.7",
+        "commit": "a3a31bbd2b5da6862f24f81a89fdc56521301d2e",
         "subdir": "targets"
       }
     },
@@ -604,14 +632,13 @@
       "target_root": "libgit2/libgit2/targets",
       "bindings": {
         "rules": "libgit2/libgit2/rules",
-        "zlib": "zlib",
-        "ssl": "ssl"
+        "ssl": "ssl",
+        "zlib": "zlib"
       }
     },
     "libgit2/libgit2/rules": {
       "repository": "toolchain",
       "target_root": "libgit2/libgit2/config",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain"
       }
@@ -621,7 +648,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "libgit2/v1.9.7",
-        "commit": "262af8e913d0543eb5910b48e03c289c2d552032",
+        "commit": "48f2be804e708496978bae3243cb33da5848de4f",
         "subdir": "config"
       }
     },
@@ -630,7 +657,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "libgit2/v1.9.7",
-        "commit": "262af8e913d0543eb5910b48e03c289c2d552032",
+        "commit": "48f2be804e708496978bae3243cb33da5848de4f",
         "subdir": "targets"
       }
     },
@@ -653,14 +680,13 @@
         "type": "git",
         "repository": "https://github.com/jst-build/imports-cc",
         "branch": "catch2/v3.5.3",
-        "commit": "996ccff4d2328f0bd22cdf04bd7558e7f258e1f1",
+        "commit": "77028d6cbe4adc7cef5f3dbc6a06c8133cdedf7b",
         "subdir": "targets"
       }
     },
     "grpc_toolchain": {
       "repository": "toolchain",
       "target_root": "grpc_toolchain/targets",
-      "rule_root": "toolchain",
       "bindings": {
         "base": "toolchain",
         "grpc": "grpc",
@@ -672,7 +698,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/toolchains-cc",
         "branch": "grpc/v1.83.0",
-        "commit": "181dc3270d15d23c1722226b3eb400cc7aa335c2",
+        "commit": "15f71ceec12c9ae181e77c985c2a782cb1bc264c",
         "subdir": "targets"
       }
     },
@@ -802,7 +828,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/rules-cc",
         "branch": "master",
-        "commit": "9279f494cf11696d4ad28ad33480e1edfafb92c2",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "subdir": "rules"
       }
     },
@@ -811,7 +837,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/toolchains-cc",
         "branch": "system",
-        "commit": "c6ab89cb0f54ecf9dc7e7e37384466e81e9b09b4",
+        "commit": "5322682e189fa9344d1f83281fb53c850ca73af7",
         "subdir": "targets"
       }
     },
@@ -820,7 +846,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/toolchains-cc",
         "branch": "clang-amd64-gnu/v18.1.8",
-        "commit": "e0b095029387ce55a5e4a890b35a8e74cf07d4f0",
+        "commit": "4b94d07d202a7de5e5464aa4ea457ad6487aa429",
         "subdir": "targets"
       }
     }

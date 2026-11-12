@@ -68,10 +68,10 @@ and the following `TARGETS` file:
   },
 
   hello: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'hello',
     srcs: ['hello.cpp'],
-    'private-hdrs': ['version.h'],
+    private_hdrs: ['version.h'],
   },
 
   'version.h': {
@@ -114,7 +114,7 @@ the current working directory
       "repository": {
         "type": "git",
         "branch": "master",
-        "commit": "7a2fb9f639a61cf7b7d7e45c7c4cea845e7528c6",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "repository": "https://github.com/jst-build/rules-cc.git",
         "subdir": "rules"
       }

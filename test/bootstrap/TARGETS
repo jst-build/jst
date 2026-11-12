@@ -41,7 +41,7 @@
   },
 
   just_cc_deps: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: [
       '@json//:json',
       '@fmt//:fmt',
@@ -51,7 +51,7 @@
       '@src//:libgit2',
       '@protoc//:protoc',
       '@protoc//:libprotobuf',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@grpc//:grpc',
       '@grpc//:grpc_cpp_plugin',
       '@src//:libarchive',
@@ -60,7 +60,7 @@
   },
 
   just_other_deps: {
-    type: '//bootstrap:stage-deps',
+    type: '//bootstrap:stage_deps',
     protos: [
       '@bazel_remote_apis//:remote_execution_proto',
       '@googleapis//:google_bytestream_proto',

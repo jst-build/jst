@@ -348,7 +348,7 @@ action in the same way.
 
 ``` {.jsonnet srcname="TARGETS"}
 ...
-'another greeter': {
+another_greeter: {
   type: 'generic',
   cmds: ['echo -n "Hello " > out.txt', 'cat name.txt >> out.txt'],
   outs: ['out.txt'],
@@ -360,9 +360,9 @@ action in the same way.
 Then we find that it defines the same artifact.
 
 ``` sh
-$ jst analyse 'another greeter'
-INFO: Requested target '""//:another greeter' with config: {}
-INFO: Result of target ['""//:another greeter',{}]: {
+$ jst analyse another_greeter
+INFO: Requested target '""//:another_greeter' with config: {}
+INFO: Result of target ['""//:another_greeter',{}]: {
         "artifacts": {
           "out.txt": {"data":{"id":"28c9f5feb17361a5f755b19961b4c80c651586269786d93e58bfff5b0038c620","path":"out.txt"},"type":"ACTION"}
         },

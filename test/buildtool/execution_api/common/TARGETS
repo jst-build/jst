@@ -1,6 +1,6 @@
 {
   api_test: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'api_test',
     hdrs: ['api_test.hpp'],
     deps: [
@@ -27,10 +27,10 @@
   },
 
   bytestream_utils: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'bytestream_utils',
     srcs: ['bytestream_utils.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/common:common',
       '@src//src/buildtool/crypto:hash_function',
@@ -46,10 +46,10 @@
   },
 
   tree_rehashing: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'tree_rehashing',
     srcs: ['tree_rehashing.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/common:common',

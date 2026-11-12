@@ -1,69 +1,63 @@
-local cc = import '@rules//CC/expressions.jst';
-local transitions = import '@rules//transitions/expressions.jst';
+local cc = import '@rules//cc/utils.jst';
+local transitions = import '@rules//transitions.jst';
+
+// Module: C/C++ tests with a remote-execution endpoint.
 
 // Build and run a CC test binary using the provided runner that is expected
-// to also generate remotestdout and remotestderr.
-local run_test(name, pure_c, stage, srcs, private_hdrs, deps_transition, deps_fieldnames, runner, test_data, private_defines=[], private_cflags=[], private_ldflags=[], defaults_transition={}, runner_data={}, test_args=[]) =
-  local cflags_files = cc.cflags_files_deps(
-    deps_fieldnames=deps_fieldnames,
-    deps_transition=deps_transition,
-  );
-  local compile_deps = cc.compile_deps(
-    deps_fieldnames=deps_fieldnames,
-    deps_transition=deps_transition,
-  );
+// to also generate remotestdout and remotestderr; return the result of the
+// rule.
+local test_result(name, pure_c, stage, srcs, private_hdrs, deps, lint_deps, cc_opts, runner, test_data, private_defines=[], private_cflags=[], private_ldflags=[], runner_data={}, test_args=[]) =
+  local cflags_files = deps.cflags_files();
+  local compile_deps = deps.compile_deps();
   local compile_args = jst.flatten(
     [
       ['-D' + def for def in private_defines],
       private_cflags,
-      cc.compile_args_deps(
-        deps_fieldnames=deps_fieldnames,
-        deps_transition=deps_transition,
-      ),
+      deps.compile_args(),
     ],
   );
-  local ldflags_files = cc.ldflags_files_deps(
-    deps_fieldnames=deps_fieldnames,
-    deps_transition=deps_transition,
-  );
-  local link_deps = cc.link_deps(
-    deps_fieldnames=deps_fieldnames,
-    deps_transition=deps_transition,
-  );
-  local link_args =
-    cc.link_args_deps(
-      deps_fieldnames=deps_fieldnames,
-      deps_transition=deps_transition,
-    )
-    + private_ldflags;
-  local binary = cc.bin_artifact(
-    name=name,
+  local ldflags_files = deps.ldflags_files();
+  local link_deps = deps.link_deps();
+  local link_args = deps.link_args() + private_ldflags;
+  local run_libs = deps.run_libs();
+  local run_libs_args = deps.run_libs_args();
+  local compiled = cc.compiled_objects(
     pure_c=pure_c,
     srcs=srcs,
+    hdrs={},
     private_hdrs=private_hdrs,
-    stage=stage,
-    compile_deps_=compile_deps,
+    compile_deps=compile_deps,
     compile_args=compile_args,
-    link_deps_=link_deps,
+    cc_opts=cc_opts,
+    cflags_files=cflags_files,
+  );
+  local binary = cc.binary_artifacts(
+    name=name,
+    link_pure_c=pure_c && !deps.link_cxx(),
+    stage=stage,
+    objects=compiled.objects,
+    compile_args=compile_args,
+    link_deps=link_deps,
     link_args=link_args,
+    cc_opts=cc_opts,
+    run_libs=run_libs,
+    run_libs_args=run_libs_args,
     cflags_files=cflags_files,
     ldflags_files=ldflags_files,
-    defaults_transition=defaults_transition,
   );
   local lint =
     if $LINT then
-      cc.lint_information(
+      cc.lint_nodes(
         pure_c=pure_c,
         srcs=srcs,
         hdrs={},
         private_hdrs=private_hdrs,
-        compile_deps_=compile_deps,
+        compile_deps=compile_deps,
         cflags_files=cflags_files,
-        lint_deps_fieldnames=['private-hdrs', 'srcs', 'private-deps'],
-        deps_transition=deps_transition,
-        deps_fieldnames=deps_fieldnames,
         compile_args=compile_args,
-        defaults_transition=defaults_transition,
+        deps=deps,
+        lint_deps=lint_deps,
+        cc_opts=cc_opts,
       );
   local staged_test_binary = jst.union(
     jst.zip_with(
@@ -88,9 +82,10 @@ local run_test(name, pure_c, stage, srcs, private_hdrs, deps_transition, deps_fi
       test_args,
       test_launcher,
       staged_test_binary,
+      run_libs,
     ],
   );
-  local target_properties = transitions.target_properties();
+  local target_properties = transitions.target_exec_properties();
   local test_results = jst.action(
     outs=[
       'result',
@@ -117,4 +112,6 @@ local run_test(name, pure_c, stage, srcs, private_hdrs, deps_transition, deps_fi
     provides={lint: lint},
   );
 
-{run_test: run_test}
+{
+  test_result: test_result,
+}

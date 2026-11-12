@@ -82,7 +82,8 @@
       "repos": [
         {
           "repo": "libgit2",
-          "remap": {"toolchain": "toolchain", "zlib": "zlib", "ssl": "ssl"}
+          "remap": {"toolchain": "toolchain", "zlib": "zlib", "ssl": "ssl"},
+          "rebind": {"libssh2": null}
         }
       ]
     },

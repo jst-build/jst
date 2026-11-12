@@ -14,7 +14,7 @@
   },
 
   tree_inputs: {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'tree_inputs',
     test: 'tree_inputs.sh',
     deps: ['//:tool-under-test'],

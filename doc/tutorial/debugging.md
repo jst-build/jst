@@ -9,7 +9,7 @@ endeavor. However, *jst-build* always knows exactly which source files are neede
 to build a target, and therefore they can be staged locally and made available to
 a debugger, such as `gdb(1)`.
 
-In the following, we will show how to use the `'//CC:install-with-deps'` rule
+In the following, we will show how to use the `'//cc:install_with_deps'` rule
 to stage all the sources needed for debugging a program with `gdb(1)`.
 As an example, we use the *hello_world* program employing high-level target
 caching from the section on
@@ -19,22 +19,23 @@ on the open-source project [fmtlib](https://github.com/fmtlib/fmt).
 The debugging process
 ---------------------
 
-The first step is to define a set of debugging defaults (toolchain and compile
-flags) for our example project. This can be done by extending the existing
-`tutorial-defaults/CC/TARGETS` file as
+The first step is to define a set of debugging options (toolchain and compile
+flags) for our example project. This can be done by extending the C/C++
+options `cc_opts` in the existing `tutorial-config/TARGETS` file as
 
-``` {.jsonnet srcname="tutorial-defaults/CC/TARGETS"}
+``` {.jsonnet srcname="tutorial-config/TARGETS"}
 {
-  defaults: {
-    type: '//CC:defaults',
-    CC: 'cc',
-    CXX: 'c++',
-    ADD_COMPILE_FLAGS: ['-O2', '-Wall'],
-    ADD_DEBUGFLAGS: ['-O2', '-Wall', '-g'],
-    AR: 'ar',
-    DWP: 'dwp',
-    PATH: ['/bin', '/usr/bin'],
-  }
+  cc_opts: {
+    type: '//cc:options',
+    cc: 'cc',
+    cxx: 'c++',
+    add_compile_flags: ['-O2', '-Wall'],
+    add_debugflags: ['-O2', '-Wall', '-g'],
+    ar: 'ar',
+    dwp: 'dwp',
+    path: ['/bin', '/usr/bin'],
+  },
+  sh_opts: {type: '//shell:options'},
 }
 ```
 
@@ -44,7 +45,7 @@ debug information for `gdb(1)`. As this updated `TARGETS` file is under version
 control, we need to commit the changes:
 
 ``` sh
-$ git add tutorial-defaults
+$ git add tutorial-config
 $ git commit -m "update compile flags for debugging"
 [master 642f739] update compile flags for debugging
  1 file changed, 1 insertions(+)
@@ -59,23 +60,23 @@ need to add a new target, configured in debug mode.
 helloworld_debug: {
   type: 'configure',
   target: 'helloworld',
-  config: {DEBUG: {USE_DEBUG_FISSION: false}},
+  config: {DEBUG: true},
 }
 ...
 ```
 
-This describes the debug version of *hello-world*, configured by setting the
-`"DEBUG"` map to enable regular (non-fission) debug mode, which in turn will
-instruct the updated toolchain defaults, which honor the `"DEBUG"` argument, to
+This describes the debug version of *hello-world*, configured by setting
+`"DEBUG"` to `true` to enable regular (non-fission) debug mode, which in turn
+will instruct the updated C/C++ options, which honor the `"DEBUG"` argument, to
 compile all actions with the `"-g"` flag.
 
 To actually collect the artifacts needed to run the debugger, we use the
-`'//CC:install-with-deps'` rule, contained in the `rules-cc` repository.
+`'//cc:install_with_deps'` rule, contained in the `rules-cc` repository.
 
 ``` {.jsonnet srcname="TARGETS"}
 ...
 helloworld_debug_install: {
-  type: '@rules//CC:install-with-deps',
+  type: '@rules//cc:install_with_deps',
   targets: ['helloworld_debug'],
 }
 ...

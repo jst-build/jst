@@ -15,7 +15,7 @@
   },
 
   present: {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'present',
     test: 'present.sh',
     deps: [
@@ -27,7 +27,7 @@
   },
 
   absent: {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'absent',
     test: 'absent.sh',
     deps: [
@@ -39,7 +39,7 @@
   },
 
   upload: {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'upload',
     test: 'upload.sh',
     deps: [
@@ -50,7 +50,7 @@
   },
 
   'foreign-file': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'foreign-file',
     test: 'foreign-file.sh',
     deps: [

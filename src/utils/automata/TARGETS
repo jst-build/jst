@@ -1,6 +1,6 @@
 {
   dfa_minimizer: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'dfa_minimizer',
     hdrs: ['dfa_minimizer.hpp'],
     stage: 'src/utils/automata',

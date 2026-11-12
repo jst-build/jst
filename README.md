@@ -55,6 +55,7 @@ Build the `helloworld` target and install its outputs to directory `out`:
 
 ``` sh
 $ touch ROOT    # create workspace root
+$ jst build helloworld
 $ jst install helloworld -o out
 ```
 

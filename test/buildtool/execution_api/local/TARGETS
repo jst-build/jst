@@ -1,9 +1,9 @@
 {
   local_execution: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'local_execution',
     srcs: ['local_execution.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@fmt//:fmt',
       '@gsl//:gsl',
@@ -31,10 +31,10 @@
   },
 
   local_api: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'local_api',
     srcs: ['local_api.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@gsl//:gsl',
       '@src//src/buildtool/execution_api/common:common',

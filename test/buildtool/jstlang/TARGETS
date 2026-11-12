@@ -1,9 +1,9 @@
 {
   inline: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'inline',
     srcs: ['inline.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/jstlang:file_data',
@@ -18,10 +18,10 @@
   },
 
   builtins: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'builtins',
     srcs: ['builtins.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/build_engine/expression:expression',
@@ -37,10 +37,10 @@
   },
 
   ref: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'ref',
     srcs: ['ref.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/jstlang:ref',
       '//:catch-main',
@@ -49,10 +49,10 @@
   },
 
   lexer: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'lexer',
     srcs: ['lexer.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/jstlang:file_data',
@@ -63,10 +63,10 @@
   },
 
   parser: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'parser',
     srcs: ['parser.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/jstlang:file_data',
       '@src//src/buildtool/jstlang:parser',
@@ -78,10 +78,10 @@
   },
 
   evaluator: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'evaluator',
     srcs: ['evaluator.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/build_engine/expression:expression',
@@ -97,10 +97,10 @@
   },
 
   imports: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'imports',
     srcs: ['imports.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@json//:json',
       '@src//src/buildtool/jstlang:file_data',
@@ -114,10 +114,10 @@
   },
 
   traversal: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'traversal',
     srcs: ['traversal.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/jstlang:file_data',
       '@src//src/buildtool/jstlang:parser',

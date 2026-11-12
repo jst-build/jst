@@ -1,9 +1,9 @@
-{ "stage-deps":
+{ "stage_deps":
   { "doc":
     [ "Set up depending libraries in a way they could occur in a distribution"
     , ""
-    , "Runfiles and \"compile-deps\" of \"libs\" are staged to \"include\","
-    , "artifacts and \"link-deps\" to \"lib\", in a flat way."
+    , "Runfiles and \"compile_deps\" of \"libs\" are staged to \"include\","
+    , "artifacts and \"link_deps\" to \"lib\", in a flat way."
     , "Artifacts of \"bins\" are staged to \"bin\"."
     , "The source files underlying \"protos\" are staged to \"proto\"."
     , "The artifacts of \"deps\" are directly added to the stage."
@@ -13,11 +13,11 @@
   , "target_fields": ["libs", "bins", "protos", "deps"]
   , "string_fields": ["prefix"]
   , "anonymous":
-    { "proto-srcs":
+    { "proto_srcs":
       { "target": "protos"
       , "provider": "proto"
       , "rule_map":
-        {"library": "stage-proto", "service library": "stage-proto"}
+        {"library": "stage_proto", "service_library": "stage_proto"}
       }
     }
   , "expression":
@@ -48,7 +48,7 @@
                 , "body":
                   { "type": "DEP_PROVIDES"
                   , "dep": {"type": "var", "name": "dep"}
-                  , "provider": "compile-deps"
+                  , "provider": "compile_deps"
                   , "default": {"type": "empty_map"}
                   }
                 }
@@ -75,7 +75,7 @@
                 , "body":
                   { "type": "DEP_PROVIDES"
                   , "dep": {"type": "var", "name": "dep"}
-                  , "provider": "link-deps"
+                  , "provider": "link_deps"
                   , "default": {"type": "empty_map"}
                   }
                 }
@@ -99,7 +99,7 @@
           , "$1":
             { "type": "foreach"
             , "var": "dep"
-            , "range": {"type": "FIELD", "name": "proto-srcs"}
+            , "range": {"type": "FIELD", "name": "proto_srcs"}
             , "body":
               {"type": "DEP_ARTIFACTS", "dep": {"type": "var", "name": "dep"}}
             }
@@ -154,7 +154,7 @@
       }
     }
   }
-, "stage-proto":
+, "stage_proto":
   { "string_fields": ["name", "stage"]
   , "target_fields": ["srcs", "deps"]
   , "expression":
@@ -181,7 +181,7 @@
           , "$1": {"type": "var", "name": "srcs"}
           }
         ]
-      , [ "transitive srcs"
+      , [ "transitive_srcs"
         , { "type": "disjoint_map_union"
           , "$1":
             { "type": "foreach"
@@ -192,17 +192,17 @@
             }
           }
         ]
-      , [ "all srcs"
+      , [ "all_srcs"
         , { "type": "disjoint_map_union"
           , "$1":
             [ {"type": "var", "name": "srcs"}
-            , {"type": "var", "name": "transitive srcs"}
+            , {"type": "var", "name": "transitive_srcs"}
             ]
           }
         ]
       ]
     , "body":
-      {"type": "RESULT", "artifacts": {"type": "var", "name": "all srcs"}}
+      {"type": "RESULT", "artifacts": {"type": "var", "name": "all_srcs"}}
     }
   }
 }

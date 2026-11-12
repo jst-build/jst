@@ -1,6 +1,6 @@
 {
   'native-protocol': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'native-protocol',
     test: 'native-protocol.sh',
     deps: [
@@ -10,35 +10,35 @@
   },
 
   'large-blobs': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'large-blobs',
     test: 'large-blobs.sh',
     deps: ['//:tool-under-test'],
   },
 
   'upload-test': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'upload-test',
     test: 'upload-test.sh',
     deps: ['//:tool-under-test'],
   },
 
   install: {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'install',
     test: 'install.sh',
     deps: ['//:tool-under-test'],
   },
 
   execute: {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'execute',
     test: 'execute.sh',
     deps: ['//:tool-under-test'],
   },
 
   'install-cas': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'install-cas',
     test: 'install-cas.sh',
     deps: ['//:tool-under-test'],
@@ -51,21 +51,21 @@
   },
 
   'install-cas-local': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'install-cas-local',
     test: 'install-cas-local.sh',
     deps: ['//:tool-under-test'],
   },
 
   dispatch: {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'dispatch',
     test: 'dispatch.sh',
     deps: ['//:tool-under-test'],
   },
 
   'split-splice (raw)': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'split-splice',
     test: 'split-splice.sh',
     deps: ['//:tool-under-test'],
@@ -80,7 +80,7 @@
   },
 
   'add-to-cas': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'add-to-cas',
     test: 'add-to-cas.sh',
     deps: [
@@ -90,7 +90,7 @@
   },
 
   'tree-ops': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'tree-ops',
     test: 'tree-ops.sh',
     deps: [

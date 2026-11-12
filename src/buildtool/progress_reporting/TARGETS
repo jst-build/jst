@@ -1,6 +1,6 @@
 {
   progress: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'progress',
     hdrs: ['progress.hpp'],
     stage: 'src/buildtool/progress_reporting',
@@ -11,7 +11,7 @@
   },
 
   task_tracker: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'task_tracker',
     hdrs: ['task_tracker.hpp'],
     stage: 'src/buildtool/progress_reporting',
@@ -22,7 +22,7 @@
   },
 
   task_string: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'task_string',
     hdrs: ['task_string.hpp'],
     srcs: ['task_string.cpp'],
@@ -31,7 +31,7 @@
       'progress',
       '@gsl//:gsl',
     ],
-    'private-deps': [
+    private_deps: [
       'task_tracker',
       '@fmt//:fmt',
       '//src/buildtool/build_engine/base_maps:entity_name_data',
@@ -40,7 +40,7 @@
   },
 
   build_log: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'build_log',
     hdrs: ['build_log.hpp'],
     srcs: ['build_log.cpp'],
@@ -50,7 +50,7 @@
       '@gsl//:gsl',
       '//src/buildtool/logging:logging',
     ],
-    'private-deps': [
+    private_deps: [
       'progress_style',
       'task_string',
       '@fmt//:fmt',
@@ -59,19 +59,19 @@
   },
 
   base_progress_reporter: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'base_progress_reporter',
     hdrs: ['base_progress_reporter.hpp'],
     srcs: ['base_progress_reporter.cpp'],
     stage: 'src/buildtool/progress_reporting',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
     ],
   },
 
   exports_progress_reporter: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'exports_progress_reporter',
     hdrs: ['exports_progress_reporter.hpp'],
     srcs: ['exports_progress_reporter.cpp'],
@@ -83,7 +83,7 @@
       '//src/buildtool/common:statistics',
       '//src/buildtool/logging:logging',
     ],
-    'private-deps': [
+    private_deps: [
       'task_tracker',
       '@fmt//:fmt',
       '//src/buildtool/logging:log_level',
@@ -91,7 +91,7 @@
   },
 
   dynamic_progress_reporter: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'dynamic_progress_reporter',
     hdrs: ['dynamic_progress_reporter.hpp'],
     srcs: ['dynamic_progress_reporter.cpp'],
@@ -103,7 +103,7 @@
       '//src/buildtool/common:statistics',
       '//src/buildtool/logging:logging',
     ],
-    'private-deps': [
+    private_deps: [
       'progress_style',
       'task_string',
       '@fmt//:fmt',
@@ -112,7 +112,7 @@
   },
 
   progress_style: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'progress_style',
     hdrs: ['progress_style.hpp'],
     stage: 'src/buildtool/progress_reporting',

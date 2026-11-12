@@ -1,9 +1,9 @@
 {
   system_command: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'system_command',
     srcs: ['system_command.test.cpp'],
-    'private-deps': [
+    private_deps: [
       '@catch2//:catch2',
       '@src//src/buildtool/file_system:file_system_manager',
       '@src//src/buildtool/system:system_command',

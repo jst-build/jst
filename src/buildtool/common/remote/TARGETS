@@ -1,13 +1,13 @@
 {
   client_common: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'client_common',
     hdrs: ['client_common.hpp'],
     proto: ['@googleapis//:google_rpc_status_proto'],
     deps: [
       'port',
       '@fmt//:fmt',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@gsl//:gsl',
       '//src/buildtool/auth:auth',
       '//src/buildtool/logging:log_level',
@@ -17,7 +17,7 @@
   },
 
   port: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'port',
     hdrs: ['port.hpp'],
     deps: [
@@ -30,7 +30,7 @@
   },
 
   remote_common: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'remote_common',
     hdrs: ['remote_common.hpp'],
     deps: [
@@ -43,7 +43,7 @@
   },
 
   retry_config: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'retry_config',
     hdrs: ['retry_config.hpp'],
     deps: [
@@ -55,18 +55,18 @@
   },
 
   retry: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'retry',
     hdrs: ['retry.hpp'],
     srcs: ['retry.cpp'],
     deps: [
       'retry_config',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
     ],
     stage: 'src/buildtool/common/remote',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@gsl//:gsl',
     ],

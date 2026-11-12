@@ -1,6 +1,6 @@
 {
   module_name: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'module_name',
     hdrs: ['module_name.hpp'],
     deps: ['//src/utils/cpp:hash_combine'],
@@ -8,7 +8,7 @@
   },
 
   directory_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'directory_map',
     hdrs: ['directory_map.hpp'],
     srcs: ['directory_map.cpp'],
@@ -20,11 +20,11 @@
       '//src/buildtool/multithreading:async_map_consumer',
     ],
     stage: 'src/buildtool/build_engine/base_maps',
-    'private-deps': ['@fmt//:fmt'],
+    private_deps: ['@fmt//:fmt'],
   },
 
   json_file_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'json_file_map',
     hdrs: ['json_file_map.hpp'],
     deps: [
@@ -40,7 +40,7 @@
   },
 
   jstlang_file_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'jstlang_file_map',
     hdrs: ['jstlang_file_map.hpp'],
     srcs: ['jstlang_file_map.cpp'],
@@ -51,7 +51,7 @@
       '//src/buildtool/jstlang/ast:ast',
       '//src/buildtool/multithreading:async_map_consumer',
     ],
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/file_system:file_root',
       '//src/buildtool/jstlang:parser',
     ],
@@ -59,7 +59,7 @@
   },
 
   targets_file_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'targets_file_map',
     hdrs: ['targets_file_map.hpp'],
     deps: [
@@ -83,7 +83,7 @@
   },
 
   entity_name_data: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'entity_name_data',
     hdrs: ['entity_name_data.hpp'],
     srcs: ['entity_name_data.cpp'],
@@ -100,7 +100,7 @@
   },
 
   entity_name: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'entity_name',
     hdrs: ['entity_name.hpp'],
     deps: [
@@ -117,7 +117,7 @@
   },
 
   source_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'source_map',
     hdrs: ['source_map.hpp'],
     srcs: ['source_map.cpp'],
@@ -132,7 +132,7 @@
       '//src/buildtool/multithreading:async_map_consumer',
     ],
     stage: 'src/buildtool/build_engine/base_maps',
-    'private-deps': [
+    private_deps: [
       'module_name',
       '@fmt//:fmt',
       '//src/buildtool/build_engine/analysed_target:graph_information',
@@ -145,7 +145,7 @@
   },
 
   field_expression: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'field_expression',
     hdrs: ['field_expression.hpp'],
     deps: [
@@ -159,7 +159,7 @@
   },
 
   jstlang_entities_file: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'jstlang_entities_file',
     hdrs: ['jstlang_entities_file.hpp'],
     srcs: ['jstlang_entities_file.cpp'],
@@ -172,7 +172,7 @@
   },
 
   entities_file: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'entities_file',
     hdrs: ['entities_file.hpp'],
     deps: [
@@ -184,7 +184,7 @@
   },
 
   entity_definition: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'entity_definition',
     hdrs: ['entity_definition.hpp'],
     deps: [
@@ -198,7 +198,7 @@
   },
 
   field_reader: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'field_reader',
     hdrs: ['field_reader.hpp'],
     deps: [
@@ -218,7 +218,7 @@
   },
 
   expression_function: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'expression_function',
     hdrs: ['expression_function.hpp'],
     deps: [
@@ -237,7 +237,7 @@
   },
 
   expression_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'expression_map',
     hdrs: ['expression_map.hpp'],
     srcs: ['expression_map.cpp'],
@@ -253,11 +253,11 @@
       '//src/buildtool/multithreading:async_map_consumer',
     ],
     stage: 'src/buildtool/build_engine/base_maps',
-    'private-deps': ['field_reader'],
+    private_deps: ['field_reader'],
   },
 
   user_rule: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'user_rule',
     hdrs: ['user_rule.hpp'],
     deps: [
@@ -273,7 +273,7 @@
   },
 
   rule_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'rule_map',
     hdrs: ['rule_map.hpp'],
     srcs: ['rule_map.cpp'],
@@ -294,7 +294,7 @@
       '//src/buildtool/multithreading:async_map_consumer',
     ],
     stage: 'src/buildtool/build_engine/base_maps',
-    'private-deps': [
+    private_deps: [
       'entity_name',
       'expression_function',
       'field_reader',

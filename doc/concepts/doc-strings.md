@@ -73,7 +73,7 @@ provided data.
       |||,
       deps: |||
         Any other libraries that this library uses. The dependency is
-        also propagated (via the link-deps provider) to any consumers of
+        also propagated (via the link_deps provider) to any consumers of
         this target. So only direct dependencies should be declared.
       |||,
     },
@@ -88,17 +88,17 @@ provided data.
       'The actual library (libname.a) staged in the specified directory',
     runfiles_doc: 'The public headers of this library',
     provides_doc: {
-      'compile-deps': |||
+      compile_deps: |||
         Map of artifacts specifying any additional files that, besides the
         runfiles, have to be present in compile actions of targets depending
         on this library
       |||,
-      'link-deps': |||
+      link_deps: |||
         Map of artifacts specifying any additional files that, besides the
         artifacts, have to be present in a link actions of targets depending
         on this library
       |||,
-      'link-args': |||
+      link_args: |||
         List of strings that have to be added to the command line for
         linking actions in targets depending on this library
       |||,

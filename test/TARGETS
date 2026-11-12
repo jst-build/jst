@@ -61,8 +61,8 @@ local unset_key(key, map) =
   },
 
   'tested jst_backend': {
-    type: '@rules//CC:install-with-deps',
-    'skip-debug-stage': true,
+    type: '@rules//cc:install_with_deps',
+    skip_debug_stage: true,
     targets: ['@src//:jst_backend'],
   },
 
@@ -75,8 +75,8 @@ local unset_key(key, map) =
   },
 
   'tested jst': {
-    type: '@rules//CC:install-with-deps',
-    'skip-debug-stage': true,
+    type: '@rules//cc:install_with_deps',
+    skip_debug_stage: true,
     targets: ['@src//:jst'],
   },
 
@@ -96,7 +96,7 @@ local unset_key(key, map) =
   },
 
   'catch-main': {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'catch-main',
     srcs: ['main.cpp'],
     deps: [
@@ -157,8 +157,8 @@ local unset_key(key, map) =
   },
 
   test_extern_hdrs: {
-    type: '@rules//CC:install-with-deps',
-    'hdrs-only': true,
+    type: '@rules//cc:install_with_deps',
+    hdrs_only: true,
     targets: ['@catch2//:catch2'],
   },
 

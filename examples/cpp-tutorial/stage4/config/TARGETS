@@ -1,0 +1,23 @@
+// Project flags, common for C and C++
+local common_flags = ['-Wall', '-Werror', '-pedantic'];
+
+// Options for the rules, one target per part of the rules
+{
+  // C/C++ options, used by all C/C++ targets of the project
+  // - uses the rule '//cc:options'
+  // - inherits the C/C++ options from base (toolchain)
+  cc_opts: {
+    type: '//cc:options',
+    base: '@base//:cc_opts',
+    add_cflags: ['-std=c11'] + common_flags,
+    add_cxxflags: ['-std=c++14'] + common_flags,
+  },
+
+  // Shell options (needed by tests and the installation targets)
+  // - uses the rule '//shell:options'
+  // - inherits all options from base (toolchain)
+  sh_opts: {
+    type: '//shell:options',
+    base: '@base//:sh_opts',
+  },
+}

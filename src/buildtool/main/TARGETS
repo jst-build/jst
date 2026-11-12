@@ -1,10 +1,10 @@
 {
   jst_backend: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     arguments_config: ['FINAL_LDFLAGS'],
     name: 'jst_backend',
     srcs: ['main.cpp'],
-    'private-deps': [
+    private_deps: [
       'add_to_cas',
       'analyse',
       'analyse_context',
@@ -86,11 +86,11 @@
       '//src/utils/cpp:json',
     ],
     stage: 'src/buildtool/main',
-    'private-ldflags': ['-Wl,-z,stack-size=8388608'] + jst.env('FINAL_LDFLAGS', default=[]),
+    private_ldflags: ['-Wl,-z,stack-size=8388608'] + jst.env('FINAL_LDFLAGS', default=[]),
   },
 
   retry: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'retry',
     hdrs: ['retry.hpp'],
     srcs: ['retry.cpp'],
@@ -99,7 +99,7 @@
       '//src/buildtool/common:retry_cli',
       '//src/buildtool/common/remote:retry_config',
     ],
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
       '//src/utils/cpp:expected',
@@ -107,7 +107,7 @@
   },
 
   describe: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'describe',
     hdrs: ['describe.hpp'],
     srcs: ['describe.cpp'],
@@ -120,7 +120,7 @@
       '//src/buildtool/serve_api/remote:serve_api',
     ],
     stage: 'src/buildtool/main',
-    'private-deps': [
+    private_deps: [
       'common',
       '@fmt//:fmt',
       '@json//:json',
@@ -143,19 +143,19 @@
   },
 
   common: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'common',
     hdrs: ['exit_codes.hpp'],
     stage: 'src/buildtool/main',
   },
 
   pager: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'pager',
     hdrs: ['pager.hpp'],
     srcs: ['pager.cpp'],
     stage: 'src/buildtool/main',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
       '//src/buildtool/system:terminal',
@@ -163,7 +163,7 @@
   },
 
   cli: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'cli',
     hdrs: ['cli.hpp'],
     srcs: ['cli.cpp'],
@@ -174,7 +174,7 @@
       '//src/buildtool/common:cli',
       '//src/buildtool/common:retry_cli',
     ],
-    'private-deps': [
+    private_deps: [
       'common',
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
@@ -182,7 +182,7 @@
   },
 
   install_cas: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'install_cas',
     hdrs: ['install_cas.hpp'],
     srcs: ['install_cas.cpp'],
@@ -194,7 +194,7 @@
       '//src/buildtool/execution_api/remote:context',
     ],
     stage: 'src/buildtool/main',
-    'private-deps': [
+    private_deps: [
       'archive',
       '@gsl//:gsl',
       '//src/buildtool/common/remote:remote_common',
@@ -210,7 +210,7 @@
   },
 
   add_to_cas: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'add_to_cas',
     hdrs: ['add_to_cas.hpp'],
     srcs: ['add_to_cas.cpp'],
@@ -219,7 +219,7 @@
       '//src/buildtool/execution_api/common:api_bundle',
       '//src/buildtool/storage:storage',
     ],
-    'private-deps': [
+    private_deps: [
       '@gsl//:gsl',
       '//src/buildtool/common:common',
       '//src/buildtool/common:protocol_traits',
@@ -239,7 +239,7 @@
   },
 
   analyse: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'analyse',
     hdrs: ['analyse.hpp'],
     srcs: ['analyse.cpp'],
@@ -254,7 +254,7 @@
       '//src/buildtool/profile:profile',
     ],
     stage: 'src/buildtool/main',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@json//:json',
       '//src/buildtool/build_engine/base_maps:directory_map',
@@ -281,7 +281,7 @@
   },
 
   analyse_context: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'analyse_context',
     hdrs: ['analyse_context.hpp'],
     deps: [
@@ -296,7 +296,7 @@
   },
 
   diagnose: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'diagnose',
     hdrs: ['diagnose.hpp'],
     srcs: ['diagnose.cpp'],
@@ -305,7 +305,7 @@
       'analyse',
       '//src/buildtool/common:cli',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@gsl//:gsl',
       '@json//:json',
@@ -322,17 +322,17 @@
   },
 
   version: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     arguments_config: ['SOURCE_DATE_EPOCH', 'VERSION_EXTRA_SUFFIX'],
     name: 'version',
     hdrs: ['version.hpp'],
     srcs: ['version.cpp'],
-    'private-defines':
+    private_defines:
       (if $SOURCE_DATE_EPOCH != null then
          ['SOURCE_DATE_EPOCH=' + jst.json_encode($SOURCE_DATE_EPOCH)])
       + (if $VERSION_EXTRA_SUFFIX then
            ['VERSION_EXTRA_SUFFIX=' + jst.json_encode($VERSION_EXTRA_SUFFIX)]),
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@json//:json',
       '//src/utils/cpp:json',
@@ -341,14 +341,14 @@
   },
 
   constants: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'constants',
     hdrs: ['constants.hpp'],
     stage: 'src/buildtool/main',
   },
 
   serve: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'serve',
     hdrs: ['serve.hpp'],
     srcs: ['serve.cpp'],
@@ -357,7 +357,7 @@
       '@gsl//:gsl',
     ],
     stage: 'src/buildtool/main',
-    'private-deps': [
+    private_deps: [
       'build_utils',
       'common',
       '@json//:json',
@@ -376,7 +376,7 @@
   },
 
   build_utils: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'build_utils',
     hdrs: ['build_utils.hpp'],
     srcs: ['build_utils.cpp'],
@@ -392,7 +392,7 @@
       '//src/buildtool/storage:storage',
     ],
     stage: 'src/buildtool/main',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/build_engine/expression:expression',
       '//src/buildtool/build_engine/expression:expression_ptr_interface',
@@ -403,7 +403,7 @@
   },
 
   archive: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'archive',
     hdrs: ['archive.hpp'],
     srcs: ['archive.cpp'],
@@ -412,7 +412,7 @@
       '//src/buildtool/execution_api/common:common',
     ],
     stage: 'src/buildtool/main',
-    'private-deps': [
+    private_deps: [
       '//:libarchive',
       '//src/buildtool/file_system:git_repo',
       '//src/buildtool/file_system:object_type',

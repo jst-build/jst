@@ -1,6 +1,6 @@
 {
   hash_combine: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'hash_combine',
     hdrs: ['hash_combine.hpp'],
     deps: ['@gsl//:gsl'],
@@ -8,7 +8,7 @@
   },
 
   type_safe_arithmetic: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'type_safe_arithmetic',
     hdrs: ['type_safe_arithmetic.hpp'],
     deps: ['@gsl//:gsl'],
@@ -16,7 +16,7 @@
   },
 
   json: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'json',
     hdrs: ['json.hpp'],
     deps: [
@@ -28,54 +28,54 @@
   },
 
   concepts: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'concepts',
     hdrs: ['concepts.hpp'],
     stage: 'src/utils/cpp',
   },
 
   atomic: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'atomic',
     hdrs: ['atomic.hpp'],
     stage: 'src/utils/cpp',
   },
 
   hex_string: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'hex_string',
     hdrs: ['hex_string.hpp'],
     stage: 'src/utils/cpp',
   },
 
   path: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'path',
     hdrs: ['path.hpp'],
     stage: 'src/utils/cpp',
   },
 
   path_rebase: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'path_rebase',
     hdrs: ['path_rebase.hpp'],
     stage: 'src/utils/cpp',
   },
 
   vector: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'vector',
     hdrs: ['vector.hpp'],
     stage: 'src/utils/cpp',
   },
 
   tmp_dir: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'tmp_dir',
     hdrs: ['tmp_dir.hpp'],
     srcs: ['tmp_dir.cpp'],
     stage: 'src/utils/cpp',
-    'private-deps': [
+    private_deps: [
       '@gsl//:gsl',
       '//src/buildtool/file_system:file_system_manager',
       '//src/buildtool/logging:log_level',
@@ -84,13 +84,13 @@
   },
 
   file_locking: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'file_locking',
     hdrs: ['file_locking.hpp'],
     srcs: ['file_locking.cpp'],
     deps: ['@gsl//:gsl'],
     stage: 'src/utils/cpp',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/file_system:file_system_manager',
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',
@@ -99,7 +99,7 @@
   },
 
   gsl: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'gsl',
     hdrs: ['gsl.hpp'],
     deps: ['@gsl//:gsl'],
@@ -107,28 +107,28 @@
   },
 
   path_hash: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'path_hash',
     hdrs: ['path_hash.hpp'],
     stage: 'src/utils/cpp',
   },
 
   prefix: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'prefix',
     hdrs: ['prefix.hpp'],
     stage: 'src/utils/cpp',
   },
 
   expected: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'expected',
     hdrs: ['expected.hpp'],
     stage: 'src/utils/cpp',
   },
 
   back_map: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'back_map',
     hdrs: ['back_map.hpp'],
     deps: ['@gsl//:gsl'],
@@ -136,14 +136,14 @@
   },
 
   in_place_visitor: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'in_place_visitor',
     hdrs: ['in_place_visitor.hpp'],
     stage: 'src/utils/cpp',
   },
 
   incremental_reader: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'incremental_reader',
     hdrs: ['incremental_reader.hpp'],
     srcs: ['incremental_reader.cpp'],
@@ -151,7 +151,7 @@
       'expected',
       '@gsl//:gsl',
     ],
-    'private-deps': [
+    private_deps: [
       'in_place_visitor',
       '@fmt//:fmt',
     ],

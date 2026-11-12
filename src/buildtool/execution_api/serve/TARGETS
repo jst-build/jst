@@ -1,6 +1,6 @@
 {
   mr_git_api: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'mr_git_api',
     hdrs: ['mr_git_api.hpp'],
     srcs: ['mr_git_api.cpp'],
@@ -12,7 +12,7 @@
       '//src/buildtool/storage:config',
     ],
     stage: 'src/buildtool/execution_api/serve',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/execution_api/git:git_api',
       '//src/buildtool/execution_api/utils:rehash_utils',
       '//src/buildtool/logging:log_level',
@@ -22,7 +22,7 @@
   },
 
   mr_local_api: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'mr_local_api',
     hdrs: ['mr_local_api.hpp'],
     srcs: ['mr_local_api.cpp'],
@@ -37,7 +37,7 @@
       '//src/utils/cpp:tmp_dir',
     ],
     stage: 'src/buildtool/execution_api/serve',
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/common:protocol_traits',
       '//src/buildtool/execution_api/utils:rehash_utils',
       '//src/buildtool/logging:log_level',

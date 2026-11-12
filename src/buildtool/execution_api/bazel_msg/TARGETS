@@ -1,18 +1,18 @@
 {
   execution_config: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'execution_config',
     hdrs: ['execution_config.hpp'],
     stage: 'src/buildtool/execution_api/bazel_msg',
   },
 
   bazel_msg_factory: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bazel_msg_factory',
     hdrs: ['bazel_msg_factory.hpp'],
     srcs: ['bazel_msg_factory.cpp'],
     // uses deprecated RBEv2 fields to stay compatible with older clients
-    'private-cflags': ["-Wno-deprecated-declarations"],
+    private_cflags: ["-Wno-deprecated-declarations"],
     deps: [
       'directory_tree',
       '@gsl//:gsl',
@@ -25,7 +25,7 @@
       '//src/buildtool/logging:logging',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '@protoc//:libprotobuf',
       '//src/buildtool/file_system:file_system_manager',
@@ -37,7 +37,7 @@
   },
 
   directory_tree: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'directory_tree',
     hdrs: ['directory_tree.hpp'],
     srcs: ['directory_tree.cpp'],
@@ -46,7 +46,7 @@
       '//src/buildtool/common:common',
       '//src/buildtool/execution_engine/dag:dag',
     ],
-    'private-deps': [
+    private_deps: [
       '//src/buildtool/file_system:file_system_manager',
       '//src/buildtool/logging:log_level',
       '//src/buildtool/logging:logging',

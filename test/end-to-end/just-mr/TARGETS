@@ -24,11 +24,11 @@
   },
 
   create_test_archives: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     tainted: ['test'],
     name: 'create_test_archives',
     srcs: ['create_test_archives.cpp'],
-    'private-deps': [
+    private_deps: [
       '@src//src/buildtool/file_system:file_system_manager',
       '@src//src/buildtool/file_system:object_type',
       '@src//src/buildtool/logging:log_level',
@@ -36,7 +36,7 @@
       '@src//src/utils/archive:archive_ops',
       '@src//src/utils/cpp:tmp_dir',
     ],
-    'private-ldflags': ['-pthread'],
+    private_ldflags: ['-pthread'],
     stage: 'src',
   },
 
@@ -112,14 +112,14 @@
   },
 
   'fetch-remote': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'fetch-remote',
     test: 'fetch-remote.sh',
     deps: ['//:mr-tool-under-test'],
   },
 
   'fetch-remote-git-tree': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'fetch-remote-git-tree',
     test: 'fetch-remote-git-tree.sh',
     deps: [
@@ -139,7 +139,7 @@
   },
 
   'fetch-absent': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'fetch-absent',
     test: 'fetch-absent.sh',
     deps: [
@@ -150,7 +150,7 @@
   },
 
   'fetch-absent-git-tree': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'fetch-absent-git-tree',
     test: 'fetch-absent-git-tree.sh',
     deps: [
@@ -168,7 +168,7 @@
   },
 
   'absent-config': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'absent-config',
     test: 'absent-config.sh',
     deps: [
@@ -179,7 +179,7 @@
   },
 
   'fetch-absent-archives': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'fetch-absent-archives',
     test: 'fetch-absent-archives.sh',
     deps: [
@@ -191,7 +191,7 @@
   },
 
   'fetch-absent-archives-symlinks': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'fetch-absent-archives-symlinks',
     test: 'fetch-absent-archives-symlinks.sh',
     deps: [
@@ -203,7 +203,7 @@
   },
 
   'fetch-absent-distdir-archive': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'fetch-absent-distdir-archive',
     test: 'fetch-absent-distdir-archive.sh',
     deps: [
@@ -281,7 +281,7 @@
   },
 
   'reporting-verbosity': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'reporting-verbosity',
     test: 'reporting-verbosity.sh',
     deps: [
@@ -292,7 +292,7 @@
   },
 
   'stay-local': {
-    type: '//end-to-end:with remote',
+    type: '//end-to-end:with_remote',
     name: 'stay-local',
     test: 'stay-local.sh',
     deps: [
@@ -355,19 +355,19 @@
       '//:mr-tool-under-test',
       '//:tool-under-test',
     ],
-    'keep-dirs': ['log'],
+    keep_dirs: ['log'],
     keep: ['out/just-repo-config.json'],
   },
 
   'cas-root': {
-    type: '//end-to-end:with serve',
+    type: '//end-to-end:with_serve',
     name: 'cas-root',
     test: 'cas-root.sh',
     deps: [
       '//:mr-tool-under-test',
       '//:tool-under-test',
     ],
-    'keep-dirs': [
+    keep_dirs: [
       'lbr-analyse',
       'out',
     ],

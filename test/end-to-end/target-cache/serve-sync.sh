@@ -41,16 +41,16 @@ git config user.email "nobody@example.org"
 
 cat > TARGETS <<'EOF'
 { "local (unexported)":
-  { "type": ["@", "rules", "CC", "library"]
+  { "type": ["@", "rules", "cc", "library"]
   , "hdrs": ["bar.hpp"]
   , "deps": [["@", "lib", "", ""]]
   }
 , "local": {"type": "export", "target": "local (unexported)"}
 , "":
-  { "type": ["@", "rules", "CC", "binary"]
+  { "type": ["@", "rules", "cc", "binary"]
   , "name": ["use"]
   , "srcs": ["use.cpp"]
-  , "private-deps": ["local", ["@", "lib", "", ""]]
+  , "private_deps": ["local", ["@", "lib", "", ""]]
   }
 }
 EOF

@@ -1,6 +1,6 @@
 {
   config: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'config',
     hdrs: ['config.hpp'],
     deps: [
@@ -13,7 +13,7 @@
   },
 
   source_tree_client: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'source_tree_client',
     hdrs: ['source_tree_client.hpp'],
     srcs: ['source_tree_client.cpp'],
@@ -30,8 +30,8 @@
     ],
     proto: ['//src/buildtool/serve_api/serve_service:just_serve_proto'],
     stage: 'src/buildtool/serve_api/remote',
-    'private-deps': [
-      '@grpc//:grpc++',
+    private_deps: [
+      '@grpc//:grpcxx',
       '//src/buildtool/common:bazel_types',
       '//src/buildtool/common/remote:client_common',
       '//src/buildtool/logging:log_level',
@@ -39,7 +39,7 @@
   },
 
   serve_api: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'serve_api',
     hdrs: ['serve_api.hpp'],
     srcs: ['serve_api.cpp'],
@@ -60,7 +60,7 @@
       '//src/buildtool/storage:config',
       '//src/utils/cpp:expected',
     ],
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
       '//src/buildtool/common:config',
       '//src/buildtool/common:protocol_traits',
@@ -74,7 +74,7 @@
   },
 
   target_client: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'target_client',
     hdrs: ['target_client.hpp'],
     srcs: ['target_client.cpp'],
@@ -90,9 +90,9 @@
     ],
     proto: ['//src/buildtool/serve_api/serve_service:just_serve_proto'],
     stage: 'src/buildtool/serve_api/remote',
-    'private-deps': [
+    private_deps: [
       '@fmt//:fmt',
-      '@grpc//:grpc++',
+      '@grpc//:grpcxx',
       '@json//:json',
       '@protoc//:libprotobuf',
       '//src/buildtool/common:bazel_types',
@@ -106,7 +106,7 @@
   },
 
   configuration_client: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'configuration_client',
     hdrs: ['configuration_client.hpp'],
     srcs: ['configuration_client.cpp'],
@@ -119,8 +119,8 @@
     ],
     proto: ['//src/buildtool/serve_api/serve_service:just_serve_proto'],
     stage: 'src/buildtool/serve_api/remote',
-    'private-deps': [
-      '@grpc//:grpc++',
+    private_deps: [
+      '@grpc//:grpcxx',
       '@json//:json',
       '//src/buildtool/common/remote:client_common',
       '//src/buildtool/logging:log_level',

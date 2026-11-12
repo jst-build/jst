@@ -1,6 +1,6 @@
 {
   dag: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'dag',
     hdrs: ['dag.hpp'],
     srcs: ['dag.cpp'],
