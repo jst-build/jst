@@ -159,11 +159,29 @@ class FieldReader {
     }
 
     /// \brief Read optional field as expression for evaluation in a
-    /// configuration.
+    /// configuration. If a legacy name is given, the field is also accepted
+    /// under that name; providing it under both names is an error.
     [[nodiscard]] auto ReadOptionalFieldExpression(
         std::string const& field_name,
-        ExpressionPtr const& default_value) const -> FieldExpression {
+        ExpressionPtr const& default_value,
+        std::string const* legacy_name = nullptr) const -> FieldExpression {
         auto expr = desc_.ReadFieldExpression(field_name);
+        if (legacy_name != nullptr) {
+            auto legacy_expr = desc_.ReadFieldExpression(*legacy_name);
+            if (expr and legacy_expr) {
+                (*logger_)(fmt::format("Field {} in {} {} is also given under "
+                                       "its legacy name {}",
+                                       field_name,
+                                       entity_type_,
+                                       id_.GetNamedTarget().name,
+                                       nlohmann::json(*legacy_name).dump()),
+                           true);
+                return FieldExpression{};
+            }
+            if (not expr) {
+                expr = std::move(legacy_expr);
+            }
+        }
         if (not expr) {
             return default_value;
         }

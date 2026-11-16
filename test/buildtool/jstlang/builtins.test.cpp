@@ -465,8 +465,8 @@ TEST_CASE("builtins", "[rule-only functions]") {
                   { "type": "ACTION"
                   , "outs": ["out"]
                   , "cmd": ["touch", "out"]
-                  , "timeout scaling": 2.0
-                  , "execution properties": {"type": "empty_map"}
+                  , "timeout_scaling": 2.0
+                  , "execution_properties": {"type": "empty_map"}
                   , "may_fail": ["test"]
                   , "fail_message": "failed"
                   , "no_cache": ["test"]

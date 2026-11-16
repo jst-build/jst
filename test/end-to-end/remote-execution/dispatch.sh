@@ -102,7 +102,7 @@ cat > TARGETS <<'EOF'
   { "type": "generic"
   , "cmds": ["cat payload.txt drop.txt > out.txt"]
   , "outs": ["out.txt"]
-  , "execution properties":
+  , "execution_properties":
     {"type": "singleton_map", "key": "server", "value": "special"}
   , "deps": ["payload", "drop"]
   }

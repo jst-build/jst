@@ -34,9 +34,9 @@ cat > RULES <<'EOF'
       , "cmd": ["sh", "-c", "mkdir -p foo && echo bar > foo/out.txt"]
       , "cwd": "deep/inside"
       , "outs": ["deep/inside/foo/out.txt"]
-      , "execution properties":
+      , "execution_properties":
         {"type": "'", "$1": {"image": "something-fancy", "runner": "special"}}
-      , "timeout scaling": 2
+      , "timeout_scaling": 2
       }
     }
   }
@@ -57,9 +57,9 @@ grep bar "${OUT}/deep/inside/foo/out.txt"
           --request-action-input 0 \
           --dump-provides "${OUT}/provides.json" 2>&1
 
-[ $(jq '."timeout scaling" | . == 2' "${OUT}/provides.json") = true ]
+[ $(jq '.timeout_scaling | . == 2' "${OUT}/provides.json") = true ]
 [ $(jq -r '.cwd' "${OUT}/provides.json") = "deep/inside" ]
-[ $(jq  -r '."execution properties".image' "${OUT}/provides.json") = something-fancy ]
-[ $(jq  -r '."execution properties".runner' "${OUT}/provides.json") = special ]
+[ $(jq  -r '.execution_properties.image' "${OUT}/provides.json") = something-fancy ]
+[ $(jq  -r '.execution_properties.runner' "${OUT}/provides.json") = special ]
 
 echo OK

@@ -170,20 +170,34 @@ class ActionDescription {
                 no_cache = *no_cache_it;
             }
 
+            // "timeout scaling" and "execution properties" are the legacy
+            // names of the respective keys
+            auto find_key = [&desc](std::string const& key,
+                                    std::string const& legacy_key) {
+                auto it = desc.find(key);
+                return it != desc.end() ? it : desc.find(legacy_key);
+            };
+
             double timeout_scale{1.0};
-            auto timeout_scale_it = desc.find("timeout scaling");
+            auto timeout_scale_it =
+                find_key("timeout_scaling", "timeout scaling");
             if (timeout_scale_it != desc.end()) {
                 if (not timeout_scale_it->is_number()) {
                     Logger::Log(LogLevel::Error,
-                                "timeout scaling has to be a number");
+                                "timeout_scaling has to be a number");
+                    return std::nullopt;
                 }
                 timeout_scale = *timeout_scale_it;
             }
+            auto const execution_properties_it =
+                find_key("execution_properties", "execution properties");
             auto const execution_properties =
-                optional_key_value_reader(desc, "execution properties");
+                execution_properties_it != desc.end()
+                    ? *execution_properties_it
+                    : nlohmann::json::object();
             if (not execution_properties.is_object()) {
                 Logger::Log(LogLevel::Error,
-                            "Execution properties have to a map");
+                            "execution_properties has to be a map");
                 return std::nullopt;
             }
 
@@ -242,13 +256,13 @@ class ActionDescription {
             json["no_cache"] = true;
         }
         if (action_.TimeoutScale() != 1.0) {
-            json["timeout scaling"] = action_.TimeoutScale();
+            json["timeout_scaling"] = action_.TimeoutScale();
         }
         if (not action_.Cwd().empty()) {
             json["cwd"] = action_.Cwd();
         }
         if (not action_.ExecutionProperties().empty()) {
-            json["execution properties"] = action_.ExecutionProperties();
+            json["execution_properties"] = action_.ExecutionProperties();
         }
         return json;
     }

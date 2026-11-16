@@ -60,6 +60,11 @@
 
 namespace {
 
+// legacy names of fields of the generic rule
+auto const kLegacyScriptLauncher = std::string{"sh -c"};
+auto const kLegacyTimeoutScaling = std::string{"timeout scaling"};
+auto const kLegacyExecutionProperties = std::string{"execution properties"};
+
 auto const kGenericRuleFields =
     std::unordered_set<std::string>{"arguments_config",
                                     "cmds",
@@ -67,13 +72,16 @@ auto const kGenericRuleFields =
                                     "label",
                                     "deps",
                                     "env",
-                                    "execution properties",
-                                    "sh -c",
+                                    "execution_properties",
+                                    "script_launcher",
                                     "tainted",
-                                    "timeout scaling",
+                                    "timeout_scaling",
                                     "type",
                                     "out_dirs",
-                                    "outs"};
+                                    "outs",
+                                    kLegacyExecutionProperties,
+                                    kLegacyScriptLauncher,
+                                    kLegacyTimeoutScaling};
 
 auto const kBlobGenRuleFields =
     std::unordered_set<std::string>{"arguments_config",
@@ -1378,14 +1386,15 @@ void GenericRuleWithDeps(
         }
     }
 
-    auto sh_exp =
-        desc->ReadOptionalFieldExpression("sh -c", Expression::kEmptyList);
+    auto sh_exp = desc->ReadOptionalFieldExpression(
+        "script_launcher", Expression::kEmptyList, &kLegacyScriptLauncher);
     if (not sh_exp) {
         return;
     }
     auto sh_val = sh_exp.Evaluate(
         param_config, string_fields_fcts, [&logger](auto const& msg) {
-            (*logger)(fmt::format("While evaluating sh:\n{}", msg), true);
+            (*logger)(fmt::format("While evaluating script_launcher:\n{}", msg),
+                      true);
         });
     if (not sh_val) {
         return;
@@ -1395,19 +1404,21 @@ void GenericRuleWithDeps(
     }
     sh_val = sh_exp.ListOfSingle(std::move(sh_val));
     if (not sh_val->IsList()) {
-        (*logger)(fmt::format("sh has to evaluate to a list of strings or "
-                              "null, but found {}",
+        (*logger)(fmt::format("script_launcher has to evaluate to a list of "
+                              "strings or null, but found {}",
                               sh_val->ToString()),
                   true);
         return;
     }
     for (auto const& entry : sh_val->List()) {
         if (not entry->IsString()) {
-            (*logger)(fmt::format("sh has evaluate to list of strings or null, "
-                                  "but found {}\nwith non-string entry {}",
-                                  sh_val->ToString(),
-                                  entry->ToString()),
-                      true);
+            (*logger)(
+                fmt::format("script_launcher has to evaluate to a list of "
+                            "strings or null, but found {}\nwith non-string "
+                            "entry {}",
+                            sh_val->ToString(),
+                            entry->ToString()),
+                true);
             return;
         }
     }
@@ -1417,36 +1428,38 @@ void GenericRuleWithDeps(
         sh_val = kShC;
     }
 
-    auto scale_exp =
-        desc->ReadOptionalFieldExpression("timeout scaling", Expression::kOne);
+    auto scale_exp = desc->ReadOptionalFieldExpression(
+        "timeout_scaling", Expression::kOne, &kLegacyTimeoutScaling);
     if (not scale_exp) {
         return;
     }
     auto scale_val = scale_exp.Evaluate(
         param_config, string_fields_fcts, [&logger](auto const& msg) {
-            (*logger)(fmt::format("While evaluating timeout scaling:\n{}", msg),
+            (*logger)(fmt::format("While evaluating timeout_scaling:\n{}", msg),
                       true);
         });
     if (not scale_val) {
         return;
     }
     if (not(scale_val->IsNumber() or scale_val->IsNone())) {
-        (*logger)(fmt::format("timeout scaling has evaluate to a number (or "
+        (*logger)(fmt::format("timeout_scaling has to evaluate to a number (or "
                               "null for default), but found {}",
                               scale_val->ToString()),
                   true);
         return;
     }
 
-    auto props_exp = desc->ReadOptionalFieldExpression(
-        "execution properties", Expression::kEmptyMapExpr);
+    auto props_exp =
+        desc->ReadOptionalFieldExpression("execution_properties",
+                                          Expression::kEmptyMapExpr,
+                                          &kLegacyExecutionProperties);
     if (not props_exp) {
         return;
     }
     auto props_val = props_exp.Evaluate(
         param_config, string_fields_fcts, [&logger](auto const& msg) {
             (*logger)(
-                fmt::format("While evaluating execution properties:\n{}", msg),
+                fmt::format("While evaluating execution_properties:\n{}", msg),
                 true);
         });
     if (not props_val) {
@@ -1456,7 +1469,7 @@ void GenericRuleWithDeps(
         props_val = Expression::kEmptyMap;
     }
     if (not props_val->IsMap()) {
-        (*logger)(fmt::format("execution properties has to evaluate to a map "
+        (*logger)(fmt::format("execution_properties has to evaluate to a map "
                               "(or null for default), but found {}",
                               props_val->ToString()),
                   true);
@@ -1465,7 +1478,7 @@ void GenericRuleWithDeps(
     for (auto const& [prop_name, prop_val] : props_val->Map()) {
         if (not prop_val->IsString()) {
             (*logger)(
-                fmt::format("execution properties has to evaluate to a map (or "
+                fmt::format("execution_properties has to evaluate to a map (or "
                             "null for default), but found {} for key {}",
                             nlohmann::json(prop_name).dump(),
                             prop_val->ToString()),

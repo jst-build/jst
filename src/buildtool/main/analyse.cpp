@@ -96,13 +96,13 @@ namespace Target = BuildMaps::Target;
         provides["no_cache"] = true;
     }
     if (action->GraphAction().TimeoutScale() != 1.0) {
-        provides["timeout scaling"] = action->GraphAction().TimeoutScale();
+        provides["timeout_scaling"] = action->GraphAction().TimeoutScale();
     }
     if (not action->GraphAction().Cwd().empty()) {
         provides["cwd"] = action->GraphAction().Cwd();
     }
     if (not action->GraphAction().ExecutionProperties().empty()) {
-        provides["execution properties"] =
+        provides["execution_properties"] =
             action->GraphAction().ExecutionProperties();
     }
 

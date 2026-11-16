@@ -847,24 +847,30 @@ void withDependencies(
                   }
               }
               bool no_cache = not no_cache_exp->List().empty();
-              auto timeout_scale_exp =
-                  eval(expr->Get("timeout scaling", Expression::kOne), env);
+              // "timeout scaling" and "execution properties" are the
+              // legacy names of the respective keys
+              auto timeout_scale_exp = eval(
+                  expr->Get("timeout_scaling",
+                            expr->Get("timeout scaling", Expression::kOne)),
+                  env);
               if (not(timeout_scale_exp->IsNumber() or
                       timeout_scale_exp->IsNone())) {
                   throw Evaluator::EvaluationError{
-                      fmt::format("timeout scaling has to be number (or null "
+                      fmt::format("timeout_scaling has to be number (or null "
                                   "for default), but found {}",
                                   timeout_scale_exp->ToString())};
               }
-              auto execution_properties = eval(
-                  expr->Get("execution properties", Expression::kEmptyMapExpr),
-                  env);
+              auto execution_properties =
+                  eval(expr->Get("execution_properties",
+                                 expr->Get("execution properties",
+                                           Expression::kEmptyMapExpr)),
+                       env);
               if (execution_properties->IsNone()) {
                   execution_properties = Expression::kEmptyMap;
               }
               if (not(execution_properties->IsMap())) {
                   throw Evaluator::EvaluationError{
-                      fmt::format("execution properties has to be a map of "
+                      fmt::format("execution_properties has to be a map of "
                                   "strings (or null for empty), but found {}",
                                   execution_properties->ToString())};
               }
@@ -872,7 +878,7 @@ void withDependencies(
                    execution_properties->Map()) {
                   if (not prop_value->IsString()) {
                       throw Evaluator::EvaluationError{fmt::format(
-                          "execution properties has to be a map of "
+                          "execution_properties has to be a map of "
                           "strings (or null for empty), but found {}",
                           execution_properties->ToString())};
                   }

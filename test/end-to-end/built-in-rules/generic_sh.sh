@@ -25,7 +25,22 @@ cat > TARGETS <<'EOF'
   { "type": "generic"
   , "arguments_config": ["SHC"]
   , "cmds": ["first", "second"]
-  , "sh -c": {"type": "var", "name": "SHC"}
+  , "script_launcher": {"type": "var", "name": "SHC"}
+  , "outs": ["some file"]
+  }
+, "legacy":
+  { "type": "generic"
+  , "cmds": ["first", "second"]
+  , "sh -c": ["custom-shell", "--fancy-option"]
+  , "timeout scaling": 2
+  , "execution properties": {"type": "'", "$1": {"image": "fancy"}}
+  , "outs": ["some file"]
+  }
+, "both":
+  { "type": "generic"
+  , "cmds": ["first", "second"]
+  , "script_launcher": ["custom-shell"]
+  , "sh -c": ["custom-shell"]
   , "outs": ["some file"]
   }
 }
@@ -43,5 +58,14 @@ EOF
   -D '{"SHC": ["custom-shell", "--fancy-option"]}' --dump-graph custom.json 2>&1
 [ $(jq -aM '.actions | .[] | .command == ["custom-shell", "--fancy-option", "first\nsecond\n"]' custom.json) = true ]
 
+# legacy field names are still accepted
+"${JUST}" analyse --local-build-root "${LBRDIR}" \
+  --dump-graph legacy.json legacy 2>&1
+[ $(jq -aM '.actions | .[] | .command == ["custom-shell", "--fancy-option", "first\nsecond\n"]' legacy.json) = true ]
+[ $(jq -aM '.actions | .[] | .timeout_scaling == 2' legacy.json) = true ]
+[ $(jq -aM '.actions | .[] | .execution_properties == {"image": "fancy"}' legacy.json) = true ]
+
+# giving a field under both names is an error
+"${JUST}" analyse --local-build-root "${LBRDIR}" both 2>&1 && exit 1 || :
 
 echo OK

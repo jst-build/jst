@@ -31,7 +31,7 @@ cat > RULES <<'EOI'
       { "type": "ACTION"
       , "outs": ["out.txt"]
       , "cmd": ["/bin/sh", "-c", "echo Hello > out.txt\n"]
-      , "timeout scaling": {"type": "var", "name": "TIMEOUT"}
+      , "timeout_scaling": {"type": "var", "name": "TIMEOUT"}
       }
     }
   }
@@ -65,7 +65,7 @@ cat > TARGETS <<'EOI'
   , "arguments_config": ["TIMEOUT"]
   , "outs": ["out.txt"]
   , "cmds": ["echo Hello > out.txt"]
-  , "timeout scaling": {"type": "var", "name": "TIMEOUT"}
+  , "timeout_scaling": {"type": "var", "name": "TIMEOUT"}
   }
 , "fixed":
   { "type": "configure"

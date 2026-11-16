@@ -31,7 +31,7 @@ cat > RULES <<'EOI'
       { "type": "ACTION"
       , "outs": ["out.txt"]
       , "cmd": ["/bin/sh", "-c", "echo Hello > out.txt\n"]
-      , "execution properties": {"type": "var", "name": "PROPERTIES"}
+      , "execution_properties": {"type": "var", "name": "PROPERTIES"}
       }
     }
   }
@@ -70,7 +70,7 @@ cat > TARGETS <<'EOI'
   , "arguments_config": ["PROPERTIES"]
   , "outs": ["out.txt"]
   , "cmds": ["echo Hello > out.txt"]
-  , "execution properties": {"type": "var", "name": "PROPERTIES"}
+  , "execution_properties": {"type": "var", "name": "PROPERTIES"}
   }
 , "fixed":
   { "type": "configure"

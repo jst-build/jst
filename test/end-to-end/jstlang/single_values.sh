@@ -92,7 +92,7 @@ cat <<'EOF' > TARGETS
   },
   shell: {
     type: 'generic',
-    'sh -c': 'myshell',
+    script_launcher: 'myshell',
     cmds: 'touch out.txt',
     outs: 'out.txt',
   },
@@ -156,7 +156,7 @@ printf 'A' | cmp - "${OUT}/installed/a.txt"
 install tree
 printf 'A' | cmp - "${OUT}/tree/t/a.txt"
 
-echo "single sh -c is the prefix of the command line"
+echo "single script_launcher is the prefix of the command line"
 "${JUST}" analyse --local-build-root "${LBR}" --dump-graph "${OUT}/graph.json" \
   shell 2>&1
 [ "$(jq -c '.actions[].command' "${OUT}/graph.json")" \

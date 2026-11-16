@@ -119,7 +119,7 @@ cat > TARGETS <<'EOF'
     , "toupper tree.txt > tree_out.txt"
     ]
   , "outs": ["file_out.txt", "tree_out.txt"]
-  , "execution properties":
+  , "execution_properties":
     {"type": "singleton_map", "key": "server", "value": "special"}
   , "deps": ["file", "tree"]
   }
