@@ -87,8 +87,8 @@ this action. This applies to both local and remote builds.
 
 As the built-in `"generic"` rule basically is there to allow the
 definition of an action in an ad-hoc fashion, it also provides the
-same attributes. More precisely, the fields `"timeout scaling"`
-and `"execution properties"` are taken as additional arguments to
+same attributes. More precisely, the fields `"timeout_scaling"`
+and `"execution_properties"` are taken as additional arguments to
 the underlying action, with the same semantics as the respective
 arguments of the `jst.action` function.
 

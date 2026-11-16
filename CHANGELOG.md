@@ -106,6 +106,10 @@
   expression language, are gone, as is the lowering itself. Accordingly,
   `jstlangc` evaluates a Jstlang file, in the configuration given by `-D` and
   `-c`, instead of lowering it.
+- In the action descriptions reported by `jst analyse` (`--dump-graph`,
+  `--dump-actions`, and the provides map of `--request-action-input`), the keys
+  `"timeout scaling"` and `"execution properties"` are now called
+  `timeout_scaling` and `execution_properties`.
 
 ### Other changes
 
@@ -157,6 +161,11 @@
   reserved fields `arguments_config`, `tainted`, and `flexible_config` (of
   `export` targets), as well as all fields of target files in plain JSON,
   still require a list.
+- The fields `"sh -c"`, `"timeout scaling"`, and `"execution properties"` of
+  the built-in `"generic"` rule are renamed to `script_launcher`,
+  `timeout_scaling`, and `execution_properties`, matching the arguments of
+  `jst.action`. The old names are still accepted for backward compatibility,
+  but are deprecated.
 - `jst-lock` now derives the default output file name from the input file
   name: an input of the form `<path>/<name>.in.json` results in output
   `<path>/<name>.json`. If the input name does not end in `.in.json`, the

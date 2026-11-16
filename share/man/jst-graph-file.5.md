@@ -95,6 +95,12 @@ may be omitted in the serialization.
    exit code.
  - *`"no_cache"`* is a boolean. If *`true`*, the action should never be
    cached, not even on success. The default is *`false`*.
+ - *`"timeout_scaling"`* is a number by which the action timeout of the
+   build is multiplied for this action. The default is *`1.0`*.
+ - *`"execution_properties"`* specifies additional remote-execution
+   properties for this action, taking precedence over the ones given for
+   the entire build. It is given as map from strings to strings. The
+   default is the empty map.
 
 The graph format
 ----------------

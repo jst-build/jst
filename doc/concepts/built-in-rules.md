@@ -129,10 +129,10 @@ resolved in a latest-wins fashion using the order of the targets in
 the evaluated `"deps"` argument. However, the input stage obtained
 by those resolution rules has to be free of semantic conflicts.
 
-The fields `"cmds"`, `"label"`, `"cwd"`, `"sh -c"`, `"out_dirs"`, `"outs"`, and `"env"`
-are evaluated fields where `"cmds"`, `"out_dirs"`, and `"outs"`
-have to evaluate to a list of strings, `"sh -c"` has to evaluate to
-a list of strings or `null`, `"env"` has to evaluate to a map
+The fields `"cmds"`, `"label"`, `"cwd"`, `"script_launcher"`, `"out_dirs"`,
+`"outs"`, and `"env"` are evaluated fields where `"cmds"`, `"out_dirs"`, and
+`"outs"` have to evaluate to a list of strings, `"script_launcher"` has to
+evaluate to a list of strings or `null`, `"env"` has to evaluate to a map
 of strings, and `"cwd"` has to evaluate to a single string naming a non-upwards
 relative path. `"label"` is an optional field, but if provided, it has to
 evaluate to a single string containing a description of the activity of
@@ -146,11 +146,18 @@ relative to the action root. Since some artifacts
 are to be produced, at least one of `"out_dirs"` or `"outs"` must
 be a non-empty list of strings. It is an error if one or more paths
 are present in both the `"out_dirs"` and `"outs"`. Finally, the
-strings in `"cmds"` are extended by a newline character and joined,
-and command of the action is the result of evaluating the field
-`"sh -c"` (or `["/bin/sh", "-c"]` if `"sh -c"` evaluates to `null` or
-`[]`) extended by this string; the command is executed in the
-subdirectory of the execution root specified by `"cwd"`.
+strings in `"cmds"` are extended by a newline character and joined
+to a script, and the command of the action is the result of evaluating
+the field `"script_launcher"` (or `["/bin/sh", "-c"]` if it evaluates to
+`null` or `[]`) extended by this script; the command is executed in the
+subdirectory of the execution root specified by `"cwd"`. So the script
+launcher can be any program taking a script as its last argument, e.g.,
+`["bash", "-euc"]` or `["python3", "-c"]`, in which case each entry of
+`"cmds"` is a line of the respective script.
+
+The optional fields `"timeout_scaling"` and `"execution_properties"`
+are evaluated fields as well and are taken as additional arguments to
+the action, see [execution properties](execution-properties.md).
 
 Example:
 
