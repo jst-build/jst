@@ -47,6 +47,12 @@ SYSTEM_ROOT: str = os.path.abspath(os.sep)
 
 ALT_DIRS: List[str] = ["target_root", "rule_root", "expression_root"]
 REPO_ROOTS: List[str] = ["repository"] + ALT_DIRS
+# Keys of repository descriptions in the input naming a local directory as
+# root, and the root key they are resolved to
+LOCAL_ROOTS: Dict[str, str] = {
+    "local_target_root": "target_root",
+    "local_rule_root": "rule_root",
+}
 REPO_KEYS_TO_KEEP: List[str] = [
     "target_file_name", "rule_file_name", "expression_file_name", "bindings"
 ] + ALT_DIRS
@@ -2958,6 +2964,88 @@ def deduplicate(repos: Json, user_keep: List[str]) -> Json:
 ##
 
 
+def read_local_root(name: str, desc: Json, local_key: str, key: str) -> str:
+    """Read and check the local root given by the field local_key of the
+    description of the named repository. Returns the normalized path."""
+    fail_context: str = ("While reading field \"%s\" of repository %s:\n" %
+                         (local_key, json.dumps(name)))
+    path: Any = desc[local_key]
+    if not isinstance(path, str):
+        fail(fail_context + "Expected a string, but found:\n%r" %
+             (json.dumps(path, indent=2), ))
+    if key in desc:
+        fail(fail_context + "Field \"%s\" must not be given as well" % (key, ))
+    path = os.path.normpath(path)
+    if not os.path.isdir(path):
+        fail(fail_context + "Path %s is not an existing directory" %
+             (json.dumps(path), ))
+    return path
+
+
+def check_local_roots(repos: Json, imports: List[Any]) -> None:
+    """Check the local roots ("local_target_root", "local_rule_root") of the
+    given repository descriptions early, i.e., before any imports are
+    processed, so that errors are reported before anything is fetched. Clashes
+    are checked against the given repositories and the names of the
+    repositories directly imported; names of transitively imported
+    repositories are only known after the imports."""
+    imported: Set[str] = set()
+    for entry in imports:
+        if not isinstance(entry, dict):
+            continue
+        for repo in cast(Json, entry).get("repos", []):
+            if not isinstance(repo, dict):
+                continue
+            name = cast(Json, repo).get("alias", repo.get("repo"))
+            if isinstance(name, str):
+                imported.add(name)
+
+    for name, desc in repos.items():
+        for local_key, key in LOCAL_ROOTS.items():
+            if local_key not in desc:
+                continue
+            path: str = read_local_root(name, desc, local_key, key)
+            fail_context: str = ("While reading field \"%s\" of repository "
+                                 "%s:\n" % (local_key, json.dumps(name)))
+            if path in repos:
+                fail(fail_context +
+                     "Repository %s exists already" % (json.dumps(path), ))
+            if path in imported:
+                fail(fail_context + "Repository %s is imported already" %
+                     (json.dumps(path), ))
+
+
+def resolve_local_roots(repos: Json) -> Json:
+    """Resolve the local roots ("local_target_root", "local_rule_root") of the
+    given repository descriptions: each local path becomes a "file" repository
+    named by that (normalized) path, which is referred to via the
+    corresponding root key. Repositories for the same path are created only
+    once; it is an error if a repository of that name exists already (e.g.,
+    brought in by an import). Returns only the rewritten and the newly created
+    repositories, to update the given ones with."""
+    new_repos: Json = {}
+    file_repos: Json = {}  # generated repositories, one per local path
+
+    for name, desc in repos.items():
+        if not any(local_key in desc for local_key in LOCAL_ROOTS):
+            continue
+        desc = dict(desc)  # avoid side-effects
+        for local_key, key in LOCAL_ROOTS.items():
+            if local_key not in desc:
+                continue
+            path: str = read_local_root(name, desc, local_key, key)
+            del desc[local_key]
+            if path not in file_repos:
+                if path in repos:
+                    fail("While resolving field \"%s\" of repository %s:\n" %
+                         (local_key, json.dumps(name)) +
+                         "Repository %s exists already" % (json.dumps(path), ))
+                file_repos[path] = dict(repository=dict(type="file", path=path))
+            desc[key] = path
+        new_repos[name] = desc
+    return {**new_repos, **file_repos}
+
+
 def lock_config(input_file: str) -> Json:
     """Main logic of just-lock."""
     input_config: Json = {}
@@ -2985,6 +3073,9 @@ def lock_config(input_file: str) -> Json:
     if not isinstance(imports, list):
         fail("Expected field \"imports\" to be a list, but found:\n%r" %
              (json.dumps(imports, indent=2), ))
+
+    # Fail early on wrong local roots, before anything is fetched
+    check_local_roots(repositories, imports)
 
     keep: List[str] = input_config.get("keep", [])
     if not isinstance(keep, list):
@@ -3067,6 +3158,10 @@ def lock_config(input_file: str) -> Json:
         else:
             fail("Unknown source for import entry \n%r" %
                  (json.dumps(entry, indent=2), ))
+
+    # Add the repositories for local roots, now that all repositories are known
+    resolved_local_roots = resolve_local_roots(core_config["repositories"])
+    core_config["repositories"].update(resolved_local_roots)
 
     # Clone specified Git repositories locally asynchronously
     rewritten_repos: Json = {}

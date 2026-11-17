@@ -314,7 +314,23 @@ fields. Specifically, the following fields are supported:
    **`jst-repository-config`**(5).
 
  - *`"repositories"`* has the syntax and semantics as described in
-   **`jst-repository-config`**(5).
+   **`jst-repository-config`**(5). Additionally, each repository description
+   supports the following fields:
+
+    - *`"local_target_root"`*,
+
+    - *`"local_rule_root"`* have a string value naming a local directory,
+      which has to exist, to be used as root directory for the targets and
+      rules, respectively. After all imports are processed,
+      **`jst-lock`**(1) adds a *`"file"`* repository for that directory to
+      the output configuration, named by the normalized path, and refers to
+      it by the field *`"target_root"`* or *`"rule_root"`*, respectively,
+      which therefore must not be given as well. A path used more than once
+      results in a single repository; it is an error if any other repository
+      of that name exists already. As the repository is only added after the
+      imports, it cannot be referred to by them. The normalized path is also
+      the *`"path"`* of the generated repository; its existence is checked
+      relative to the working directory **`jst-lock`**(1) is called in.
  
  - *`"imports"`* is a JSON list with each entry a *source* object.
 

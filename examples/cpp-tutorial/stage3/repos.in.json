@@ -9,12 +9,9 @@
     }
   ],
   "repositories": {
-    "config": {
-      "repository": {"type": "file", "path": "config"}
-    },
     "rules": {
       "repository": "toolchain",
-      "target_root": "config",
+      "local_target_root": "config",
       "rule_root": "toolchain",
       "bindings": {"base": "toolchain"}
     },

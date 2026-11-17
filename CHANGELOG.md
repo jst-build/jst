@@ -170,6 +170,12 @@
   renamed to `"remap"`. The old name is still accepted as legacy alias.
 - `jst-lock` repository import descriptions support the new field `"rebind"`,
   which replaces or removes individual bindings of the imported repository.
+- Repository descriptions in the `jst-lock` input configuration support the
+  new fields `"local_target_root"` and `"local_rule_root"`, which name a local
+  directory as target and rule root, respectively. `jst-lock` generates a
+  `"file"` repository for that directory, named by its path, and refers to it
+  via `"target_root"` and `"rule_root"`, respectively, in the output
+  configuration.
 - The hasher now uses OpenSSL's algorithm-agnostic `EVP_MD_CTX` digest API
   instead of the deprecated per-algorithm `SHA1_*`/`SHA256_*`/`SHA512_*`
   functions, fixing the build against OpenSSL 3.x while remaining compatible

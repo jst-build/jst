@@ -67,6 +67,17 @@
     ],
   },
 
+  'local-roots': {
+    type: '@rules//shell/test:script',
+    name: 'local-roots',
+    test: 'local-roots.sh',
+    deps: [
+      '//:mr-tool-under-test',
+      '//:tool-under-test',
+      '//end-to-end:lock-tool-under-test',
+    ],
+  },
+
   'archive-imports': {
     type: '@rules//shell/test:script',
     name: 'archive-imports',
@@ -171,6 +182,7 @@
              'git-imports',
              'computed',
              'file-imports',
+             'local-roots',
              'archive-imports',
              'git-tree-imports',
              'plain-imports',

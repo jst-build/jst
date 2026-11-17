@@ -341,17 +341,14 @@ INFO: Processed 2 actions, 2 cache hits.
 ### Define project-wide settings
 
 To define project-wide settings (e.g., compile flags) that are applied to all
-targets, we need to add two new repositories to the `repos.in.json` file:
+targets, we need to add a new repository to the `repos.in.json` file:
 
 ``` jsonc
 { // ...
   "repositories": {
-    "config": {
-      "repository": {"type": "file", "path": "config"}
-    },
     "rules": {
       "repository": "toolchain",
-      "target_root": "config",
+      "local_target_root": "config",
       "rule_root": "toolchain",
       "bindings": {"base": "toolchain"}
     },
@@ -363,16 +360,14 @@ targets, we need to add two new repositories to the `repos.in.json` file:
 }
 ```
 
-Those two repositories are:
-
-1. `"config"` is a *file repository* pointing to *path* `config`,
-    which contains the actual settings in `TARGETS` files.
-2. `"rules"` is a repository based on the previously imported `"toolchain"`
-    repository. Additionally, its `target_root` is replaced to pick up the
-    `TARGETS` files from the `"config"` *file repository*. However, with
-    the new `target_root`, we cannot access the toolchain's targets anymore,
-    which are needed for inheriting the toolchain settings. Therefore, we define
-    the binding `"base"` as a way to reference targets from the toolchain.
+The new repository `"rules"` is based on the previously imported
+`"toolchain"` repository. Additionally, its target root is replaced by the
+local directory `config`, which contains the actual settings in `TARGETS`
+files; for such a `"local_target_root"`, `jst lock` generates a *file
+repository* pointing to *path* `config` and uses it as the `"target_root"`.
+However, with the new target root, we cannot access the toolchain's targets
+anymore, which are needed for inheriting the toolchain settings. Therefore, we
+define the binding `"base"` as a way to reference targets from the toolchain.
 
 Finally, the *main repository* `"stage2"` can now use the new `"rules"`
 repository as a binding for rules.
