@@ -1,0 +1,141 @@
+// global constants
+local default_arch = 'x86_64';
+local default_paths = ['/bin', '/usr/bin'];
+local arch_to_machine = {arm64: 'aarch64', amd64: 'x86_64', x86: 'i686'};
+
+// get entry from TOOLCHAIN_CONFIG with optional default
+local config(name, default=[]) =
+  local data = jst.env('TOOLCHAIN_CONFIG', default={});
+  jst.get(name, data, default=default);
+
+// compute target triplet (optional with tool, e.g., <triplet>-gcc)
+local triplet(tool=null) =
+  local arch = jst.env('ARCH', default=default_arch);
+  local target_arch = jst.env('TARGET_ARCH', default=arch);
+  local machine = jst.get(target_arch, arch_to_machine, default=target_arch);
+  local vendor = config('VENDOR', default='');
+  local system = config('SYSTEM', default='linux-gnu');
+  local segments = [machine]
+    + (if vendor then [vendor] else [])
+    + [system]
+    + (if tool then [tool] else []);
+  jst.join(segments, sep='-');
+
+{
+  // C/C++ options, based on the options of the selected compiler family
+  cc_opts: {
+    type: '//cc:options',
+    arguments_config: ['DEBUG', 'TOOLCHAIN_CONFIG'],
+    // inherit options from toolchain family specific options
+    base:
+      local family = config('FAMILY', default='generic');
+      if family == 'gnu' then 'tools_family_gnu'
+      else if family == 'clang' then 'tools_family_clang'
+      else if family == 'generic' then 'tools_family_generic'
+      else jst.fail('Unknown toolchain family: ' + jst.json_encode(family)),
+    // overwrite inherited tools
+    cc: config('FORCE_CC'),
+    cxx: config('FORCE_CXX'),
+    ar: config('FORCE_AR'),
+    dwp: config('FORCE_DWP'),
+    // extend inherited flags
+    add_compile_flags: if $DEBUG then ['-O0', '-g'] else ['-O2', '-DNDEBUG'],
+    add_cflags: config('CFLAGS'),
+    add_cxxflags: config('CXXFLAGS'),
+    add_ldflags: config('LDFLAGS'),
+    path: config('PATH', default=default_paths),
+  },
+
+  // C/C++ proto options (protoc and implicit dependencies)
+  cc_proto_opts: {
+    type: '//cc/proto:options',
+    arguments_config: ['TOOLCHAIN_CONFIG'],
+    protoc: 'protoc',
+    path: config('PATH', default=default_paths),
+    deps: ['libprotobuf'],
+  },
+
+  // C/C++ gRPC options (gRPC plugin and implicit dependencies)
+  cc_grpc_opts: {
+    type: '//cc/grpc:options',
+    arguments_config: ['TOOLCHAIN_CONFIG'],
+    grpc_plugin: config('GRPC_PLUGIN', default='/usr/bin/grpc_cpp_plugin'),
+    deps: ['libgrpcxx'],
+  },
+
+  // C/C++ foreign build options (make, cmake)
+  cc_foreign_opts: {
+    type: '//cc/foreign:options',
+    arguments_config: ['TOOLCHAIN_CONFIG'],
+    make: 'make',
+    cmake: 'cmake',
+    path: config('PATH', default=default_paths),
+  },
+
+  // C/C++ pkg-config options
+  cc_pkgconfig_opts: {
+    type: '//cc/pkgconfig:options',
+    arguments_config: ['TOOLCHAIN_CONFIG'],
+    pkg_config: 'pkg-config',
+    pkg_config_path: config('PKG_CONFIG_PATH'),
+  },
+
+  // shell options
+  sh_opts: {
+    type: '//shell:options',
+    arguments_config: ['TOOLCHAIN_CONFIG'],
+    sh: 'sh',
+    path: config('PATH', default=default_paths),
+  },
+
+  // patch options
+  patch_opts: {
+    type: '//patch:options',
+    arguments_config: ['TOOLCHAIN_CONFIG'],
+    patch: 'patch',
+    path: config('PATH', default=default_paths),
+  },
+
+  // library needed for proto options
+  libprotobuf: {
+    type: '//cc/pkgconfig:system_library',
+    name: 'protobuf',
+  },
+
+  // library needed for gRPC options
+  libgrpcxx: {
+    type: '//cc/pkgconfig:system_library',
+    name: 'grpc++',
+  },
+
+  // tools of the generic compiler family (cc, c++, ar, etc.)
+  tools_family_generic: {
+    type: '//cc:options',
+    cc: 'cc',
+    cxx: 'c++',
+    ar: 'ar',
+    dwp: 'dwp',
+  },
+
+  // tools of the GNU compiler family (<triplet>-gcc, <triplet>-g++, etc.)
+  tools_family_gnu: {
+    type: '//cc:options',
+    arguments_config: ['ARCH', 'TARGET_ARCH', 'TOOLCHAIN_CONFIG'],
+    cc: triplet('gcc'),
+    cxx: triplet('g++'),
+    ar: if config('USE_LLVM_TOOLS') then 'llvm-ar' else triplet('ar'),
+    dwp: if config('USE_LLVM_TOOLS') then 'llvm-dwp' else triplet('dwp'),
+  },
+
+  // tools of the Clang compiler family (clang and clang++ with target flags)
+  tools_family_clang: {
+    type: '//cc:options',
+    arguments_config: ['ARCH', 'TARGET_ARCH', 'TOOLCHAIN_CONFIG'],
+    cc: 'clang',
+    cxx: 'clang++',
+    ar: if config('USE_LLVM_TOOLS') then 'llvm-ar' else triplet('ar'),
+    dwp: if config('USE_LLVM_TOOLS') then 'llvm-dwp' else triplet('dwp'),
+    cflags: ['-target', triplet()],
+    cxxflags: ['-target', triplet()],
+  },
+}

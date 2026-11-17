@@ -17,7 +17,7 @@
         "type": "git",
         "repository": "https://github.com/jst-build/rules-cc",
         "branch": "master",
-        "commit": "32f24f98936735013cb07e490b4da4b8c3f81c0a",
+        "commit": "889fdd1f0d055589671cedb5b7694a35ad45e60c",
         "subdir": "rules"
       }
     }
