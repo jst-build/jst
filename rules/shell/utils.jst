@@ -1,0 +1,29 @@
+// Shell commands adding the "bin_dirs" of the shell options (relative to the
+// staged toolchain) to PATH, both relative and absolute.
+// - `sh_opts` The shell options object.
+// - `dirname` The directory the shell toolchain is staged to.
+local path_prolog_cmds(sh_opts, dirname='toolchain') =
+  local bin_dirs = sh_opts.get_list('bin_dirs');
+  local toolchain_dir = dirname;
+  local relative_paths = [
+    jst.join(['.', toolchain_dir, it], sep='/')
+    for it in bin_dirs
+  ];
+  local pwd_paths = [
+    jst.join(['$(pwd)', toolchain_dir, it], sep='/')
+    for it in bin_dirs
+  ];
+  [
+    '__PATH=$PATH',
+    jst.join(
+      ['export PATH=', jst.join(relative_paths, sep=':'), '${PATH:+:}${PATH}'],
+    ),
+    jst.join(
+      ['export PATH=', jst.join(pwd_paths, sep=':'), '${__PATH:+:}${__PATH}'],
+    ),
+    'unset __PATH',
+  ];
+
+{
+  path_prolog_cmds: path_prolog_cmds,
+}

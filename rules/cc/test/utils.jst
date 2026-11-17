@@ -1,0 +1,170 @@
+local cc = import '//cc/utils.jst';
+local transitions = import '//transitions.jst';
+local types = import '//types.jst';
+
+// Build and run a CC test binary using the provided runner and return the
+// result of the rule.
+//
+// Note that if variable RUNS_PER_TEST contains a non-false value, a
+// summarizer must be provided.
+local test_result(name, pure_c, stage, srcs, private_hdrs, deps, lint_deps, cc_opts, runner, test_data, private_defines=[], private_cflags=[], private_ldflags=[], runner_data={}, test_args=[], summarizer=null, summary_artifacts=null) =
+  local test_env = jst.env('TEST_ENV', default={});
+  local timeout_scale = jst.env('TIMEOUT_SCALE', default=1);
+  local cflags_files = deps.cflags_files();
+  local compile_deps = deps.compile_deps();
+  local compile_args = jst.flatten(
+    [
+      ['-D' + def for def in private_defines],
+      private_cflags,
+      deps.compile_args(),
+    ],
+  );
+  local ldflags_files = deps.ldflags_files();
+  local link_deps = deps.link_deps();
+  local link_args = deps.link_args() + private_ldflags;
+  local run_libs = deps.run_libs();
+  local run_libs_args = deps.run_libs_args();
+  local compiled = cc.compiled_objects(
+    pure_c=pure_c,
+    srcs=srcs,
+    hdrs={},
+    private_hdrs=private_hdrs,
+    compile_deps=compile_deps,
+    compile_args=compile_args,
+    cc_opts=cc_opts,
+    cflags_files=cflags_files,
+  );
+  local binary = cc.binary_artifacts(
+    name=name,
+    link_pure_c=pure_c && !deps.link_cxx(),
+    stage=stage,
+    objects=compiled.objects,
+    compile_args=compile_args,
+    link_deps=link_deps,
+    link_args=link_args,
+    cc_opts=cc_opts,
+    run_libs=run_libs,
+    run_libs_args=run_libs_args,
+    cflags_files=cflags_files,
+    ldflags_files=ldflags_files,
+  );
+  local lint =
+    if $LINT then
+      cc.lint_nodes(
+        pure_c=pure_c,
+        srcs=srcs,
+        hdrs={},
+        private_hdrs=private_hdrs,
+        compile_deps=compile_deps,
+        cflags_files=cflags_files,
+        compile_args=compile_args,
+        deps=deps,
+        lint_deps=lint_deps,
+        cc_opts=cc_opts,
+      );
+  local staged_test_binary = jst.union(
+    jst.zip_with(
+      function(it, binary) {test: binary},
+      jst.keys(binary),
+      jst.values(binary),
+    ),
+  );
+  local test_args = {
+    'test-args.json': jst.make_blob(jst.json_encode(test_args)),
+  };
+  local test_launcher = {
+    'test-launcher.json':
+      jst.make_blob(jst.json_encode(jst.env('CC_TEST_LAUNCHER', default=[]))),
+  };
+  local test_name = jst.join([stage, name], sep='/');
+  local test_input = jst.union(
+    [
+      jst.to_subdir(test_data, subdir='work'),
+      runner,
+      runner_data,
+      test_args,
+      test_launcher,
+      staged_test_binary,
+      run_libs,
+    ],
+  );
+  local target_properties = transitions.target_exec_properties();
+  local action_label = 'Running test ' + name;
+  if $RUNS_PER_TEST then
+    local attempts_plain = {
+      [attempt]: jst.action(
+        inputs={ATTEMPT: jst.make_blob(attempt)} + test_input,
+        cmd=['./runner'],
+        outs=['result', 'stdout', 'stderr', 'time-start', 'time-stop'],
+        env=test_env,
+        label=action_label,
+        may_fail=['test'],
+        fail_message=jst.join(
+          ['CC test ', test_name, ' failed (Run', attempt, ')'],
+        ),
+        no_cache=['test'],
+        timeout_scaling=timeout_scale,
+        execution_properties=target_properties,
+      )
+      for attempt in jst.range($RUNS_PER_TEST)
+    };
+    local attempts_for_summary = jst.union(
+      jst.zip_with(
+        function(it, v)
+          {
+            [it]: jst.make_tree(
+              {[it_]: jst.get(it_, v) for it_ in summary_artifacts},
+            ),
+          },
+        jst.keys(attempts_plain),
+        jst.values(attempts_plain),
+      ),
+    );
+    local summary_path = jst.join(
+      types.Dependencies(['sh_opts']).provider_flat('path'),
+      sep=':',
+    );
+    local summary = jst.action(
+      inputs=attempts_for_summary + summarizer,
+      cmd=['./summarizer'],
+      outs=['stdout', 'stderr', 'result', 'time-start', 'time-stop'],
+      env=if summary_path then {PATH: summary_path} else {},
+      label='Summarize test reports',
+      execution_properties=
+        jst.env('TEST_SUMMARY_EXECUTION_PROPERTIES', default={}),
+    );
+    local attempts = jst.union(
+      jst.zip_with(
+        function(it, v) {[it]: jst.make_tree(v)},
+        jst.keys(attempts_plain),
+        jst.values(attempts_plain),
+      ),
+    );
+    local artifacts = summary + {
+      pwd: jst.make_blob('/summary'),
+      work: jst.make_tree(attempts),
+    };
+    local runfiles = {[name]: jst.make_tree(artifacts)};
+    jst.result(artifacts=artifacts, runfiles=runfiles, provides={lint: lint})
+  else
+    local test_results = jst.action(
+      inputs=test_input,
+      cmd=['./runner'],
+      outs=['result', 'stdout', 'stderr', 'time-start', 'time-stop', 'pwd'],
+      env=test_env,
+      label=action_label,
+      may_fail=['test'],
+      fail_message=jst.join(['CC test ', test_name, ' failed']),
+      timeout_scaling=timeout_scale,
+      execution_properties=target_properties,
+    );
+    local runfiles = {[name]: jst.make_tree(test_results)};
+    jst.result(
+      artifacts=test_results,
+      runfiles=runfiles,
+      provides={lint: lint},
+    );
+
+{
+  test_result: test_result,
+}

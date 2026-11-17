@@ -1,0 +1,279 @@
+local types = import '//types.jst';
+
+// CcOptions: the C/C++ options, an Options object (see `//types.jst`)
+// falling back to generic tools and archiver flags if not provided.
+// - `fieldname` The C/C++ options targets of the implicit field `fieldname`.
+// - `transition={}` The configuration transition for analyzing the targets.
+//
+// Methods: The same as Options.
+local CcOptions(fieldname, transition={}) = types.Options(
+  fieldname,
+  transition=transition,
+  defaults={
+    cc: ['cc'],
+    cxx: ['c++'],
+    ar: ['ar'],
+    dwp: ['dwp'],
+    arflags: ['cqs'],
+  },
+);
+
+
+// CcDependencies: the C/C++ providers and artifacts of the dependencies of the
+// given target fields.
+// - `fieldnames` The names of the target fields (in this order).
+// - `transition={}` Default transition under which to analyze the fields.
+// - `transitions={}` Special transition per field (map of name to
+//   transition).
+// - `components=[]` The names of the fields holding components: their
+//   artifacts (objects) become part of the target itself instead of being
+//   linked, and they contribute their compile dependencies even if not among
+//   `fieldnames`.
+//
+// Methods:
+// - `compile_deps(): map[string,artifact]`
+//     Headers (and other files) needed for compiling against the set.
+// - `compile_args(): list[string]`
+//     Compile arguments required by the set.
+// - `link_deps(): map[string,artifact]`
+//     Libraries needed for linking against the set.
+// - `link_args(): list[string]`
+//     Linker arguments required by the set.
+// - `run_libs(): map[string,artifact]`
+//     Runtime libraries of the set (staged flat).
+// - `run_libs_args(): list[string]`
+//     Linker arguments for the shared libraries of the set; placed after
+//     `link_args()`.
+// - `cflags_files(): map[string,artifact]`
+//     Files with compile flags from pkg-config.
+// - `ldflags_files(): map[string,artifact]`
+//     Files with linker flags from pkg-config.
+// - `link_cxx(): bool`
+//     Whether linking the set requires the C++ driver, i.e., whether any
+//     dependency provides `link_cxx` (absent counts as false).
+// - `debug(provider): map[string,artifact]`
+//     Debug information of the provider `provider` (`debug_srcs`,
+//     `debug_hdrs`, `dwarf_pkg`), merged.
+// - `runfiles(): map[string,artifact]`
+//     The runfiles (e.g., public headers) of all dependencies.
+// - `component_artifacts(): map[string,artifact]`
+//     The artifacts (objects) of the components.
+// - `forwarded_link_cxx(): bool`
+//     Whether any dependency without `link_args` (i.e., a shared library,
+//     whose `run_libs_args` a shared library forwards) provides `link_cxx`.
+local CcDependencies(fieldnames, transition={}, transitions={}, components=[]) =
+  local is_component = {[f]: true for f in components};
+  local is_dep = {[f]: true for f in fieldnames};
+  local fields_deps(fields) =
+    types.Dependencies(fields, transition=transition, transitions=transitions);
+  // All dependencies.
+  local deps = fields_deps(fieldnames);
+  // The dependencies whose own artifacts are linked (all but components).
+  local linked_deps = fields_deps(
+    jst.flatten(
+      [if jst.get(f, is_component) then [] else [f] for f in fieldnames],
+    ),
+  );
+  // Components not among `fieldnames`, contributing compile dependencies only.
+  local extra_compile_deps = fields_deps(
+    jst.flatten([if jst.get(f, is_dep) then [] else [f] for f in components]),
+  );
+  // The components among `fieldnames`.
+  local component_deps = fields_deps(
+    jst.flatten([if jst.get(f, is_dep) then [f] else [] for f in components]),
+  );
+  local pkg_files(key) = jst.union(
+    [
+      jst.get(key, map, default={})
+      for map in deps.provider_list('package', default={})
+    ],
+    disjoint=true,
+  );
+  // public methods
+  {
+    compile_deps(): jst.union(
+      deps.provider_list('compile_deps', default={})
+      + extra_compile_deps.provider_list('compile_deps', default={})
+      + deps.runfiles_list(),
+      disjoint=true,
+    ),
+
+    compile_args(): jst.nub_right(deps.provider_flat('compile_args')),
+
+    link_deps(): jst.union(
+      deps.provider_list('link_deps', default={})
+      + linked_deps.artifacts_list(),
+      disjoint=true,
+    ),
+
+    link_args(): jst.nub_right(deps.provider_flat('link_args')),
+
+    run_libs(): jst.to_subdir(
+      jst.union(deps.provider_list('run_libs', default={}), disjoint=true),
+      flat=true,
+    ),
+
+    run_libs_args(): jst.nub_right(deps.provider_flat('run_libs_args')),
+
+    cflags_files(): pkg_files('cflags_files'),
+
+    ldflags_files(): pkg_files('ldflags_files'),
+
+    link_cxx(): jst.any(deps.provider_list('link_cxx', default=false)),
+
+    debug(provider): jst.union(deps.provider_list(provider, default={})),
+
+    runfiles(): jst.union(deps.runfiles_list()),
+
+    component_artifacts():
+      jst.union(component_deps.artifacts_list(), disjoint=true),
+
+    forwarded_link_cxx(): jst.any(
+      [
+        dep.provider('link_cxx', default=false) && !dep.provider('link_args')
+        for dep in deps.dep_list()
+      ],
+    ),
+  };
+
+
+// Make set (map to `true`) from string list.
+local make_set(list) = {[entry]: true for entry in list};
+
+// Whether the id is a key of the map, independently of the value (values are
+// never null, so only an absent id yields null).
+local set_has_key(id, map) = jst.get(id, map) != null;
+
+// The union of the given sets (maps to true).
+local set_union(sets) = jst.union(sets);
+
+// The set (map to true) of the keys of map `a` that are also keys of map `b`.
+local set_intersection(a, b) = make_set(
+  jst.flatten([if set_has_key(id, b) then [id] for id in jst.keys(a)]),
+);
+
+// The set (map to true) of the keys of map `a` that are no keys of map `b`.
+local set_difference(a, b) = make_set(
+  jst.flatten([if !set_has_key(id, b) then [id] for id in jst.keys(a)]),
+);
+
+// CcArchiveTracker: the static libraries (archives) in the link closure of
+// a target, for their containment in shared libraries.
+//
+// Archive ids. An archive is identified by its archive id, the staged path
+// "<stage>/lib<name>.a" (also if the library is built as objects only, e.g.,
+// as component). Within the static link closure of one link unit, this is
+// sound: all archives of that closure are staged into one tree (the link
+// dependencies are a disjoint union), so two different archives with the
+// same id would already be a staging conflict, and equal ids always denote
+// the same library (possibly in another configuration, e.g., with -fPIC,
+// which is intended).
+//
+// Constructor arguments:
+// - `link_fields` The names of the target fields whose providers are merged
+//   (the link closure).
+// - `public_fields=null` The fields reachable through public edges (e.g.,
+//   `deps`, `proto_deps`, `cc_opts`, and public `components`); all
+//   `link_fields` if null.
+// - `direct_fields=[]` The fields of the direct dependencies, whose own
+//   archives a shared library includes completely (without components and
+//   options).
+// - `hidden_fields=[]` The fields of the hidden private dependencies.
+// - `transition={}` Default transition under which to analyze the fields.
+// - `transitions={}` Special transition per field (map of name to
+//   transition).
+//
+// Methods:
+// - `archive_id(name, stage): string`
+//     The archive id of the static library `name` (below `stage`): the staged
+//     path "<stage>/lib<name>.a" of the archive that `static_library_artifacts`
+//     produces (also if the library is built as objects only). The tracker
+//     relies on archive ids being these paths (e.g., on command lines) until
+//     archives are identified by labels.
+// - `shared_link_info(name, link_deps): map`
+//     For the shared library `name`, everything its link needs, computed
+//     once: {whole_archives: <the archives to include completely>,
+//     hidden_archives: <the archives whose symbols are not exported>}. Fails
+//     if hidden archives are exported otherwise.
+// - `dependency_providers(shared=false): map`
+//     The tracking providers read from the dependencies, merged but unchanged,
+//     for targets that only pass them on (options rules); if `shared` (a
+//     prebuilt shared library), the public closure ends there.
+// - `library_providers(mode, own_archive_ids={}): map`
+//     The tracking providers produced by a library of the given mode ("static",
+//     "shared", or "object"), with its own archive ids (ignored if shared).
+//
+// Tracking providers:
+// - `own_archive_ids: map[string,bool]`
+//     The archive id of the library itself (also if built as objects only),
+//     as set; empty if shared or header-only.
+// - `public_archive_ids: map[string,bool]`
+//     The archive ids reachable through public edges (the library, its public
+//     dependencies, and its components), up to shared libraries, as set.
+local CcArchiveTracker(link_fields, public_fields=null, direct_fields=[], hidden_fields=[], transition={}, transitions={}) =
+  local fields_deps(fields) =
+    types.Dependencies(fields, transition=transition, transitions=transitions);
+  local merged(fields, provider) =
+    jst.union(fields_deps(fields).provider_list(provider, default={}));
+  local public_fields =
+    if public_fields == null then link_fields else public_fields;
+  // The providers of the dependencies; functions, so that each method only
+  // merges those it needs (once, binding the result).
+  local deps_public_archive_ids() = merged(public_fields, 'public_archive_ids');
+  local direct_archive_ids() = merged(direct_fields, 'own_archive_ids');
+  local hidden_archive_ids() = merged(hidden_fields, 'own_archive_ids');
+  {
+    archive_id(name, stage):
+      local libname = jst.join(['lib', name, '.a']);
+      if stage then jst.join([stage, libname], sep='/') else libname,
+
+    shared_link_info(name, link_deps):
+      local public_archive_ids = deps_public_archive_ids();
+      local hidden_archive_ids = hidden_archive_ids();
+      // The candidates for the archives to include completely: archive ids
+      // from direct and transitive public deps, minus hidden ones.
+      local candidates = set_difference(
+        set_union([direct_archive_ids(), public_archive_ids]),
+        hidden_archive_ids,
+      );
+      // hidden archives must not be exported otherwise (reachable through
+      // public edges)
+      local exported_hidden =
+        jst.keys(set_intersection(hidden_archive_ids, public_archive_ids));
+      if exported_hidden then jst.fail(jst.join([
+          'Hidden private dependencies of the shared library ', name,
+          ' are exported otherwise (reachable through public edges), make ',
+          'them regular private dependencies: ',
+          jst.join(exported_hidden, sep=', '),
+        ]))
+      else
+        {
+          // the archives to include completely
+          whole_archives: jst.keys(set_intersection(candidates, link_deps)),
+          hidden_archives: jst.keys(hidden_archive_ids),
+        },
+
+    dependency_providers(shared=false):
+      if shared then
+        {public_archive_ids: {}}
+      else
+        {public_archive_ids: deps_public_archive_ids()},
+
+    library_providers(mode, own_archive_ids={}):
+      if mode == 'shared' then
+        {own_archive_ids: {}, public_archive_ids: {}}
+      else
+        {
+          own_archive_ids: own_archive_ids,
+          public_archive_ids:
+            set_union([own_archive_ids, deps_public_archive_ids()]),
+        },
+  };
+
+
+// exported constructors
+{
+  CcOptions: CcOptions,
+  CcDependencies: CcDependencies,
+  CcArchiveTracker: CcArchiveTracker,
+}

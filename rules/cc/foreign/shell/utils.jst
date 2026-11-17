@@ -1,0 +1,143 @@
+local shell = import '//shell/utils.jst';
+local cc = import '//cc/utils.jst';
+
+// Run the given shell commands to build and install a project; return
+// the installed files and directories as artifact map.
+// - `cmds`             The commands to run.
+// - `sources`          The staged project sources.
+// - `localbase`        Staged dependencies (LOCALBASE).
+// - `installed_files`  The files expected to be installed.
+// - `installed_dirs`   The directories expected to be installed.
+// - `resolve_symlinks` Resolve symlinks in the installed artifacts.
+// - `foreign_opts`     The foreign build options object.
+// - `cc_opts`          The C/C++ options object.
+// - `sh_opts`          The shell options object.
+local shell_build_artifacts(cmds, sources, localbase, installed_files, installed_dirs, resolve_symlinks, foreign_opts, cc_opts, sh_opts) =
+  local toolchain = jst.union(
+    [o.toolchain_artifacts() for o in [foreign_opts, cc_opts, sh_opts]],
+    disjoint=true,
+    msg='Toolchain trees may not overlap',
+  );
+  local toolchain_dir = 'toolchain';
+  local sh = sh_opts.tool_call('sh');
+  local make_tool = foreign_opts.tool_call('make');
+  local cmake_tool = foreign_opts.tool_call('cmake');
+  local cc_tool = cc.c_compiler(cc_opts=cc_opts);
+  local cxx_tool = cc.cxx_compiler(cc_opts=cc_opts);
+  local cflags = jst.join(
+    cc.c_flags(
+      build_position_independent=$BUILD_POSITION_INDEPENDENT,
+      cc_opts=cc_opts,
+    ),
+    sep=' ',
+  );
+  local cxxflags = jst.join(
+    cc.cxx_flags(
+      build_position_independent=$BUILD_POSITION_INDEPENDENT,
+      cc_opts=cc_opts,
+    ),
+    sep=' ',
+  );
+  local ldflags = jst.join(
+    jst.flatten(
+      [
+        ['-Wl,-rpath,$ORIGIN', '-Wl,-rpath,$ORIGIN/../lib'],
+        jst.env('LDFLAGS', default=cc_opts.get_list('ldflags')),
+        [],
+      ],
+    ),
+    sep=' ',
+  );
+  local ar_tool = jst.env('AR', default=cc_opts.tool_call('ar'));
+  local path = jst.join(
+    jst.nub_left(
+      jst.flatten(
+        [
+          foreign_opts.get_list('path'),
+          cc_opts.get_list('path'),
+          sh_opts.get_list('path'),
+        ],
+      ),
+    ),
+    sep=':',
+  );
+  local env =
+    {
+      MAKE: make_tool,
+      CMAKE: cmake_tool,
+      CC: cc_tool,
+      CXX: cxx_tool,
+      CFLAGS: cflags,
+      CXXFLAGS: cxxflags,
+      LDFLAGS: ldflags,
+      AR: ar_tool,
+      PREFIX: jst.env('PREFIX', default='/'),
+    }
+    + jst.env('ENV', default={});
+  local localbase = jst.to_subdir(localbase, subdir='localbase');
+  local work_dir = jst.to_subdir(sources, subdir='work');
+  local script = {
+    'run_cmds.sh': jst.make_blob(
+      jst.join(
+        jst.flatten(
+          [
+            shell.path_prolog_cmds(sh_opts),
+            [
+              'set -eu',
+              'mkdir -p scratch work install',
+              'export ACTION_DIR="$(pwd)"',
+              'export TMPDIR="$(pwd)/scratch"',
+              'export WORKDIR="$(pwd)/work"',
+              'export TOOLCHAIN="$(pwd)/toolchain"',
+              'export LOCALBASE="$(pwd)/localbase"',
+              'export DESTDIR="$(pwd)/install"',
+              if cc_opts.is_tool_bundled('cc') then 'export CC=$(pwd)/${CC}' else '',
+              if cc_opts.is_tool_bundled('cxx') then 'export CXX=$(pwd)/${CXX}' else '',
+              if cc_opts.is_tool_bundled('ar') then 'export AR=$(pwd)/${AR}' else '',
+              if foreign_opts.is_tool_bundled('make') then 'export MAKE=$(pwd)/${MAKE}' else '',
+              if foreign_opts.is_tool_bundled('cmake') then 'export CMAKE=$(pwd)/${CMAKE}' else '',
+              jst.join(
+                ['export PATH=', jst.join_cmd([path]), '${PATH:+:}"${PATH}"'],
+              ),
+            ],
+            ['(', 'set --', 'cd ./work'],
+            cmds,
+            [')'],
+            if resolve_symlinks then
+              [
+                'mv install install_with_symlinks',
+                'cp -rL install_with_symlinks install >copy.log 2>&1 || (echo \'ERROR: symlink resolve failed with:\' && cat copy.log && exit 1)',
+              ],
+          ],
+        ),
+        sep='\n',
+      ),
+    ),
+  };
+  local artifacts = jst.action(
+    inputs=jst.union([toolchain, work_dir, localbase, script]),
+    cmd=[sh, 'run_cmds.sh'],
+    outs=installed_files,
+    out_dirs=installed_dirs,
+    env=env,
+    label=jst.join(
+      [
+        'Building Shell ',
+        jst.join_cmd(
+          jst.keys(
+            jst.from_subdir(
+              {[it]: true for it in installed_files + installed_dirs},
+              subdir='install',
+            ),
+          ),
+        ),
+      ],
+    ),
+    timeout_scaling=jst.env('TIMEOUT_SCALE', default=10),
+    execution_properties=$FOREIGN_EXECUTION_PROPERTIES,
+  );
+  artifacts;
+
+{
+  shell_build_artifacts: shell_build_artifacts,
+}

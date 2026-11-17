@@ -1,0 +1,420 @@
+local cc_foreign = import '//cc/foreign/utils.jst';
+local cc_foreign_shell = import '//cc/foreign/shell/utils.jst';
+local transitions = import '//transitions.jst';
+local types = import '//types.jst';
+local cc_types = import '//cc/types.jst';
+local shell_types = import '//shell/types.jst';
+local cc_foreign_types = import '//cc/foreign/types.jst';
+
+// The LOCALBASE: the artifacts of the field `localbase` and the installed
+// dependencies of the field `deps`.
+local localbase(sh_opts) = jst.union(
+  [
+    cc_foreign.localbase_artifacts(jst.field('deps'), sh_opts=sh_opts),
+    types.Dependencies(['localbase']).artifacts(),
+  ],
+  disjoint=true,
+  msg='localbase and installed dependency files may not overlap',
+);
+
+{
+  data: {
+    doc: |||
+      Data produced by generic shell commands with toolchain support.
+
+      All variables accessible to commands and options are: `TMPDIR`,
+      `LOCALBASE`, `WORKDIR`, `DESTDIR`, `CC`, `CXX`, `CFLAGS`,
+      `CXXFLAGS`, `LDFLAGS`, and `AR`. `LOCALBASE` contains the path
+      to the staged artifacts from `localbase` and the installed artifacts
+      from `deps`. Furthermore, the variable `ACTION_DIR` points to the
+      current action directory, if needed for achieving reproducibility.
+    |||,
+    target_fields: ['project', 'localbase', 'deps'],
+    bool_fields: ['resolve_symlinks'],
+    string_fields: ['cmds', 'outs', 'out_dirs'],
+    config_vars: [
+      'CC',
+      'CXX',
+      'CFLAGS',
+      'CXXFLAGS',
+      'LDFLAGS',
+      'ADD_CFLAGS',
+      'ADD_CXXFLAGS',
+      'ADD_LDFLAGS',
+      'ENV',
+      'AR',
+      'PREFIX',
+      'BUILD_POSITION_INDEPENDENT',
+      'TIMEOUT_SCALE',
+      'FOREIGN_EXECUTION_PROPERTIES',
+    ],
+    implicit: {
+      cc_opts: ['//:cc_opts'],
+      cc_foreign_opts: ['//:cc_foreign_opts'],
+      sh_opts: ['//:sh_opts'],
+    },
+    field_doc: {
+      project: |||
+        The project directory. The disjoint union of the artifacts of the
+        targets specified here are taken as project directory.
+        Its path can be accessed via the `WORKDIR` variable.
+      |||,
+      localbase: 'Artifacts to stage to `LOCALBASE`.',
+      cmds: |||
+        List of commands to execute by `'sh'`. Multiple commands will be
+        joined with the newline character.
+      |||,
+      resolve_symlinks: |||
+        Resolve all symlinks in the install directory. This operation is
+        performed immediately after `cmds` were executed.
+      |||,
+      deps: 'CC targets to install to `LOCALBASE`.',
+      outs: 'Paths to the produced output files in `DESTDIR`.',
+      out_dirs: 'Paths to the produced output directories in `DESTDIR`.',
+      cc_opts: |||
+        The C/C++ options (tools, flags, paths, toolchain, and implicit
+        dependencies). Required target, defined with rule `//cc:options`.
+      |||,
+      cc_foreign_opts: |||
+        The options for foreign builds (make, cmake, paths, and toolchain).
+        Required target, defined with rule `//cc/foreign:options`.
+      |||,
+      sh_opts: |||
+        The shell options (shell, paths, and toolchain). Required target,
+        defined with rule `//shell:options`.
+      |||,
+    },
+    config_doc: {
+      CC: |||
+        The name of the C compiler to be used.
+        If null, the respective value from `//:cc_opts` will be taken.
+      |||,
+      CXX: |||
+        The name of the C++ compiler to be used.
+        If null, the respective value from `//:cc_opts` will be taken.
+      |||,
+      CFLAGS: |||
+        The flags for CC to be used instead of the default ones.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      CXXFLAGS: |||
+        The flags for CXX to be used instead of the default ones.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      LDFLAGS: |||
+        The linker flags to be used instead of the default ones.
+        For libraries that should be linked in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      ADD_CFLAGS: |||
+        The flags to add to the default ones for CC.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      ADD_CXXFLAGS: |||
+        The flags to add to the default ones for CXX.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      ADD_LDFLAGS: |||
+        The linker flags to add to the default ones.
+        For libraries that should be linked in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      ENV: |||
+        The environment for any action generated.
+        If null, the respective value from `//:cc_opts` will be taken.
+      |||,
+      AR: |||
+        The archive tool to use for creating the library.
+        If null, the respective value from `//:cc_opts` will be taken.
+      |||,
+      PREFIX: |||
+        The absolute path that is used as prefix inside generated pkg-config
+        files. The default value for this variable is `'/'`.
+      |||,
+      BUILD_POSITION_INDEPENDENT: 'Build position independent code.',
+      TIMEOUT_SCALE: |||
+        The scaling of the timeout for the invocation of the foreign build.
+        Defaults to 10.
+      |||,
+      FOREIGN_EXECUTION_PROPERTIES: |||
+        A map with extra remote-execution properties to be added to the foreign
+        build action.
+      |||,
+    },
+    config_transitions: {cc_opts: [{}, transitions.for_host()]},
+    expression:
+      local sh_opts = shell_types.ShellOptions('sh_opts');
+      local outs = jst.field('outs');
+      local out_dirs = jst.field('out_dirs');
+      cc_foreign.data_result(
+        install_dir=cc_foreign_shell.shell_build_artifacts(
+          cmds=jst.field('cmds'),
+          sources=types.Dependencies(['project']).artifacts(),
+          localbase=localbase(sh_opts),
+          installed_files=cc_foreign.install_paths(outs),
+          installed_dirs=cc_foreign.install_paths(out_dirs),
+          resolve_symlinks=jst.field('resolve_symlinks'),
+          foreign_opts=types.Options('cc_foreign_opts'),
+          cc_opts=cc_types.CcOptions('cc_opts'),
+          sh_opts=sh_opts,
+        ),
+        out_files=outs,
+        out_dirs=out_dirs,
+      ),
+  },
+
+  library: {
+    doc: |||
+      Library produced by generic shell commands with toolchain support.
+
+      All variables accessible to commands and options are: `TMPDIR`,
+      `LOCALBASE`, `WORKDIR`, `DESTDIR`, `CC`, `CXX`, `CFLAGS`,
+      `CXXFLAGS`, `LDFLAGS`, and `AR`. `LOCALBASE` contains the path
+      to the staged artifacts from `localbase` and the installed artifacts
+      from `deps`. Furthermore, the variable `ACTION_DIR` points to the
+      current action directory, if needed for achieving reproducibility.
+    |||,
+    target_fields: ['project', 'localbase', 'deps'],
+    bool_fields: ['resolve_symlinks', 'pure_C'],
+    string_fields: [
+      'name',
+      'version',
+      'stage',
+      'cmds',
+      'out_hdrs',
+      'out_hdr_dirs',
+      'out_libs',
+      'cflags',
+      'ldflags',
+      'pkg_config',
+      'hdr_prefix',
+      'lib_prefix',
+      'pc_prefix',
+    ],
+    config_vars: [
+      'CC',
+      'CXX',
+      'CFLAGS',
+      'CXXFLAGS',
+      'LDFLAGS',
+      'ADD_CFLAGS',
+      'ADD_CXXFLAGS',
+      'ADD_LDFLAGS',
+      'ENV',
+      'AR',
+      'PREFIX',
+      'BUILD_POSITION_INDEPENDENT',
+      'TIMEOUT_SCALE',
+      'FOREIGN_EXECUTION_PROPERTIES',
+    ],
+    implicit: {
+      cc_opts: ['//:cc_opts'],
+      cc_foreign_opts: ['//:cc_foreign_opts'],
+      sh_opts: ['//:sh_opts'],
+      config_reader: ['//:cc/prebuilt/read_pkgconfig.py'],
+    },
+    field_doc: {
+      project: |||
+        The project directory. The disjoint union of the artifacts of the
+        targets specified here are taken as project directory.
+        Its path can be accessed via the `WORKDIR` variable.
+      |||,
+      localbase: 'Artifacts to stage to `LOCALBASE`.',
+      cmds: |||
+        List of commands to execute by `'sh'`. Multiple commands will be
+        joined with the newline character.
+      |||,
+      resolve_symlinks: |||
+        Resolve all symlinks in the install directory. This operation is
+        performed immediately after `cmds` were executed.
+      |||,
+      pure_C: |||
+        If true, the library consists of C code only, so targets linking it
+        statically do not need the C++ compiler for linking. Otherwise (the
+        default), it is considered a C++ library. Has no effect on how the
+        library itself is built, nor for shared libraries.
+      |||,
+      name: |||
+        The name of the library (without leading `'lib'` or trailing file name
+        extension), also used as name for pkg-config files.
+      |||,
+      version: |||
+        The library version, used for pkg-config files. Individual version
+        components are joined with `'.'`.
+      |||,
+      stage: |||
+        The logical location of the public headers and library files.
+        Individual directory components are joined with `'/'`.
+      |||,
+      deps: |||
+        Public dependency on other CC libraries; they are installed to
+        `LOCALBASE`.
+      |||,
+      out_hdrs: |||
+        Paths to produced public header files. The path is considered
+        relative to the include directory, which can be set via `hdr_prefix`.
+        Note that `out_hdrs` and `out_hdr_dirs` may not overlap.
+      |||,
+      out_hdr_dirs: |||
+        Paths to produced public header directories. The path is considered
+        relative to the include directory, which can be set via `hdr_prefix`.
+        Note that `out_hdrs` and `out_hdr_dirs` may not overlap.
+      |||,
+      out_libs: |||
+        Paths to produced library files. The path is considered relative
+        to the library directory, which can be set via `lib_prefix`.
+        Order matters in the case of one library depending on another.
+      |||,
+      cflags: 'List of compile flags set for this target and its consumers.',
+      ldflags: |||
+        Additional linker flags that are required for the consumer of the
+        produced libraries.
+      |||,
+      pkg_config: |||
+        Pkg-config file for optional infer of public cflags and ldflags. If
+        multiple files are specified (e.g., one depends on the other), the
+        first one is used as entry. Note that if this field is non-empty the
+        tool `'pkg-config'` must be available in `PATH`, which is taken
+        from `//:cc_opts` or the `ENV` variable.
+      |||,
+      hdr_prefix: |||
+        Prefix where headers are installed. Individual directory components
+        are joined with `'/'`. Defaults to `'include'` if not set.
+      |||,
+      lib_prefix: |||
+        Prefix where libraries are installed. Individual directory components
+        are joined with `'/'`. Defaults to `'lib'` if not set.
+      |||,
+      pc_prefix: |||
+        Prefix where pkg-config files are installed. Individual directory
+        components are joined with `'/'`. Defaults to `'lib/pkgconfig'` if not
+        set.
+      |||,
+      cc_opts: |||
+        The C/C++ options (tools, flags, paths, toolchain, and implicit
+        dependencies). Required target, defined with rule `//cc:options`.
+      |||,
+      cc_foreign_opts: |||
+        The options for foreign builds (make, cmake, paths, and toolchain).
+        Required target, defined with rule `//cc/foreign:options`.
+      |||,
+      sh_opts: |||
+        The shell options (shell, paths, and toolchain). Required target,
+        defined with rule `//shell:options`.
+      |||,
+      config_reader: |||
+        Helper deriving the compile and link flags from the library's pkg-config
+        files. Optional target: if the target layer does not define it, the file
+        of that name is used. A replacement must be a target with a single
+        executable artifact accepting the same arguments.
+      |||,
+    },
+    config_doc: {
+      CC: |||
+        The name of the C compiler to be used.
+        If null, the respective value from `//:cc_opts` will be taken.
+      |||,
+      CXX: |||
+        The name of the C++ compiler to be used.
+        If null, the respective value from `//:cc_opts` will be taken.
+      |||,
+      CFLAGS: |||
+        The flags for CC to be used instead of the default ones.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      CXXFLAGS: |||
+        The flags for CXX to be used instead of the default ones.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      LDFLAGS: |||
+        The linker flags to be used instead of the default ones.
+        For libraries that should be linked in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      ADD_CFLAGS: |||
+        The flags to add to the default ones for CC.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      ADD_CXXFLAGS: |||
+        The flags to add to the default ones for CXX.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      ADD_LDFLAGS: |||
+        The linker flags to add to the default ones.
+        For libraries that should be linked in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better choice.
+      |||,
+      ENV: |||
+        The environment for any action generated.
+        If null, the respective value from `//:cc_opts` will be taken.
+      |||,
+      AR: |||
+        The archive tool to use for creating the library.
+        If null, the respective value from `//:cc_opts` will be taken.
+      |||,
+      PREFIX: |||
+        The absolute path that is used as prefix inside generated pkg-config
+        files. The default value for this variable is `'/'`.
+      |||,
+      BUILD_POSITION_INDEPENDENT: 'Build position independent code.',
+      TIMEOUT_SCALE: |||
+        The scaling of the timeout for the invocation of the foreign build.
+        Defaults to 10.
+      |||,
+      FOREIGN_EXECUTION_PROPERTIES: |||
+        A map with extra remote-execution properties to be added to the foreign
+        build action.
+      |||,
+    },
+    config_transitions: {cc_opts: [{}, transitions.for_host()]},
+    expression:
+      local sh_opts = shell_types.ShellOptions('sh_opts');
+      local cc_opts = cc_types.CcOptions('cc_opts');
+      local layout = cc_foreign_types.LibraryLayout(
+        hdr_prefix=jst.field('hdr_prefix'),
+        lib_prefix=jst.field('lib_prefix'),
+        pc_prefix=jst.field('pc_prefix'),
+        out_hdrs=jst.field('out_hdrs'),
+        out_hdr_dirs=jst.field('out_hdr_dirs'),
+        out_libs=jst.field('out_libs'),
+        pkg_config=jst.field('pkg_config'),
+      );
+      cc_foreign.library_result(
+        name=jst.assert_non_empty(
+          jst.join(jst.field('name')),
+          msg='name is required for shell library',
+        ),
+        version=jst.field('version'),
+        stage=jst.join(jst.field('stage'), sep='/'),
+        cflags=jst.field('cflags'),
+        ldflags=jst.field('ldflags'),
+        pure_c=jst.field('pure_C'),
+        layout=layout,
+        install_dir=cc_foreign_shell.shell_build_artifacts(
+          cmds=jst.field('cmds'),
+          sources=types.Dependencies(['project']).artifacts(),
+          localbase=localbase(sh_opts),
+          installed_files=layout.installed_files(),
+          installed_dirs=layout.installed_dirs(),
+          resolve_symlinks=jst.field('resolve_symlinks'),
+          foreign_opts=types.Options('cc_foreign_opts'),
+          cc_opts=cc_opts,
+          sh_opts=sh_opts,
+        ),
+        config_reader=types.Dependencies(
+          ['config_reader'],
+        ).single_artifact('config_reader'),
+        deps=cc_types.CcDependencies(['deps', 'cc_opts']),
+        cc_opts=cc_opts,
+        tracker=cc_types.CcArchiveTracker(['deps', 'cc_opts']),
+      ),
+  },
+}

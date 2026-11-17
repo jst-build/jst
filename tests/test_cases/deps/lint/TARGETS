@@ -1,6 +1,6 @@
 {
   foo: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'foo',
     hdrs: ['foo.hpp'],
     srcs: ['foo.cpp'],
@@ -9,14 +9,14 @@
   },
 
   foodep: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'foodep',
     hdrs: ['foodep.hpp'],
     srcs: ['foodep.cpp'],
   },
 
   bar: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bar',
     hdrs: ['bar.hpp'],
     srcs: ['bar.cpp'],
@@ -24,14 +24,14 @@
   },
 
   bardep: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bardep',
     hdrs: ['bardep.hpp'],
     srcs: ['bardep.cpp'],
   },
 
   plain: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'plain',
     arguments_config: ['TEST_SHARED'],
     shared: $TEST_SHARED,
@@ -41,10 +41,10 @@
   },
 
   main: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'main',
     srcs: ['main.cpp'],
-    'private-deps': ['plain'],
+    private_deps: ['plain'],
   },
 
   test: {
@@ -68,14 +68,14 @@
     summarizer: 'summary.py',
   },
 
-  'lint-shared': {
+  lint_shared: {
     type: 'configure',
     target: 'lint',
     tainted: ['lint', 'test'],
     config: {TEST_SHARED: true},
   },
 
-  'test-shared': {
+  test_shared: {
     type: 'configure',
     target: 'test',
     tainted: ['test'],

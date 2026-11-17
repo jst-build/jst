@@ -1,0 +1,179 @@
+local cc = import '//cc/utils.jst';
+
+// Returns true if all file names end with the given ending.
+// - `files`  Artifact map that contains the files.
+// - `ending` The ending to check for (without ".").
+// - `invert` Invert condition to file name not ending with "ending".
+local has_file_ending(files, ending, invert=false) = jst.all(
+  [
+    local is_equal = file == jst.change_ending(file, ending='.' + ending);
+    if invert then if is_equal then false else true else is_equal
+    for file in jst.keys(files)
+  ],
+);
+
+// Returns true if all libs are non-static libraries or false otherwise.
+// Throws if static and non-static libraries are mixed.
+// - `libs` List of artifact maps that contain the libraries.
+local contains_shared_libs(libs) =
+  local files = jst.union(libs);
+  local static = has_file_ending(files=files, ending='a');
+  local shared = has_file_ending(files=files, ending='a', invert=true);
+  if static || shared then
+    shared
+  else
+    jst.fail('Prebuilt library types (static/shared) may not be mixed.');
+
+// Provide prebuilt libraries and headers as CC library and return the
+// result of the rule.
+// - `pure_c`  The libraries consist of C code only; otherwise consumers
+//             linking them statically use the C++ compiler for linking.
+// - `deps`    The C/C++ dependency set object of the library.
+// - `cc_opts` The C/C++ options object.
+// - `tracker` The CcArchiveTracker of the dependencies.
+local prebuilt_result(name, version, stage, cflags, ldflags, pure_c, libs, hdrs, config_reader, deps, cc_opts, tracker, pkg_configs=[]) =
+  local shared = contains_shared_libs(libs=libs);
+  local lib_stage = if shared then '.' else stage;
+  local staged_libs = [
+    jst.to_subdir(
+      lib,
+      subdir=lib_stage,
+      flat=true,
+      msg='prebuilt libraries may not overlap',
+    )
+    for lib in libs
+  ];
+  local link_args =
+    if !shared then jst.flatten([jst.keys(libs) for libs in staged_libs]);
+  // the archive ids of a static prebuilt library: its own archives
+  local own_archive_ids = {[archive]: true for archive in link_args};
+  local run_libs_args =
+    if shared then jst.flatten([jst.keys(libs) for libs in staged_libs]);
+  local libs = jst.union(
+    staged_libs,
+    disjoint=true,
+    msg='prebuilt libraries may not overlap',
+  );
+  local hdrs = jst.to_subdir(
+    jst.union(hdrs, disjoint=true, msg='prebuilt headers may not overlap'),
+    subdir=stage,
+  );
+  local compile_deps = deps.compile_deps();
+  local compile_args = jst.nub_right(cflags + deps.compile_args());
+  local link_deps = deps.link_deps();
+  // the static libraries of the dependencies follow shared libraries, so that
+  // consumers only take from them what is missing in the shared libraries
+  local link_args =
+    if shared then [] else jst.nub_right(link_args + deps.link_args());
+  local run_libs = deps.run_libs();
+  local run_libs_args = jst.nub_right(
+    jst.flatten(
+      [
+        run_libs_args,
+        ldflags,
+        if shared then deps.link_args(),
+        deps.run_libs_args(),
+      ],
+    ),
+  );
+  local env = cc.action_env(cc_opts);
+  local main_pkg_config = jst.foldl(
+    function(config, name) if name then name else config,
+    null,
+    jst.flatten([jst.keys(configs) for configs in pkg_configs]),
+  );
+  local reader_inputs = jst.to_subdir(
+    jst.union(
+      [
+        libs,
+        link_deps,
+        run_libs,
+        jst.to_subdir(jst.union(pkg_configs), subdir='pkgconfig', flat=true),
+      ],
+    ),
+    subdir='lib',
+  );
+  local pc_args = if shared then [] else ['--static'];
+  local cflags_filename = name + '.cflags';
+  local cflags_file = jst.to_subdir(
+    if pkg_configs then
+      jst.action(
+        inputs=config_reader + reader_inputs,
+        cmd=['./config_reader', cflags_filename, main_pkg_config] + pc_args,
+        outs=[cflags_filename],
+        env=env,
+        label='Reading cflags ' + jst.basename(main_pkg_config),
+      )
+    else
+      {},
+    subdir=stage,
+  );
+  local cflags_files =
+    deps.cflags_files()
+    + cflags_file;
+  local compile_args =
+    compile_args
+    + (if cflags_file then [jst.join(['@'] + jst.keys(cflags_file))]);
+  local ldflags_filename = name + '.ldflags';
+  local ldflags_file = jst.to_subdir(
+    if pkg_configs then
+      jst.action(
+        inputs=config_reader + reader_inputs,
+        cmd=['./config_reader', ldflags_filename, main_pkg_config] + pc_args,
+        outs=[ldflags_filename],
+        env=env,
+        label='Reading ldflags ' + jst.basename(main_pkg_config),
+      )
+    else
+      {},
+    subdir=stage,
+  );
+  local ldflags_files =
+    deps.ldflags_files()
+    + ldflags_file;
+  local run_libs = (if shared then libs else {}) + run_libs;
+  local run_libs_args =
+    run_libs_args
+    + (if ldflags_file then [jst.join(['@'] + jst.keys(ldflags_file))]);
+  local package =
+    local name = name;
+    local version = if version then jst.join(version, sep='.') else null;
+    {
+      name: name,
+      version: version,
+      cflags_files: cflags_files,
+      ldflags_files: ldflags_files,
+    };
+  jst.result(
+    artifacts=libs,
+    runfiles=hdrs,
+    provides=jst.union(
+      [
+        {
+          compile_deps: compile_deps,
+          compile_args: compile_args,
+          link_deps: link_deps,
+          link_args: link_args,
+          run_libs: run_libs,
+          run_libs_args: run_libs_args,
+          package: package,
+          link_cxx: (!shared && !pure_c) || deps.link_cxx(),
+        },
+        // a shared prebuilt library was linked outside jst, so it passes on
+        // the link closure of its dependencies
+        if shared then
+          tracker.dependency_providers(shared=true)
+        else
+          tracker.library_providers(
+            mode='static',
+            own_archive_ids=own_archive_ids,
+          ),
+      ],
+    ),
+  );
+
+{
+  has_file_ending: has_file_ending,
+  contains_shared_libs: contains_shared_libs,
+  prebuilt_result: prebuilt_result,
+}

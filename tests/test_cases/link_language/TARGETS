@@ -1,0 +1,49 @@
+{
+  link_language: {
+    type: '//test_rules:test_case',
+    name: 'link_language',
+    targets: [
+      '+main_static',
+      '+main_component',
+      '+test_static',
+      '+c_lib_shared',
+      '+install_main_shared',
+      '+install_main_shared_pub',
+      '+main_plain',
+      '+main_prebuilt',
+      '+main_prebuilt_plain',
+      '-main_prebuilt_as_c',
+      '+c_lib_shared_wrong',
+      '+install_main_shared_wrong',
+    ],
+    asserts: [
+      // pure-C binaries linking C++ code statically
+      './main_static/main | grep "hello from C++"',
+      './main_component/main | grep "hello from C++"',
+      'grep PASS test_static/result',
+      './main_prebuilt/main | grep "hello from C++"',
+      // a pure-C shared library linking C++ code statically depends on the
+      // C++ run-time itself, so its pure-C consumers work
+      'readelf -d c_lib_shared/libclib.so | grep -F "[libstdc++.so"',
+      './install_main_shared/bin/main | grep "hello from C++"',
+      // ... and contains a public static C++ dependency completely, so a
+      // pure-C consumer can use its code not used by the library itself
+      './install_main_shared_pub/bin/main | grep "HELLO FROM C++"',
+      // pure C stays pure C
+      './main_plain/main | grep "hello from C"',
+      './main_prebuilt_plain/main | grep "hello from C"',
+      // a C++ archive marked as pure C: the shared library linking it misses
+      // the C++ run-time, so its consumer fails at run time
+      '! readelf -d c_lib_shared_wrong/libclib.so | grep -F "[libstdc++.so"',
+      '! ./install_main_shared_wrong/bin/main',
+      './install_main_shared_wrong/bin/main 2>&1 | grep "undefined symbol"',
+    ],
+    data: [jst.tree('link_language')],
+  },
+
+  ALL: {
+    type: 'install',
+    deps: ['link_language'],
+    tainted: ['test'],
+  },
+}

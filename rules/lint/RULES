@@ -1,36 +1,16 @@
-local common = import '//expressions.jst';
-local cc = import '//CC/expressions.jst';
+local types = import '//types.jst';
+
 
 {
-  defaults: {
-    doc: |||
-      A rule to provide default paths common to all lint targets.
-
-      While lint targets bring their own host directory via the
-      field `config`, it can still be necessary to bring some
-      default paths, e.g., for finding the compiler, or the interpreter
-      for the runner.
-    |||,
-    string_fields: ['PATH'],
-    target_fields: ['base'],
-    field_doc: {
-      base: 'Other targets to inherit values from.',
-      PATH: |||
-        Paths for looking up system tools.
-        Specifying this field extends values from `base`.
-      |||,
-    },
-    expression:
-      local path = jst.nub_left(
-        jst.field('PATH')
-        + cc.defaults_base_provides__concat(provider='PATH'),
-      );
-      jst.result(provides={PATH: path}),
-  },
-
   targets: {
     doc: |||
       Run a given linter on the lint information provided by the given targets.
+
+      The lint and summary actions are run with `PATH` set to the paths of
+      the C/C++ options (`//:cc_opts`) followed by those of the shell
+      options (`//:sh_opts`), e.g., for finding the compiler, or the
+      interpreter for the runner. Further tools can be brought via the field
+      `config`.
     |||,
     target_fields: ['linter', 'config', 'summarizer', 'targets'],
     string_fields: ['name'],
@@ -48,12 +28,12 @@ local cc = import '//CC/expressions.jst';
         - OUT pointing to a directory to which files with the lint result
           can be written.
         - META pointing to a json file containing
-          - at key `'direct deps artifact names'` a list of all input
+          - at key `'direct_inputs'` a list of the paths of all input
             artifacts that come from the target itself or are runfiles of a
             direct dependency.
-          - at key `'extra outs'` a list of extra output artifacts that the
-            command might produce, such as DWARF objects if debug fission is
-            enabled.
+          - at key `'extra_outputs'` a list of the paths of extra output
+            artifacts that the command might produce, such as DWARF objects if
+            debug fission is enabled.
         - TMPDIR pointing to a directory location that can be used to
           create additional temporary files.
         It is supposed to indicate by the exit code whether the file to lint
@@ -78,41 +58,58 @@ local cc = import '//CC/expressions.jst';
         code, produce a human-readable summary on stdout, and optionally
         additional information in the directory `${OUT}`.
       |||,
-      call_lint: 'Launcher for the linter',
-      call_summary: 'Launcher for the summarizer',
+      call_lint: |||
+        Launcher for the linter. Optional target: if the target layer does not
+        define it, the file of that name is used. A replacement must be a target
+        with a single executable artifact accepting the same arguments.
+      |||,
+      call_summary: |||
+        Launcher for the lint summarizer. Optional target: if the target layer
+        does not define it, the file of that name is used. A replacement must be
+        a target with a single executable artifact accepting the same arguments.
+      |||,
       name: |||
         Name of the kind of lint check performed, to be reported
         when an action is failing.
       |||,
+      cc_opts: |||
+        The C/C++ options; only their `path` is used, for the lint and summary
+        actions (before the paths of the shell options). Required target,
+        defined with rule `//cc:options`.
+      |||,
+      sh_opts: |||
+        The shell options; only their `path` is used, for the lint and summary
+        actions (after the paths of the C/C++ options). Required target, defined
+        with rule `//shell:options`.
+      |||,
     },
     implicit: {
-      defaults: ['defaults'],
-      call_lint: ['call_lint'],
-      call_summary: ['call_summary'],
+      cc_opts: ['//:cc_opts'],
+      sh_opts: ['//:sh_opts'],
+      call_lint: ['//:lint/call_lint'],
+      call_summary: ['//:lint/call_summary'],
     },
     config_transitions: {targets: [{LINT: true}]},
     anonymous: {lint: {target: 'targets', provider: 'lint', rule_map: {}}},
     expression:
-      local linter = common.stage_singleton_field(
-        fieldname='linter',
-        location='linter',
+      local linter = types.Dependencies(['linter']).single_artifact('linter');
+      local runner =
+        types.Dependencies(['call_lint']).single_artifact('runner');
+      local config = types.Dependencies(['config']).artifacts();
+      local path = jst.join(
+        jst.nub_left(
+          types.Options('cc_opts').get_list('path')
+          + types.Options('sh_opts').get_list('path'),
+        ),
+        sep=':',
       );
-      local runner = common.stage_singleton_field(
-        fieldname='call_lint',
-        location='runner',
-      );
-      local config = common.field_artifacts(fieldname='config');
-      local path = jst.join(cc.default_path(), sep=':');
       local name = jst.join(jst.field('name'));
       local lint_results = [
-        local src = jst.dep_provides(it, 'src');
-        local cmd = jst.dep_provides(it, 'cmd');
-        local src_input = jst.dep_artifacts(it);
-        local direct_deps_artifact_names = jst.dep_provides(
-          it,
-          'direct deps artifact names',
-        );
-        local extra_outs = jst.dep_provides(it, 'extra outs');
+        local src = it.provider('src');
+        local cmd = it.provider('cmd');
+        local src_input = it.artifacts();
+        local direct_inputs = it.provider('direct_inputs');
+        local extra_outputs = it.provider('extra_outputs');
         jst.make_tree(
           jst.action(
             inputs=jst.union(
@@ -125,8 +122,8 @@ local cc = import '//CC/expressions.jst';
                   'meta.json': jst.make_blob(
                     jst.json_encode(
                       {
-                        'direct deps artifact names': direct_deps_artifact_names,
-                        'extra outs': extra_outs,
+                        direct_inputs: direct_inputs,
+                        extra_outputs: extra_outputs,
                       },
                     ),
                   ),
@@ -149,18 +146,14 @@ local cc = import '//CC/expressions.jst';
             ),
           ),
         )
-        for it in jst.field('lint')
+        for it in types.Dependencies(['lint']).dep_list()
       ];
       local lint_results = jst.nub_right(lint_results);
       local summary_input = jst.enumerate(lint_results);
-      local summarizer = common.stage_singleton_field(
-        fieldname='summarizer',
-        location='summarizer',
-      );
-      local runner = common.stage_singleton_field(
-        fieldname='call_summary',
-        location='runner',
-      );
+      local summarizer =
+        types.Dependencies(['summarizer']).single_artifact('summarizer');
+      local runner =
+        types.Dependencies(['call_summary']).single_artifact('runner');
       local summary = jst.action(
         inputs=jst.union(
           [runner, summarizer, jst.to_subdir(summary_input, subdir='work')],

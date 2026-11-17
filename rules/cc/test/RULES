@@ -1,0 +1,272 @@
+local cc_test = import '//cc/test/utils.jst';
+local shell_test = import '//shell/test/utils.jst';
+local transitions = import '//transitions.jst';
+local types = import '//types.jst';
+local cc_types = import '//cc/types.jst';
+
+{
+  test: {
+    doc: 'A test written in C++',
+    tainted: ['test'],
+    target_fields: ['srcs', 'private_hdrs', 'private_deps', 'data'],
+    bool_fields: ['pure_C'],
+    string_fields: [
+      'name',
+      'args',
+      'stage',
+      'private_defines',
+      'private_cflags',
+      'private_ldflags',
+    ],
+    config_vars: [
+      'ARCH',
+      'HOST_ARCH',
+      'TARGET_ARCH',
+      'CC',
+      'CXX',
+      'CFLAGS',
+      'CXXFLAGS',
+      'LDFLAGS',
+      'ADD_CFLAGS',
+      'ADD_CXXFLAGS',
+      'ADD_LDFLAGS',
+      'ENV',
+      'BUILD_POSITION_INDEPENDENT',
+      'TEST_ENV',
+      'TIMEOUT_SCALE',
+      'CC_TEST_LAUNCHER',
+      'RUNS_PER_TEST',
+      'ARCH_DISPATCH',
+      'TEST_SUMMARY_EXECUTION_PROPERTIES',
+      'LINT',
+    ],
+    implicit: {
+      cc_opts: ['//:cc_opts'],
+      sh_opts: ['//:sh_opts'],
+      runner: ['//:cc/test/runner'],
+      summarizer: ['//:shell/test/summarizer'],
+    },
+    field_doc: {
+      name: |||
+        The name of the test
+
+        Used to name the test binary as well as for staging the test result
+      |||,
+      args: 'Command line arguments for the test binary',
+      pure_C: |||
+        If true, compile as C sources rather than C++ sources.
+        In particular, CC is used to compile rather than CXX. The test binary
+        is also linked with CC, unless a dependency it links statically
+        contains C++ code (see provider `link_cxx` of `//cc:library`).
+      |||,
+      srcs: |||
+        The sources of the test binary
+
+        The resulting test binary is run in an environment where it can assume
+        that the environment variable TEST_TMPDIR points to a directory that may
+        be used exclusively by this test. For convenience, the environment
+        variable TMPDIR is also set to TEST_TMPDIR.
+
+        This running of the test is carried out by the implicit dependency
+        on the target `//:cc/test/runner`. By setting this target in the
+        target layer of this rules repository (instead of letting it default
+        to the respective file), the C/C++ test environment can be modified
+        globally.
+      |||,
+      private_hdrs: |||
+        Any additional header files that need to be present when compiling
+        the test binary.
+      |||,
+      private_defines: |||
+        List of defines set for source files local to this target.
+        Each list entry will be prepended by `'-D'`.
+      |||,
+      private_cflags:
+        'List of compile flags set for source files local to this target.',
+      private_ldflags: |||
+        Additional linker flags for linking external libraries (not built
+        by this tool, typically system libraries).
+      |||,
+      stage: |||
+        The logical location of all header and source files.
+        Individual directory components are joined with `'/'`.
+      |||,
+      data: 'Any files the test binary needs access to when running',
+      cc_opts: |||
+        The C/C++ options (tools, flags, paths, toolchain, and implicit
+        dependencies). Required target, defined with rule `//cc:options`.
+      |||,
+      sh_opts: |||
+        The shell options (shell, paths, and toolchain). Required target,
+        defined with rule `//shell:options`.
+      |||,
+      runner: |||
+        The test runner which starts the actual test binary after providing the
+        respective environment. The runner also takes care of capturing
+        stdout/stderr and timing information. Optional target: if the target
+        layer does not define it, the file of that name is used. Any target with
+        a single executable artifact can be used.
+      |||,
+      summarizer: |||
+        Tool to aggregate the results of individual test runs (for flakyness
+        detection) to an overall test result. Optional target: if the target
+        layer does not define it, the file of that name is used. Besides
+        `'result'`, it gets the artifacts `'time-start'` and `'time-stop'` of
+        each run. A summarizer needing other artifacts has to be defined with
+        rule `//shell/test:summarizer`; otherwise any target with a single
+        executable artifact can be used.
+      |||,
+    },
+    config_doc: {
+      CC: 'The name of the C compiler to be used.',
+      CXX: 'The name of the C++ compiler to be used.',
+      CFLAGS: |||
+        The flags for CC to be used instead of the default ones
+        taken from the `//:cc_opts` target
+      |||,
+      CXXFLAGS: |||
+        The flags for CXX to be used instead of the default ones
+        taken from the `//:cc_opts` target
+      |||,
+      LDFLAGS: |||
+        The linker flags do be used instead of the default ones
+        taken from the `//:cc_opts` target
+      |||,
+      ADD_CFLAGS: |||
+        The flags to add to the default ones for CC
+        taken from the `//:cc_opts` target
+      |||,
+      ADD_CXXFLAGS: |||
+        The flags to add to the default ones for CXX
+        taken from the `//:cc_opts` target
+      |||,
+      ADD_LDFLAGS: |||
+        The linker flags to add to the default ones
+        taken from the `//:cc_opts` target
+      |||,
+      ENV: 'The environment for any action generated.',
+      BUILD_POSITION_INDEPENDENT: 'Build with -fPIC.',
+      TEST_ENV: 'The environment for executing the test runner.',
+      TIMEOUT_SCALE:
+        'Factor on how to scale the timeout for this test. Defaults to 1.0.',
+      CC_TEST_LAUNCHER: |||
+        List of strings representing the launcher that is prepend to the
+        command line for running the test binary.
+      |||,
+      RUNS_PER_TEST: |||
+        The number of times the test should be run in order to detect flakyness.
+        If set, no test action will be taken from cache.
+
+        Test runs are summarized by the implicit dependency on the target
+        `//:shell/test/summarizer` that is also used by shell tests (see
+        there).
+      |||,
+      TARGET_ARCH: |||
+        The architecture to build the test for.
+
+        Will only be honored, if that architecture is available in the
+        ARCH_DISPATCH map. Otherwise, the test will be built for and run
+        on the host architecture.
+      |||,
+      ARCH_DISPATCH: |||
+        Map of architectures to execution properties that ensure execution
+        on that architecture. Only the actual test binary will be run with
+        the specified execution properties (i.e., on the target architecture);
+        all building will be done on the host architecture.
+      |||,
+      TEST_SUMMARY_EXECUTION_PROPERTIES: |||
+        Additional remote-execution properties for the test-summarizing action
+        in case RUNS_PER_TEST is set; defaults to the empty map.
+      |||,
+      LINT: |||
+        Also provide nodes describing compile actions and header files;
+        those can be used by lint rules (doing also the config transition)
+        for additional checks.
+      |||,
+    },
+    artifacts_doc: |||
+      result: the result of this test (`'PASS'` or `'FAIL'`); useful for
+              generating test reports.
+      stdout/stderr: Any output the invocation of the test binary produced on
+              the respective file descriptor
+      time-start/time-stop: The time (decimally coded) in seconds since the
+              epoch when the test invocation started and ended.
+      pwd:     the directory in which the test was carried out
+    |||,
+    runfiles_doc: |||
+      A tree consisting of the artifacts staged at the name of the test.
+      As the built-in `install` rule only takes the runfiles of its
+      `private_deps` argument, this gives an easy way of defining test
+      suites.
+    |||,
+    config_transitions: {
+      cc_opts: [transitions.maybe_for_host()],
+      private_deps: [transitions.maybe_for_host()],
+      private_hdrs: [transitions.maybe_for_host()],
+      srcs: [transitions.maybe_for_host()],
+      data: [transitions.maybe_for_host()],
+      runner: [transitions.maybe_for_host()],
+    },
+    expression:
+      local name = jst.assert_non_empty(
+        jst.join(jst.field('name')),
+        msg='A non-empty name has to be provided for binaries',
+      );
+      local pure_c = jst.field('pure_C');
+      local private_defines = jst.field('private_defines');
+      local private_cflags = jst.field('private_cflags');
+      local private_ldflags = jst.field('private_ldflags');
+      local stage = jst.join(jst.field('stage'), sep='/');
+      local host_trans = transitions.maybe_for_host();
+      local srcs = jst.to_subdir(
+        types.Dependencies(['srcs'], transition=host_trans).artifacts(),
+        subdir=stage,
+      );
+      local private_hdrs = jst.to_subdir(
+        types.Dependencies(['private_hdrs'], transition=host_trans).artifacts(),
+        subdir=stage,
+      );
+      local deps_transition = host_trans;
+      local runner = types.Dependencies(
+        ['runner'],
+        transition=host_trans,
+      ).single_artifact('runner');
+      local test_args = jst.field('args');
+      local test_data =
+        local fieldname = 'data';
+        local transition = deps_transition;
+        types.Dependencies([fieldname], transition=transition).runfiles()
+        + types.Dependencies([fieldname], transition=transition).artifacts();
+      local summarizer =
+        types.Dependencies(['summarizer']).single_artifact('summarizer');
+      local summary_artifacts =
+        ['result']
+        + shell_test.summarizer_artifact_names(
+          types.Dependencies(['summarizer']),
+        );
+      cc_test.test_result(
+        name=name,
+        pure_c=pure_c,
+        stage=stage,
+        srcs=srcs,
+        private_hdrs=private_hdrs,
+        private_defines=private_defines,
+        private_cflags=private_cflags,
+        private_ldflags=private_ldflags,
+        deps=cc_types.CcDependencies(
+          ['private_deps', 'cc_opts'],
+          transition=deps_transition,
+        ),
+        lint_deps=types.Dependencies(
+          ['private_hdrs', 'srcs', 'private_deps'],
+          transition=deps_transition,
+        ),
+        cc_opts=cc_types.CcOptions('cc_opts', transition=host_trans),
+        runner=runner,
+        test_args=test_args,
+        test_data=test_data,
+        summarizer=summarizer,
+        summary_artifacts=summary_artifacts,
+      ),
+  },
+}

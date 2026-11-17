@@ -1,0 +1,139 @@
+local shell = import '//shell/utils.jst';
+
+// Run a shell test (one attempt, if attempt is given) and return its
+// result artifacts as artifact map.
+// - `name`              The name of the test.
+// - `test_sh`           The test script, staged as `test.sh`.
+// - `keep`              Files of the working directory to keep.
+// - `keep_dirs`         Directories of the working directory to keep.
+// - `runner`            The test runner, staged as `runner`.
+// - `deps`              The dependencies of the test (Dependencies object).
+// - `sh_opts`           The shell options object.
+// - `target_properties` The execution properties of the test action.
+// - `attempt`           The number of the attempt (if run several times).
+local test_run_artifacts(name, test_sh, keep, keep_dirs, runner, deps, sh_opts, target_properties, attempt=null) =
+  local timeout_scale = jst.env('TIMEOUT_SCALE', default=1);
+  local toolchain = sh_opts.toolchain_artifacts();
+  local sh = jst.join(sh_opts.get_list('sh'));
+  local sh_from_outside = sh_opts.tool_call('sh');
+  local sh_from_workdir =
+    if sh_opts.is_tool_bundled('sh') then
+      '../toolchain/' + sh
+    else
+      sh;
+  local with_env = {
+    'with-env': jst.make_blob(
+      jst.join(
+        shell.path_prolog_cmds(sh_opts)
+        + ['', jst.join_cmd(['./runner'] + keep), ''],
+        sep='\n',
+      ),
+    ),
+  };
+  local invocation_cmd = [sh_from_workdir, '../test.sh'];
+  local invocation = {invocation: jst.make_blob(jst.join_cmd(invocation_cmd))};
+  local test_env = jst.env('TEST_ENV', default={});
+  local test_env_path = jst.get('PATH', test_env);
+  local path = jst.join(
+    (if test_env_path then [test_env_path])
+    + sh_opts.get_list('path'),
+    sep=':',
+  );
+  local test_env = if path then test_env + {PATH: path} else test_env;
+  local deps_tree = jst.make_tree(
+    jst.union(
+      deps.runfiles_list() + deps.artifacts_list(),
+      disjoint=true,
+      msg='Dependencies have to stage in a conflict free way',
+    ),
+  );
+  local run_libs = jst.make_tree(
+    jst.union(
+      deps.provider_list('run_libs', default={}),
+      disjoint=true,
+      msg=['Overlapping entries in provider', 'run_libs'],
+    ),
+  );
+  local attempt_marker =
+    if attempt == null then {} else {ATTEMPT: jst.make_blob(attempt)};
+  local outs =
+    ['result', 'stdout', 'stderr', 'time-start', 'time-stop', 'pwd']
+    + ['work/' + filename for filename in keep];
+  local out_dirs = ['work/' + dir_path for dir_path in keep_dirs];
+  local action_label = 'Running shell test ' + name;
+  local inputs = jst.union(
+    [
+      {work: deps_tree},
+      {libs: run_libs},
+      toolchain,
+      with_env,
+      runner,
+      invocation,
+      test_sh,
+      attempt_marker,
+    ],
+  );
+  local cmd = [sh_from_outside, 'with-env'];
+  local test_env =
+    (if attempt == null then {} else {TEST_RUN_NUMBER: attempt})
+    + test_env;
+  if attempt == null then
+    jst.action(
+      inputs=inputs,
+      cmd=cmd,
+      outs=outs,
+      out_dirs=out_dirs,
+      env=test_env,
+      label=action_label,
+      may_fail=['test'],
+      fail_message=jst.join(['shell test ', name, ' failed']),
+      timeout_scaling=timeout_scale,
+      execution_properties=target_properties,
+    )
+  else
+    jst.action(
+      inputs=inputs,
+      cmd=cmd,
+      outs=outs,
+      out_dirs=out_dirs,
+      env=test_env,
+      label=action_label,
+      may_fail=['test'],
+      fail_message=jst.join(
+        ['shell test ', name, ' failed (Run ', attempt, ')'],
+      ),
+      no_cache=['test'],
+      timeout_scaling=timeout_scale,
+      execution_properties=target_properties,
+    );
+
+// Run a shell test and return the result of the rule (see
+// `test_run_artifacts`).
+// - `lint` The lint information to provide.
+local test_result(name, test_sh, keep, keep_dirs, runner, deps, sh_opts, target_properties, lint) =
+  local test_results = test_run_artifacts(
+    name=name,
+    test_sh=test_sh,
+    keep=keep,
+    keep_dirs=keep_dirs,
+    runner=runner,
+    deps=deps,
+    sh_opts=sh_opts,
+    target_properties=target_properties,
+  );
+  local runfiles = {[name]: jst.make_tree(test_results)};
+  jst.result(artifacts=test_results, runfiles=runfiles, provides={lint: lint});
+
+// Collect the artifacts needed by the summarizer, if it was defined with
+// rule `//shell/test:summarizer`, or else return the default
+// `['time-start', 'time-stop']`.
+// - `summarizer` The summarizer (Dependencies object).
+local summarizer_artifact_names(summarizer) = jst.flatten(
+  summarizer.provider_list('artifacts', default=['time-start', 'time-stop']),
+);
+
+{
+  test_run_artifacts: test_run_artifacts,
+  test_result: test_result,
+  summarizer_artifact_names: summarizer_artifact_names,
+}

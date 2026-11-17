@@ -1,0 +1,68 @@
+{
+  // C/C++ toolchain options
+  cc_opts: {
+    type: '//cc:options',
+    cc: 'cc',
+    cxx: 'c++',
+    cflags: [],
+    cxxflags: [],
+    ldflags: [],
+    ar: 'ar',
+    dwp: 'dwp',
+    path: ['/bin', '/usr/bin'],
+  },
+
+  // C/C++ proto options (protoc and implicit dependencies)
+  cc_proto_opts: {
+    type: '//cc/proto:options',
+    protoc: 'protoc',
+    path: ['/bin', '/usr/bin'],
+    deps: ['libprotobuf'],
+  },
+
+  // C/C++ gRPC options (gRPC plugin and implicit dependencies)
+  cc_grpc_opts: {
+    type: '//cc/grpc:options',
+    grpc_plugin: '/usr/bin/grpc_cpp_plugin',
+    deps: ['libgrpcxx'],
+  },
+
+  // C/C++ foreign build options (make, cmake)
+  cc_foreign_opts: {
+    type: '//cc/foreign:options',
+    make: 'make',
+    cmake: 'cmake',
+    path: ['/bin', '/usr/bin'],
+  },
+
+  // C/C++ pkg-config options
+  cc_pkgconfig_opts: {
+    type: '//cc/pkgconfig:options',
+    pkg_config: 'pkg-config',
+  },
+
+  // shell options
+  sh_opts: {
+    type: '//shell:options',
+    sh: 'sh',
+  },
+
+  // patch options
+  patch_opts: {
+    type: '//patch:options',
+    patch: 'patch',
+    path: ['/bin', '/usr/bin'],
+  },
+
+  // library needed for proto options
+  libprotobuf: {
+    type: '//cc/pkgconfig:system_library',
+    name: 'protobuf',
+  },
+
+  // library needed for grpc options
+  libgrpcxx: {
+    type: '//cc/pkgconfig:system_library',
+    name: 'grpc++',
+  },
+}

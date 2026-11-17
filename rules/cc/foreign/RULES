@@ -1,0 +1,64 @@
+local types = import '//types.jst';
+local transitions = import '//transitions.jst';
+
+{
+  options: {
+    doc: |||
+      A rule to provide options for foreign rules.
+      All foreign rules take their options for make, cmake, etc from
+      the target `//:cc_foreign_opts`.
+    |||,
+    target_fields: ['base', 'toolchain'],
+    string_fields: ['make', 'cmake', 'path', 'system_tools'],
+    field_doc: {
+      base: 'Other targets (using the same rule) to inherit values from.',
+      toolchain: |||
+        Optional toolchain directory. A collection of artifacts that provide
+        the tools `make` and `cmake`. Note that only artifacts of the
+        specified targets are considered (no runfiles etc.). Specifying this
+        field extends artifacts from `base`.
+      |||,
+      make: |||
+        The make binary to use. If `toolchain` is non-empty, the value is
+        interpreted as relative to the toolchain directory. Specifying this
+        field overwrites values from `base`.
+      |||,
+      cmake: |||
+        The cmake binary to use. If `toolchain` is non-empty, the value is
+        interpreted as relative to the toolchain directory. Specifying this
+        field overwrites values from `base`.
+      |||,
+      system_tools: |||
+        List of tools (`'make'`, `'cmake'`) that should be taken from
+        the system instead of from `toolchain` (if specified).
+      |||,
+      path: |||
+        Path for looking up the tools. Individual paths are joined with
+        `':'`. Specifying this field extends values from `base`.
+      |||,
+    },
+    config_vars: ['ARCH', 'HOST_ARCH'],
+    config_transitions: {toolchain: [transitions.for_host()]},
+    expression:
+      local base = types.Options('base');
+      local toolchain =
+        types.Dependencies(['toolchain'], transition=transitions.for_host());
+      jst.result(
+        provides={
+          make: base.value_or_last(jst.field('make'), 'make'),
+          cmake: base.value_or_last(jst.field('cmake'), 'cmake'),
+          path: base.extend_list('path', jst.field('path')),
+          toolchain: base.extend_map('toolchain', toolchain.artifacts(),
+            msg='toolchain artifacts may not overlap',
+          ),
+          bundled_tools: base.extend_bundled_tools(
+            set_bundled=jst.field('toolchain'),
+            tools=jst.flatten(
+              [if jst.field(tool) then [tool] for tool in ['make', 'cmake']],
+            ),
+            system_tools=jst.field('system_tools'),
+          ),
+        },
+      ),
+  },
+}

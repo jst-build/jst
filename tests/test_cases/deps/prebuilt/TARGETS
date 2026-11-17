@@ -16,22 +16,22 @@
   },
 
   foo: {
-    type: '@rules//CC/prebuilt:library',
+    type: '@rules//cc/prebuilt:library',
     name: 'foo',
     version: ['1', '2', '3'],
     hdrs: ['foo.hpp'],
     lib: '//shared:foo',
-    'pkg-config': ['foo.pc'],
+    pkg_config: ['foo.pc'],
     stage: 'foo',
   },
 
   foo_s: {
-    type: '@rules//CC/prebuilt:library',
+    type: '@rules//cc/prebuilt:library',
     name: 'foo',
     version: ['1', '2', '3'],
     hdrs: ['foo.hpp'],
     lib: '//shared:foo_s',
-    'pkg-config': ['foo.pc'],
+    pkg_config: ['foo.pc'],
     stage: 'foo',
   },
 
@@ -52,58 +52,58 @@
   },
 
   bar: {
-    type: '@rules//CC/prebuilt:library',
+    type: '@rules//cc/prebuilt:library',
     name: 'bar',
     hdrs: ['bar.hpp'],
     lib: '//shared:bar',
-    'pkg-config': ['bar.pc'],
+    pkg_config: ['bar.pc'],
     stage: 'bar',
     deps: ['foo'],
   },
 
   bar_s: {
-    type: '@rules//CC/prebuilt:library',
+    type: '@rules//cc/prebuilt:library',
     name: 'bar',
     hdrs: ['bar.hpp'],
     lib: '//shared:bar_s',
-    'pkg-config': ['bar.pc'],
+    pkg_config: ['bar.pc'],
     stage: 'bar',
     deps: ['foo'],
   },
 
   main_uses_foo: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'main_uses_foo',
     srcs: ['//shared:main_uses_foo.cpp'],
-    'private-deps': ['foo'],
+    private_deps: ['foo'],
   },
 
   test_uses_foo: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_uses_foo',
     srcs: ['//shared:test_uses_foo.cpp'],
-    'private-deps': ['foo'],
+    private_deps: ['foo'],
   },
 
   main_uses_bar: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'main_uses_bar',
     srcs: ['//shared:main_uses_bar.cpp'],
-    'private-deps': ['bar'],
+    private_deps: ['bar'],
   },
 
   test_uses_bar: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_uses_bar',
     srcs: ['//shared:test_uses_bar.cpp'],
-    'private-deps': ['bar'],
+    private_deps: ['bar'],
   },
 
   test_uses_bar_s: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_uses_bar',
     srcs: ['//shared:test_uses_bar.cpp'],
-    'private-deps': ['bar_s'],
+    private_deps: ['bar_s'],
   },
 
   test_uses_main: {
@@ -114,17 +114,17 @@
   },
 
   install_foo: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['foo'],
   },
 
   install_bar: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['bar'],
   },
 
   install_main: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['main_uses_bar'],
   },
 
@@ -144,39 +144,39 @@
   },
 
   foobar: {
-    type: '@rules//CC/prebuilt:library',
+    type: '@rules//cc/prebuilt:library',
     name: 'foobar',
     hdrs: ['bar.hpp'],
     lib: ['//shared:bar', '//shared:foo'],
-    'pkg-config': ['foobar.pc', 'foo.pc', 'bar.pc'],
+    pkg_config: ['foobar.pc', 'foo.pc', 'bar.pc'],
     stage: 'bar',
   },
 
   foobar_s: {
-    type: '@rules//CC/prebuilt:library',
+    type: '@rules//cc/prebuilt:library',
     name: 'foobar',
     hdrs: ['bar.hpp'],
     lib: ['//shared:bar_s', '//shared:foo_s'],
-    'pkg-config': ['foobar.pc', 'foo.pc', 'bar.pc'],
+    pkg_config: ['foobar.pc', 'foo.pc', 'bar.pc'],
     stage: 'bar',
   },
 
   test_uses_foobar: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_uses_bar',
     srcs: ['//shared:test_uses_bar.cpp'],
-    'private-deps': ['foobar'],
+    private_deps: ['foobar'],
   },
 
   test_uses_foobar_s: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_uses_bar',
     srcs: ['//shared:test_uses_bar.cpp'],
-    'private-deps': ['foobar_s'],
+    private_deps: ['foobar_s'],
   },
 
   install_foobar: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['foobar'],
   },
 }

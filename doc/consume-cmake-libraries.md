@@ -1,99 +1,117 @@
 Consume CMake Libraries
 =======================
 
-To support libraries built with CMake to be consumed by JustBuild, the
-rule `["CC/foreign/cmake", "library"]` can be used. This rule will run
-CMake and collect the library's artifacts, public headers, and
-pkg-config files (if available), to produce a proper JustBuild library
-target.
+To consume libraries built with CMake in *jst-build*, use the rule
+`//cc/foreign/cmake:library`. It runs CMake and collects the library's
+artifacts, public headers, and pkg-config files (if available), producing a
+proper *jst-build* library target.
 
-In this example, we show how to consume the `gtest` library built with
-CMake using JustBuild.
+In this example, we consume the `gtest` library, built with CMake, from
+*jst-build*.
 
-Example: Build the `gtest` Library with CMake
+Example: Build the `gtest` library with CMake
 ---------------------------------------------
 
-First make sure that `just`, `just-mr`, and `just-import-git` are
-available in your `PATH`. Then, define a new workspace by creating a
-`ROOT` marker.
+First make sure that `jst` and `cmake` are available in your `PATH`. Then,
+define a new workspace by creating a `ROOT` marker.
 
 ``` sh
 $ touch ROOT
 ```
 
 To define a repository for the
-[gtest](https://github.com/google/googletest/tree/v1.13.0) library,
-create the following `repos.template.json` file.
+[gtest](https://github.com/google/googletest/tree/v1.13.0) library, create the
+following `repos.in.json` file. The `gtest` sources are imported as is (they
+do not provide a *jst-build* configuration); the target file describing how
+to build them comes from the local `imports` directory.
 
-``` {.jsonc srcname="repos.template.json"}
-{ "main": "tests"
-, "repositories":
-  { "imports": {"repository": {"type": "file", "path": "imports"}}
-  , "gtest":
-    { "repository":
-      { "type": "git"
-      , "branch": "v1.13.0"
-      , "commit": "b796f7d44681514f58a683a3a71ff17c94edb0c1"
-      , "repository": "https://github.com/google/googletest"
-      }
-    , "target_root": "imports"
-    , "target_file_name": "gtest.TARGETS"
-    , "bindings": {"rules": "rules-cc"}
+``` {.json srcname="repos.in.json"}
+{
+  "main": "tests",
+  "repositories": {
+    "imports": {"repository": {"type": "file", "path": "imports"}},
+    "gtest": {
+      "repository": "gtest_sources",
+      "target_root": "imports",
+      "target_file_name": "gtest.TARGETS",
+      "bindings": {"rules": "rules-cc"}
+    },
+    "tests": {
+      "repository": {"type": "file", "path": "."},
+      "bindings": {"rules": "rules-cc", "gtest": "gtest"}
     }
-  , "tests":
-    { "repository": {"type": "file", "path": "."}
-    , "bindings": {"rules": "rules-cc", "gtest": "gtest"}
+  },
+  "imports": [
+    {
+      "source": "git",
+      "branch": "master",
+      "url": "https://github.com/jst-build/rules-cc",
+      "repos": [{"alias": "rules-cc", "repo": "rules"}]
+    },
+    {
+      "source": "git",
+      "branch": "v1.13.0",
+      "url": "https://github.com/google/googletest",
+      "repos": [{"alias": "gtest_sources"}],
+      "as plain": true
     }
-  }
+  ]
 }
 ```
 
-Now the missing `rules-cc` repository can be imported via:
+Generate the multi-repository configuration `repos.json` from it via:
 
 ``` sh
-$ just-import-git -C repos.template.json --as rules-cc -b master https://github.com/just-buildsystem/rules-cc > repos.json
-$
+$ jst lock
 ```
 
 Create the file `imports/gtest.TARGETS` with the following content.
 
-``` {.jsonc srcname="imports/gtest.TARGETS"}
-{ "gtest_main":
-  { "type": ["@", "rules", "CC/foreign/cmake", "library"]
-  , "name": ["gtest_main"]
-  , "version": ["1", "13", "0"]
-  , "project": [["TREE", null, "."]]
-  , "defines": ["BUILD_SHARED_LIBS=ON"]
-  , "out_hdr_dirs": ["gtest"]
-  , "out_libs": ["libgtest_main.so.1.13.0", "libgtest.so.1.13.0"]
-  , "pkg-config": ["gtest_main.pc", "gtest.pc"]
-  }
+``` {.jsonnet srcname="imports/gtest.TARGETS"}
+{
+  gtest_main: {
+    type: '@rules//cc/foreign/cmake:library',
+    name: 'gtest_main',
+    version: '1.13.0',
+    project: [jst.tree('.')],
+    defines: ['BUILD_SHARED_LIBS=ON'],
+    out_hdr_dirs: ['gtest'],
+    out_libs: ['libgtest_main.so.1.13.0', 'libgtest.so.1.13.0'],
+    pkg_config: ['gtest_main.pc', 'gtest.pc'],
+  },
 }
 ```
 
-The library `gtest_main` uses the rule
-`["CC/foreign/cmake", "library"]`. It sets `defines` to build shared
-libraries and collects the public header directory `gtest`, as well as
-the two libraries `libgtest_main.so.1.13.0` and `libgtest.so.1.13.0` (in
-this particular link order). Furthermore, to automatically infer public
-compile and link flags (e.g., a link dependency to the system's
-`pthread` library), the pkg-config files `gtest_main.pc` and `gtest.pc`
-are read, with the former (entry point) depending on the latter.
+The library `gtest_main` uses the rule `//cc/foreign/cmake:library`:
 
-Now, create the actual `test` target, which consumes the `gtest_main`
-library, by creating the following `TARGETS` file.
+- `defines` builds shared libraries.
+- `out_hdr_dirs` collects the public header directory `gtest`.
+- `out_libs` collects the libraries `libgtest_main.so.1.13.0` and
+  `libgtest.so.1.13.0`, in this link order.
+- `pkg_config` names the pkg-config files `gtest_main.pc` and `gtest.pc`. They
+  are read to infer the public compile and link flags (e.g., a link
+  dependency on the system's `pthread` library); the first one is the entry
+  point and depends on the second.
 
-``` {.jsonc srcname="TARGETS"}
-{ "test":
-  { "type": ["@", "rules", "CC/test", "test"]
-  , "name": ["test"]
-  , "srcs": ["test.cpp"]
-  , "private-deps": [["@", "gtest", "", "gtest_main"]]
-  }
+The tools (`cmake`, `make`, the C/C++ compilers) and their flags are taken
+from the options targets of the rules (`cc_foreign_opts`, `cc_opts`), which
+can be configured in the target layer of the rules repository.
+
+Now, create the actual `test` target, which consumes the `gtest_main` library,
+in the following `TARGETS` file.
+
+``` {.jsonnet srcname="TARGETS"}
+{
+  test: {
+    type: '@rules//cc/test:test',
+    name: 'test',
+    srcs: ['test.cpp'],
+    private_deps: ['@gtest//:gtest_main'],
+  },
 }
 ```
 
-The last file missing yet is the actual test source file `test.cpp`.
+The last missing file is the test source `test.cpp`.
 
 ``` {.cpp srcname="test.cpp"}
 #include <gtest/gtest.h>
@@ -103,23 +121,17 @@ TEST(CastTest, double) {
 }
 ```
 
-Finally, build the `test` target to run the test.
+Finally, build the `test` target to run the test, printing its `stdout`.
 
 ``` sh
-$ just-mr build test -Pstdout
-INFO: Requested target is [["@","tests","","test"],{}]
-INFO: Analysed target [["@","tests","","test"],{}]
-INFO: Export targets found: 0 cached, 0 uncached, 0 not eligible for caching
-INFO: Target tainted ["test"].
-INFO: Discovered 7 actions, 2 trees, 3 blobs
-INFO: Building [["@","tests","","test"],{}].
-INFO: Processed 7 actions, 0 cache hits.
+$ jst build test -P stdout
+...
 INFO: Artifacts built, logical paths are:
-        result [7ef22e9a431ad0272713b71fdc8794016c8ef12f:5:f]
-        stderr [8b137891791fe96927ad78e64b0aad7bded08bdc:1:f]
-        stdout [fc46e9e95a8a393e3c94875d66b0de956305f6a6:728:f]
-        time-start [93887fee067665917f67e2cb757dd30bf22b23a0:11:f]
-        time-stop [93887fee067665917f67e2cb757dd30bf22b23a0:11:f]
+        result [...]
+        stderr [...]
+        stdout [...]
+        time-start [...]
+        time-stop [...]
       (1 runfiles omitted.)
 Running main() from src/gtest_main.cc
 [==========] Running 1 test from 1 test suite.

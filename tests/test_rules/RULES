@@ -1,4 +1,5 @@
-local common = import '@rules//expressions.jst';
+local types = import '@rules//types.jst';
+
 
 {
   test_case: {
@@ -48,27 +49,15 @@ local common = import '@rules//expressions.jst';
     },
     expression:
       local name = jst.join(jst.field('name'));
-      local rules = common.stage_singleton_field(
-        fieldname='rules',
-        location='rules',
-      );
+      local rules = types.Dependencies(['rules']).single_artifact('rules');
       local imports = {
         'imports/TARGETS': jst.make_blob(
           '{"tree":{"type":"install","dirs":[[["TREE",null,"."],"."]]}}',
         ),
       };
-      local libs = common.stage_singleton_field(
-        fieldname='libs_tree',
-        location='libs',
-      );
-      local work = common.stage_singleton_field(
-        fieldname='data',
-        location='work',
-      );
-      local runner = common.stage_singleton_field(
-        fieldname='runner',
-        location='runner',
-      );
+      local libs = types.Dependencies(['libs_tree']).single_artifact('libs');
+      local work = types.Dependencies(['data']).single_artifact('work');
+      local runner = types.Dependencies(['runner']).single_artifact('runner');
       local targets = jst.field('targets');
       local asserts = jst.field('asserts');
       local work_bindings = jst.union(

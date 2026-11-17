@@ -1,0 +1,238 @@
+// Dependency: a single target, analyzed with the given configuration
+// transition.
+// - `target` The target to query (values returned from `jst.field(...)`).
+// - `transition={}` The configuration transition.
+//
+// Methods:
+// - `artifacts(): map[string,artifact]`
+//     All artifacts of the target, as a filename to artifact map.
+// - `runfiles(): map[string,artifact]`
+//     All runfiles of the target, as a filename to artifact map.
+// - `provider(name, default=[]): any`
+//     The value of the provider `name` of the target's provides map (`default`
+//     if missing).
+local Dependency(target, transition={}) = {
+  artifacts(): jst.dep_artifacts(target, transition=transition),
+  runfiles(): jst.dep_runfiles(target, transition=transition),
+  provider(name, default=[]):
+    jst.dep_provides(target, name, transition=transition, default=default),
+};
+
+
+// Dependencies: the dependencies of the given target fields.
+// - `fieldnames` The names of the target fields (in this order).
+// - `transition={}` Default transition under which to analyze the fields.
+// - `transitions={}` Special transition per field (map of name to transition).
+//
+// Methods:
+// - `artifacts(exclude={}): map[string,artifact]`
+//     The artifacts of all targets, which must not overlap. Logical paths
+//     that are keys of the map `exclude` are left out.
+// - `artifacts_list(): list[map[string,artifact]]`
+//     The artifacts of all targets as artifact map.
+// - `runfiles(exclude={}): map[string,artifact]`
+//     The runfiles of all targets, which must not overlap. Logical paths
+//     that are keys of the map `exclude` are left out.
+// - `runfiles_list(): list[map[string,artifact]]`
+//     The runfiles of all targets as artifact map.
+// - `provider_list(name, default=[]): list`
+//     The values of the provider `name` of all targets (`default` if missing).
+// - `provider_map(name): map`
+//     The map providers `name` of all targets, merged (must not overlap).
+// - `provider_flat(name): list`
+//     The list providers `name` of all targets, concatenated.
+// - `dep_list(): list[Dependency]`
+//     The single targets, as Dependency objects (see above).
+// - `single_artifact(location=null): map[string,artifact]`
+//     The single artifact of all targets (several targets may provide the
+//     same artifact), staged at `location` or else at its own logical path.
+//     Fails if there is no artifact or more than one.
+local Dependencies(fieldnames, transition={}, transitions={}) =
+  local fields = jst.join(fieldnames, sep=', ');
+  // Collect dependencies from field names
+  local deps = jst.flatten([[
+      Dependency(
+        target,
+        transition=jst.get(fieldname, transitions, default=transition))
+      for target in jst.field(fieldname)]
+    for fieldname in fieldnames]);
+  // The artifact map without the logical paths that are keys of `exclude`.
+  local without(artifacts, exclude) =
+    if exclude then
+      jst.union(
+        jst.zip_with(
+          function(path, artifact)
+            if jst.get(path, exclude) then {} else {[path]: artifact},
+          jst.keys(artifacts),
+          jst.values(artifacts),
+        ),
+      )
+    else artifacts;
+  local merged(kind, maps, exclude) = jst.union(
+    [without(m, exclude) for m in maps],
+    disjoint=true,
+    msg=
+      [kind, fields, 'must not overlap']
+      + (if exclude then ['after dropping paths', exclude] else []),
+  );
+  // public methods
+  {
+    artifacts(exclude={}):
+      merged('artifacts', [dep.artifacts() for dep in deps], exclude),
+
+    artifacts_list(): [dep.artifacts() for dep in deps],
+
+    runfiles(exclude={}):
+      merged('runfiles', [dep.runfiles() for dep in deps], exclude),
+
+    runfiles_list(): [dep.runfiles() for dep in deps],
+
+    dep_list(): deps,
+
+    provider_list(name, default=[]):
+      [dep.provider(name, default=default) for dep in deps],
+
+    provider_map(name): jst.union(
+      [dep.provider(name, default={}) for dep in deps],
+      disjoint=true,
+      msg=['Overlapping entries in provider', name],
+    ),
+
+    provider_flat(name):
+      jst.flatten([dep.provider(name, default=[]) for dep in deps]),
+
+    single_artifact(location=null):
+      local staged = jst.union(
+        [
+          jst.union(
+            jst.zip_with(
+              function(path, artifact)
+                {[if location == null then path else location]: artifact},
+              jst.keys(dep.artifacts()),
+              jst.values(dep.artifacts()),
+            ),
+            disjoint=true,
+          )
+          for dep in deps
+        ],
+        disjoint=true,
+        msg=['Expecting (essentially) a single artifact in field', fields],
+      );
+      if jst.length(jst.keys(staged)) == 1 then
+        staged
+      else if staged then
+        jst.fail('Expecting a single artifact in field ' + fields)
+      else
+        jst.fail('No artifact specified in field ' + fields),
+  };
+
+
+// Options: the options targets (defined with an `options` rule) of an
+// implicit target_field. The options targets provide each option under the
+// provider of the same name, among them the toolchain tree and the tools
+// taken from it.
+// - `fieldname` The options targets of the field `fieldname`.
+// - `transition={}` The configuration transition for anlalyzing the targets.
+// - `defaults={}` The defaults for providers (map of provider name to value).
+//
+// Methods:
+// - `get_list(provider_name): list[string]`
+//     A list option (tool, flags, or paths), concatenated over the targets.
+// - `get_map(provider_name): map`
+//     A map option (e.g., an include scanner), merged over the targets.
+// - `extend_list(provider_name, value): list[string]`
+//     Extend the list provider `provider_name` by the given list in `value`
+//     with all duplicates removed.
+// - `extend_map(provider_name, value, msg=…): map`
+//     Extend the map provider `provider_name` by the given map in `value`; all
+//     must be disjoint (error message `msg`).
+// - `value_or_last(value, provider_name, default=[]): any`
+//     The `value`, if logically true, or else the last provider `provider_name`
+//     from all targets (`default` is used for targets not having this provider;
+//     make it a map if you expect this function to return a map).
+// - `toolchain_artifacts(dirname='toolchain'): map[string,artifact]`
+//     The toolchain tree, merged over the targets, staged below `dirname`.
+//     Toolchains of several options objects are combined by the caller
+//     (disjoint union of their `toolchain_artifacts()`).
+// - `extend_bundled_tools(set_bundled, tools=[], system_tools=[]): map[string,bool]`
+//     The map of tools taken from the toolchain (true) instead of the system
+//     (false), merged over the targets, and extended by the tools in the list
+//     `tools` (set to the truth value of `set_bundled`) and the tools in the
+//     list `system_tools` (set to false). With empty list arguments, this
+//     function is merely a getter.
+// - `is_tool_bundled(name): bool`
+//     Whether the tool option `name` is taken from the toolchain (instead of
+//     the system).
+// - `tool_call(name, dirname='toolchain'): string`
+//     The command to call the tool option `name`: its value, prefixed with
+//     `dirname` if the tool is taken from the toolchain. `dirname` is the
+//     toolchain directory as seen from the action's working directory.
+local Options(fieldname, transition={}, defaults={}) =
+  local deps = Dependencies([fieldname], transition=transition);
+  local get_list(provider_name) =
+    local value = deps.provider_flat(provider_name);
+    if value then value else jst.get(provider_name, defaults, default=[]);
+  local bundled_tools =
+    jst.union(deps.provider_list('bundled_tools', default={}));
+  // public methods
+  {
+    get_list(provider_name): get_list(provider_name),
+
+    get_map(provider_name): deps.provider_map(provider_name),
+
+    extend_list(provider_name, value):
+      jst.nub_left(value + deps.provider_flat(provider_name)),
+
+    extend_map(
+      provider_name,
+      value,
+      msg=['Overlapping entries in provider', provider_name],
+    ):
+      jst.union(
+        deps.provider_list(provider_name, default={}) + [value],
+        disjoint=true,
+        msg=msg,
+      ),
+
+    value_or_last(value, provider_name, default=[]):
+      if value then
+        value
+      else
+        jst.foldl(
+          function(it, accum) if it then it else accum,
+          default,
+          deps.provider_list(provider_name, default=default),
+        ),
+
+    toolchain_artifacts(dirname='toolchain'):
+      jst.to_subdir(deps.provider_map('toolchain'), subdir=dirname),
+
+    extend_bundled_tools(set_bundled, tools=[], system_tools=[]):
+      local bundled = true && set_bundled;
+      jst.union(
+        jst.flatten(
+          [
+            [bundled_tools],
+            [{[tool]: bundled} for tool in tools],
+            [{[tool]: false} for tool in system_tools],
+          ],
+        ),
+      ),
+
+    is_tool_bundled(name):
+      if jst.get(name, bundled_tools) then true else false,
+
+    tool_call(name, dirname='toolchain'):
+      jst.join(
+        (if jst.get(name, bundled_tools) then ['./', dirname, '/'])
+        + get_list(name),
+      ),
+  };
+
+
+// exported constructors
+{
+  Dependency: Dependency,
+  Dependencies: Dependencies,
+  Options: Options,
+}

@@ -1,99 +1,106 @@
 Being consumed by CMake
 =======================
 
-To support libraries built with JustBuild to be consumed by CMake, the
-rule `["CC", "install-with-deps"]` can be used. This rule will install
-the library's artifacts, its public headers, and a pkg-config file,
-which can be used by CMake to properly consume the library.
+To make libraries built with *jst-build* consumable by CMake, use the rule
+`//cc:install_with_deps`. It installs the library's artifacts, its public
+headers, and a pkg-config file, which CMake can use to consume the library.
 
-In this example, we show how to build and install the `ssl` library with
-JustBuild, so it can be picked up and used by CMake afterwards.
+In this example, we build and install the `ssl` library with *jst-build*, so
+that CMake can pick it up afterwards.
 
-Example: Build and install the `ssl` Library with JustBuild
------------------------------------------------------------
+Example: Build and install the `ssl` library with *jst-build*
+-------------------------------------------------------------
 
-First make sure that `just`, `just-mr`, and `just-import-git` are
-available in your `PATH`. Then, define a new workspace by creating the
-`ROOT` marker.
+First make sure that `jst` is available in your `PATH`. Then, define a new
+workspace by creating the `ROOT` marker.
 
 ``` sh
 $ touch ROOT
 ```
 
-The `ssl` library that we want to use is a defined dependency of the
-JustBuild repository `just/ssl`. To define a repository for that
-library, create the following `repos.template.json` file.
+The `ssl` library is provided by the `imports-cc` repository (branch
+`boringssl/<version>`, repository `ssl`), and the rules by the `rules-cc`
+repository. Declare both as imports in the following `repos.in.json` file.
 
-``` {.jsonc srcname="repos.template.json"}
-{ "main": "ssl"
-, "repositories":
-  { "ssl":
-    { "repository": {"type": "file", "path": "."}
-    , "bindings": {"rules": "rules-cc", "just-ssl": "just/ssl"}
+``` {.json srcname="repos.in.json"}
+{
+  "main": "ssl",
+  "repositories": {
+    "ssl": {
+      "repository": {"type": "file", "path": "."},
+      "bindings": {"rules": "rules-cc", "imported_ssl": "boringssl"}
     }
-  }
+  },
+  "imports": [
+    {
+      "source": "git",
+      "branch": "master",
+      "url": "https://github.com/jst-build/rules-cc",
+      "repos": [{"alias": "rules-cc", "repo": "rules"}]
+    },
+    {
+      "source": "git",
+      "branch": "boringssl/v0.20260803.0",
+      "url": "https://github.com/jst-build/imports-cc",
+      "repos": [{"alias": "boringssl", "repo": "ssl"}]
+    }
+  ]
 }
 ```
 
-and import the `rules-cc` and JustBuild repository, including its
-dependency `just/ssl`, via:
+Generate the multi-repository configuration `repos.json` (the lockfile) from
+it via:
 
 ``` sh
-$ cat repos.template.json \
-  | just-import-git -C - --as just -b master https://github.com/just-buildsystem/justbuild \
-  | just-import-git -C - --as rules-cc -b master https://github.com/just-buildsystem/rules-cc \
-  > repos.json
-$
+$ jst lock
 ```
 
-Next, the following `TARGETS` file needs to be provided.
+Next, provide the following `TARGETS` file.
 
-``` {.jsonc srcname="TARGETS"}
-{ "ssl-lib":
-  { "type": ["@", "rules", "CC", "library"]
-  , "name": ["ssl"]
-  , "deps": [["@", "just-ssl", "", "ssl"]]
-  }
-, "ssl-pkg":
-  {"type": ["@", "rules", "CC", "install-with-deps"], "targets": ["ssl-lib"]}
+``` {.jsonnet srcname="TARGETS"}
+{
+  ssl_lib: {
+    type: '@rules//cc:library',
+    name: 'ssl',
+    deps: ['@imported_ssl//:ssl'],
+  },
+
+  ssl_pkg: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['ssl_lib'],
+  },
 }
 ```
 
-The library target `ssl-lib` specifies the name `"ssl"` (also used as
-package name) and a dependency on the `ssl` library from `just-ssl`.
-Note that although this library target is merely a "wrapper"
-(header-only library without headers), it could equally well be a
-full-blown library target. Furthermore, the package target `ssl-pkg`
-installs the `ssl-lib` target including its dependencies and generates a
-pkg-config file that can be later used by CMake.
+The library target `ssl_lib` specifies the name `ssl` (also used as package
+name) and a dependency on the `ssl` library of the imported repository. Note
+that although this library target is merely a "wrapper" (a header-only library
+without headers), it could equally well be a full-blown library target. The
+package target `ssl_pkg` installs `ssl_lib` including its dependencies and
+generates a pkg-config file that CMake can use later.
 
-Finally, the `ssl-pkg` target can be built and installed to a specific
-`PREFIX` (note that `OS` and `ARCH` must be set as well).
+Finally, build and install the `ssl_pkg` target to a specific `PREFIX` (also
+set whatever configuration variables your toolchain requires, e.g. `OS` and
+`ARCH`).
 
 ``` sh
-$ export PREFIX=/tmp/just_ssl
-$ just-mr install -D'{"OS":"linux", "ARCH":"x64_64", "PREFIX":"'$PREFIX'"}' -o $PREFIX ssl-pkg
-INFO: Requested target is [["@","ssl","","ssl-pkg"],{"ARCH":"x64_64","OS":"linux","PREFIX":"/tmp/just_ssl"}]
-INFO: Analysed target [["@","ssl","","ssl-pkg"],{"ARCH":"x64_64","OS":"linux","PREFIX":"/tmp/just_ssl"}]
-INFO: Export targets found: 0 cached, 2 uncached, 0 not eligible for caching
-INFO: Discovered 269 actions, 3 trees, 1 blobs
-INFO: Building [["@","ssl","","ssl-pkg"],{"ARCH":"x64_64","OS":"linux","PREFIX":"/tmp/just_ssl"}].
-PROG: [ 79%] 0 cached, 215 run, 8 processing (["@","just/ssl","","crypto-lib"]#105, ...).
-INFO: Processed 269 actions, 0 cache hits.
+$ export PREFIX=/tmp/jst_ssl
+$ jst install -DOS=\"linux\" -DARCH=\"x86_64\" -DPREFIX=\"$PREFIX\" -o $PREFIX ssl_pkg
+...
 INFO: Artifacts can be found in:
-        /tmp/just_ssl/include/openssl/aead.h [6d78db27d24746b39eacc20374697476e080c9f6:21054:f]
+        /tmp/jst_ssl/include/openssl/aead.h [...]
         ...
-        /tmp/just_ssl/lib/libcrypto.a [df64da43f0168a717d09d609bf0c631d29c86b61:2336092:f]
-        /tmp/just_ssl/lib/libssl.a [77d2c2bfbe3ef3608895c854f1d1f6e1c200efd0:852620:f]
-        /tmp/just_ssl/lib/pkgconfig/ssl.pc [9b69c758430f5b5fb6ff7a9b1f1ffc89471509af:406:f]
+        /tmp/jst_ssl/lib/libcrypto.a [...]
+        /tmp/jst_ssl/lib/libssl.a [...]
+        /tmp/jst_ssl/lib/pkgconfig/ssl.pc [...]
 $
 ```
 
-Example: Consume the installed `ssl` Library with CMake
+Example: Consume the installed `ssl` library with CMake
 -------------------------------------------------------
 
-As an example, a minimal `main.cpp` file is created that depends on the
-`ssl` library.
+As an example, create a minimal `main.cpp` file that depends on the `ssl`
+library.
 
 ``` {.cpp srcname="main.cpp"}
 #include <openssl/evp.h>
@@ -104,9 +111,8 @@ int main(int argc, char** argv) {
 }
 ```
 
-In the `CMakeLists.txt` file, the `pkg_check_modules()` macro can be
-used to determine the compile and linker flags needed to consume our
-`ssl` library with CMake.
+In the `CMakeLists.txt` file, the `pkg_check_modules()` macro determines the
+compile and linker flags needed to consume our `ssl` library with CMake.
 
 ``` {.cmake srcname="CMakeLists.txt"}
 cmake_minimum_required(VERSION 3.1)
@@ -123,29 +129,23 @@ target_link_directories(main PRIVATE ${SSL_LIBRARY_DIRS})
 target_link_libraries(main PRIVATE ${SSL_LDFLAGS_OTHER} ${SSL_LIBRARIES})
 ```
 
-Note that `${SSL_LDFLAGS_OTHER}` can be omitted if the `ssl-pkg` target
-was defined with a non-empty value for the field `"flat-libs"` (see rule
-documentation of `["CC", "install-with-deps"]`).
+Note that `${SSL_LDFLAGS_OTHER}` can be omitted if the `ssl_pkg` target sets
+the bool field `flat_libs: true` (see the documentation of
+`//cc:install_with_deps`, e.g. via
+`jst describe --rule @rules//cc:install_with_deps`).
 
-Finally, when running CMake, make sure to set the `CMAKE_PREFIX_PATH` to
-the previously used install prefix in order to successfully find the
-installed `ssl` library and its pkg-config file.
+Finally, when running CMake, set `CMAKE_PREFIX_PATH` to the install prefix
+used above, so that CMake finds the installed `ssl` library and its
+pkg-config file. Also set `PKG_CONFIG_ARGN` to `--define-prefix`, so that
+pkg-config derives the `prefix` variable from the location of the
+pkg-config file instead of using the value recorded at install time. This
+keeps the package relocatable.
 
 ``` sh
-$ cmake -DCMAKE_PREFIX_PATH=/tmp/just_ssl -S . -B /tmp/test_ssl
--- The C compiler identification is GNU 10.2.1
--- The CXX compiler identification is GNU 10.2.1
--- Detecting C compiler ABI info
--- Detecting C compiler ABI info - done
--- Check for working C compiler: /usr/bin/cc - skipped
--- Detecting C compile features
--- Detecting C compile features - done
--- Detecting CXX compiler ABI info
--- Detecting CXX compiler ABI info - done
--- Check for working CXX compiler: /usr/bin/c++ - skipped
--- Detecting CXX compile features
--- Detecting CXX compile features - done
--- Found PkgConfig: /usr/bin/pkg-config (found version "0.29.2") 
+$ cmake -DCMAKE_PREFIX_PATH=/tmp/jst_ssl \
+        -DPKG_CONFIG_ARGN=--define-prefix -S . -B /tmp/test_ssl
+...
+-- Found PkgConfig: /usr/bin/pkg-config (found version "0.29.2")
 -- Checking for module 'ssl'
 --   Found ssl, version unknown
 -- Configuring done
@@ -158,10 +158,10 @@ $ cmake --build /tmp/test_ssl
 $
 ```
 
-Note that if the package is moved to a different location, the `prefix`
-variable within the pkg-config file `lib/pkgconfig/ssl.pc` must be
-updated as well. Alternatively, CMake can be instructed to automatically
-guess the correct prefix by setting the variable `PKG_CONFIG_ARGN` to
-`"--define-prefix"` (either on the command line or in the
-`CMakeLists.txt`). However, this is a fairly recent CMake feature and
-requires at least CMake version 3.22.
+**Warning:** CMake versions older than 3.22 do not support `PKG_CONFIG_ARGN`
+and silently ignore it. With such a version, pkg-config uses the `prefix`
+recorded in `lib/pkgconfig/ssl.pc` at install time. If the package was moved
+to a different location after the installation, update the `prefix` variable
+in that file accordingly. The recorded prefix can be set explicitly via the
+field `prefix` of `//cc:install_with_deps` (default: the configuration
+variable `PREFIX`).

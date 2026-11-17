@@ -1,6 +1,6 @@
 {
   baz: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'baz',
     hdrs: ['baz.hpp'],
     srcs: ['baz.cpp'],
@@ -8,17 +8,17 @@
   },
 
   foo: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'foo',
     hdrs: ['foo.hpp'],
-    'private-hdrs': ['qux.hpp'],
+    private_hdrs: ['qux.hpp'],
     srcs: ['foo.cpp'],
-    'private-deps': ['baz'],
+    private_deps: ['baz'],
     stage: 'foo',
   },
 
   bar: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bar',
     hdrs: ['bar.hpp'],
     srcs: ['bar.cpp'],
@@ -27,53 +27,53 @@
   },
 
   main: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'main',
     srcs: ['main.cpp'],
-    'private-deps': ['bar'],
+    private_deps: ['bar'],
   },
 
   install_bar_release: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['bar'],
   },
 
   install_main_release: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['main'],
   },
 
-  'bar debug': {
+  bar_debug: {
     type: 'configure',
     target: 'bar',
-    config: {DEBUG: {USE_DEBUG_FISSION: false}, ADD_CXXFLAGS: ['-g']},
+    config: {DEBUG: true, ADD_CXXFLAGS: ['-g']},
   },
 
-  'main debug': {
+  main_debug: {
     type: 'configure',
     target: 'main',
-    config: {DEBUG: {USE_DEBUG_FISSION: false}, ADD_CXXFLAGS: ['-g']},
+    config: {DEBUG: true, ADD_CXXFLAGS: ['-g']},
   },
 
   install_bar_debug: {
-    type: '@rules//CC:install-with-deps',
-    targets: ['bar debug'],
+    type: '@rules//cc:install_with_deps',
+    targets: ['bar_debug'],
   },
 
   install_main_debug: {
-    type: '@rules//CC:install-with-deps',
-    targets: ['main debug'],
+    type: '@rules//cc:install_with_deps',
+    targets: ['main_debug'],
   },
 
   install_bar_debug_slim: {
-    type: '@rules//CC:install-with-deps',
-    'skip-debug-stage': true,
-    targets: ['bar debug'],
+    type: '@rules//cc:install_with_deps',
+    skip_debug_stage: true,
+    targets: ['bar_debug'],
   },
 
   install_main_debug_slim: {
-    type: '@rules//CC:install-with-deps',
-    'skip-debug-stage': true,
-    targets: ['main debug'],
+    type: '@rules//cc:install_with_deps',
+    skip_debug_stage: true,
+    targets: ['main_debug'],
   },
 }

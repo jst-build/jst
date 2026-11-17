@@ -22,32 +22,32 @@
     data: [jst.tree('data')],
   },
 
-  '@only': {
+  only_at_vars: {
     type: '//test_rules:test_case',
-    name: 'config_@only',
-    targets: ['+header_@only'],
+    name: 'config_only_at_vars',
+    targets: ['+header_only_at_vars'],
     asserts: [
-      'test -f header_@only/foo.h',
-      'cat header_@only/foo.h',
-      'grep \'// comment 1$\' header_@only/foo.h',
-      'grep \'#define FOO 1$\' header_@only/foo.h',
-      'grep \'#define BAX 0$\' header_@only/foo.h',
-      'grep \'#define BAR "foofoo bar \\${FOO}"$\' header_@only/foo.h',
-      'grep \'/\\* #undef BAZ \\*/$\' header_@only/foo.h',
-      'grep \'/\\* #undef BAX \\*/$\' header_@only/foo.h',
-      'grep \'#define FOO$\' header_@only/foo.h',
-      'grep \'// comment 2$\' header_@only/foo.h',
-      'grep \'magic_at$\' header_@only/foo.h',
-      'grep \'\\${NO_MAGIC_CURLY}\' header_@only/foo.h',
-      'grep \'undefined_at--$\' header_@only/foo.h',
-      'grep \'undefined_curly-\\${UNDEFINED}-$\' header_@only/foo.h',
+      'test -f header_only_at_vars/foo.h',
+      'cat header_only_at_vars/foo.h',
+      'grep \'// comment 1$\' header_only_at_vars/foo.h',
+      'grep \'#define FOO 1$\' header_only_at_vars/foo.h',
+      'grep \'#define BAX 0$\' header_only_at_vars/foo.h',
+      'grep \'#define BAR "foofoo bar \\${FOO}"$\' header_only_at_vars/foo.h',
+      'grep \'/\\* #undef BAZ \\*/$\' header_only_at_vars/foo.h',
+      'grep \'/\\* #undef BAX \\*/$\' header_only_at_vars/foo.h',
+      'grep \'#define FOO$\' header_only_at_vars/foo.h',
+      'grep \'// comment 2$\' header_only_at_vars/foo.h',
+      'grep \'magic_at$\' header_only_at_vars/foo.h',
+      'grep \'\\${NO_MAGIC_CURLY}\' header_only_at_vars/foo.h',
+      'grep \'undefined_at--$\' header_only_at_vars/foo.h',
+      'grep \'undefined_curly-\\${UNDEFINED}-$\' header_only_at_vars/foo.h',
     ],
     data: [jst.tree('data')],
   },
 
   'runner.py': {
     type: 'install',
-    files: {'runner.py': ['@', 'rules', 'CC/auto', 'runner']},
+    files: {'runner.py': '@rules//:cc/auto/runner'},
   },
 
   pytest: {
@@ -59,7 +59,7 @@
 
   ALL: {
     type: 'install',
-    deps: ['both', ':@only', 'pytest'],
+    deps: ['both', 'only_at_vars', 'pytest'],
     tainted: ['test'],
   },
 }

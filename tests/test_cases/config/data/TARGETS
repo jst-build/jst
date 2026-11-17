@@ -1,17 +1,17 @@
 {
   blueprint: {
-    type: '@rules//CC/auto:config_file',
+    type: '@rules//cc/auto:config_file',
     input: 'foo.in',
     output: 'foo.h',
     magic_string: 'cmakedefine',
   },
 
-  'blueprint_@only': {
-    type: '@rules//CC/auto:config_file',
+  blueprint_only_at_vars: {
+    type: '@rules//cc/auto:config_file',
     input: 'foo.in',
     output: 'foo.h',
     magic_string: 'cmakedefine',
-    '@only': ['true'],
+    only_at_vars: true,
   },
 
   header_both: {
@@ -27,9 +27,9 @@
     },
   },
 
-  'header_@only': {
+  header_only_at_vars: {
     type: 'configure',
-    target: 'blueprint_@only',
+    target: 'blueprint_only_at_vars',
     config: {
       defines: [
         ['FOO', 'foo'],

@@ -1,16 +1,28 @@
 {
   foo: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     shared: true,
     name: 'foo',
-    soversion: ['1', '2', '3'],
+    version: ['1', '2', '3'],
+    hdrs: ['foo.hpp'],
+    srcs: ['foo.cpp'],
+    stage: 'foo',
+  },
+
+  foo_abi: {
+    type: '@rules//cc:library',
+    shared: true,
+    name: 'foo',
+    version: ['1', '2', '3'],
+    soversion: ['1'],
+    pkg_version: ['2', '0'],
     hdrs: ['foo.hpp'],
     srcs: ['foo.cpp'],
     stage: 'foo',
   },
 
   foo_s: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'foo',
     hdrs: ['foo.hpp'],
     srcs: ['foo.cpp'],
@@ -18,74 +30,170 @@
   },
 
   bar: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     shared: true,
     name: 'bar',
     hdrs: ['bar.hpp'],
     srcs: ['bar.cpp'],
     stage: 'bar',
-    'private-deps': ['foo'],
+    private_deps: ['foo'],
   },
 
   bar_s: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bar',
     hdrs: ['bar.hpp'],
     srcs: ['bar.cpp'],
     stage: 'bar',
-    'private-deps': ['foo'],
+    private_deps: ['foo'],
+  },
+
+  bar_abi: {
+    type: '@rules//cc:library',
+    shared: true,
+    name: 'bar',
+    hdrs: ['bar.hpp'],
+    srcs: ['bar.cpp'],
+    stage: 'bar',
+    private_deps: ['foo_abi'],
+  },
+
+  bar_abi_s: {
+    type: '@rules//cc:library',
+    name: 'bar',
+    hdrs: ['bar.hpp'],
+    srcs: ['bar.cpp'],
+    stage: 'bar',
+    private_deps: ['foo_abi'],
   },
 
   baz: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'baz',
     shared: true,
     hdrs: ['baz.hpp'],
     srcs: ['baz.cpp'],
     stage: 'baz',
-    'private-deps': ['foo_s'],
+    private_deps: ['foo_s'],
+  },
+
+  // shared libraries with public dependencies, using their API in the public
+  // headers: consumers link the dependencies' shared libraries directly
+  bar_pub: {
+    type: '@rules//cc:library',
+    name: 'bar',
+    shared: true,
+    hdrs: ['bar_pub.hpp'],
+    srcs: ['bar_pub.cpp'],
+    stage: 'bar',
+    deps: ['foo'],
+  },
+
+  baz_pub: {
+    type: '@rules//cc:library',
+    name: 'baz',
+    shared: true,
+    hdrs: ['baz_pub.hpp'],
+    srcs: ['baz_pub.cpp'],
+    stage: 'baz',
+    deps: ['bar_pub'],
+  },
+
+  // diamond: foo directly and via baz_pub
+  qux_pub: {
+    type: '@rules//cc:library',
+    name: 'qux',
+    shared: true,
+    hdrs: ['qux_pub.hpp'],
+    srcs: ['qux_pub.cpp'],
+    stage: 'qux',
+    deps: ['foo', 'baz_pub'],
+  },
+
+  // public static dependency, not used by the shared library itself: still
+  // completely part of the shared library
+  bar_pub_static: {
+    type: '@rules//cc:library',
+    name: 'barstatic',
+    shared: true,
+    hdrs: ['bar_pub.hpp'],
+    srcs: ['bar_pub_nofoo.cpp'],
+    stage: 'bar',
+    deps: ['foo_s'],
+  },
+
+  // public static dependency, used by the shared library itself
+  bar_pub_static_used: {
+    type: '@rules//cc:library',
+    name: 'barstaticused',
+    shared: true,
+    hdrs: ['bar_pub.hpp'],
+    srcs: ['bar_pub.cpp'],
+    stage: 'bar',
+    deps: ['foo_s'],
   },
 
   main_uses_foo: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'main_uses_foo',
     srcs: ['main_uses_foo.cpp'],
-    'private-deps': ['foo'],
+    private_deps: ['foo'],
   },
 
   test_uses_foo: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_uses_foo',
     srcs: ['test_uses_foo.cpp'],
-    'private-deps': ['foo'],
+    private_deps: ['foo'],
   },
 
   main_uses_bar: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'main_uses_bar',
     srcs: ['main_uses_bar.cpp'],
-    'private-deps': ['bar'],
+    private_deps: ['bar'],
+  },
+
+  test_uses_foo_abi: {
+    type: '@rules//cc/test:test',
+    name: 'test_uses_foo_abi',
+    srcs: ['test_uses_foo.cpp'],
+    private_deps: ['foo_abi'],
   },
 
   test_uses_bar: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_uses_bar',
     srcs: ['test_uses_bar.cpp'],
-    'private-deps': ['bar'],
+    private_deps: ['bar'],
   },
 
   test_uses_bar_s: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_uses_bar_s',
     srcs: ['test_uses_bar.cpp'],
-    'private-deps': ['bar_s'],
+    private_deps: ['bar_s'],
+  },
+
+  test_uses_bar_abi: {
+    type: '@rules//cc/test:test',
+    name: 'test_uses_bar_abi',
+    srcs: ['test_uses_bar.cpp'],
+    private_deps: ['bar_abi'],
+  },
+
+  test_uses_bar_abi_s: {
+    type: '@rules//cc/test:test',
+    name: 'test_uses_bar_abi_s',
+    srcs: ['test_uses_bar.cpp'],
+    private_deps: ['bar_abi_s'],
   },
 
   test_uses_baz: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_uses_baz',
     srcs: ['test_uses_baz.cpp'],
-    'private-deps': ['baz'],
+    private_deps: ['baz'],
   },
 
   test_uses_main: {
@@ -96,30 +204,357 @@
   },
 
   test_diamond: {
-    type: '@rules//CC/test:test',
+    type: '@rules//cc/test:test',
     name: 'test_diamond',
     srcs: ['test_diamond.cpp'],
-    'private-deps': ['foo_s', 'baz'],
+    private_deps: ['foo_s', 'baz'],
+  },
+
+  test_uses_bar_pub: {
+    type: '@rules//cc/test:test',
+    name: 'test_uses_bar_pub',
+    srcs: ['test_uses_bar_pub.cpp'],
+    private_deps: ['bar_pub'],
+  },
+
+  test_uses_baz_pub: {
+    type: '@rules//cc/test:test',
+    name: 'test_uses_baz_pub',
+    srcs: ['test_uses_baz_pub.cpp'],
+    private_deps: ['baz_pub'],
+  },
+
+  test_uses_qux_pub: {
+    type: '@rules//cc/test:test',
+    name: 'test_uses_qux_pub',
+    srcs: ['test_uses_qux_pub.cpp'],
+    private_deps: ['qux_pub'],
+  },
+
+  test_uses_bar_pub_static: {
+    type: '@rules//cc/test:test',
+    name: 'test_uses_bar_pub_static',
+    srcs: ['test_uses_bar_pub.cpp'],
+    private_deps: ['bar_pub_static'],
+  },
+
+  main_uses_bar_pub_static: {
+    type: '@rules//cc:binary',
+    name: 'main_uses_bar_pub_static',
+    srcs: ['test_uses_bar_pub.cpp'],
+    private_deps: ['bar_pub_static'],
+  },
+
+  main_uses_bar_pub_static_used: {
+    type: '@rules//cc:binary',
+    name: 'main_uses_bar_pub_static_used',
+    srcs: ['test_uses_bar_pub.cpp'],
+    private_deps: ['bar_pub_static_used'],
   },
 
   install_foo: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['foo'],
-    'flat-libs': true,
+    flat_libs: true,
+  },
+
+  install_foo_abi: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['foo_abi'],
+  },
+
+  install_bar_abi: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['bar_abi'],
   },
 
   install_bar_s: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['bar_s'],
   },
 
   install_baz: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['baz'],
   },
 
   install_main: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['main_uses_bar'],
+  },
+
+  install_bar_pub: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['bar_pub'],
+  },
+
+  install_baz_pub: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['baz_pub'],
+  },
+
+  install_qux_pub: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['qux_pub'],
+  },
+
+  install_bar_pub_static: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['bar_pub_static', 'main_uses_bar_pub_static'],
+  },
+
+  install_bar_pub_static_used: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['bar_pub_static_used', 'main_uses_bar_pub_static_used'],
+  },
+
+  // f12 (f1, f2) --> mid (uses f1 in impl, f2 in its header) --> shared top
+  f12_s: {
+    type: '@rules//cc:library',
+    name: 'f12',
+    hdrs: ['f12.hpp'],
+    srcs: ['f1.cpp', 'f2.cpp'],
+    stage: 'f12',
+  },
+
+  mid_pub: {
+    type: '@rules//cc:library',
+    name: 'mid',
+    hdrs: ['mid.hpp'],
+    srcs: ['mid.cpp'],
+    stage: 'mid',
+    deps: ['f12_s'],
+  },
+
+  mid_priv: {
+    type: '@rules//cc:library',
+    name: 'mid',
+    hdrs: ['mid.hpp'],
+    srcs: ['mid.cpp'],
+    stage: 'mid',
+    private_deps: ['f12_s'],
+  },
+
+  // f12 is reachable through public edges: completely part of top
+  top_mid_pub: {
+    type: '@rules//cc:library',
+    name: 'topmidpub',
+    shared: true,
+    hdrs: ['top.hpp'],
+    srcs: ['top_mid.cpp'],
+    stage: 'top',
+    deps: ['mid_pub'],
+  },
+
+  // f12 is behind a private edge: only f1 (needed by mid) is part of top
+  top_mid_priv: {
+    type: '@rules//cc:library',
+    name: 'topmidpriv',
+    shared: true,
+    hdrs: ['top.hpp'],
+    srcs: ['top_mid.cpp'],
+    stage: 'top',
+    deps: ['mid_priv'],
+  },
+
+  main_top_mid_pub: {
+    type: '@rules//cc:binary',
+    name: 'main_top_mid_pub',
+    srcs: ['main_top_mid.cpp'],
+    private_deps: ['top_mid_pub'],
+  },
+
+  // f2 is missing in the shared library
+  main_top_mid_priv: {
+    type: '@rules//cc:binary',
+    name: 'main_top_mid_priv',
+    srcs: ['main_top_mid.cpp'],
+    private_deps: ['top_mid_priv'],
+  },
+
+  // private direct dependency, not referenced at all: still completely part
+  // of the shared library (its static initializer runs)
+  reg_s: {
+    type: '@rules//cc:library',
+    name: 'reg',
+    srcs: ['reg.cpp'],
+    stage: 'reg',
+  },
+
+  top_reg: {
+    type: '@rules//cc:library',
+    name: 'topreg',
+    shared: true,
+    hdrs: ['top.hpp'],
+    srcs: ['top.cpp'],
+    stage: 'top',
+    private_deps: ['reg_s'],
+  },
+
+  main_top_reg: {
+    type: '@rules//cc:binary',
+    name: 'main_top_reg',
+    srcs: ['main_top.cpp'],
+    private_deps: ['top_reg'],
+  },
+
+  // prebuilt static library as dependency and as component (the archive is
+  // fixed, independent of the configuration the prebuilt library is used in)
+  f12_archive: {
+    type: 'configure',
+    target: 'f12_s',
+    config: {BUILD_OBJECT_ONLY: false, BUILD_POSITION_INDEPENDENT: true},
+  },
+
+  f12_pre: {
+    type: '@rules//cc/prebuilt:library',
+    name: 'f12',
+    hdrs: ['f12.hpp'],
+    lib: 'f12_archive',
+    stage: 'f12',
+  },
+
+  top_pre: {
+    type: '@rules//cc:library',
+    name: 'toppre',
+    shared: true,
+    hdrs: ['top.hpp'],
+    srcs: ['top_f1.cpp'],
+    stage: 'top',
+    deps: ['f12_pre'],
+  },
+
+  top_pre_comp: {
+    type: '@rules//cc:library',
+    name: 'topprecomp',
+    shared: true,
+    hdrs: ['top.hpp'],
+    srcs: ['top_f1.cpp'],
+    stage: 'top',
+    components: ['f12_pre'],
+  },
+
+  main_top_pre: {
+    type: '@rules//cc:binary',
+    name: 'main_top_pre',
+    srcs: ['main_top_f12.cpp'],
+    private_deps: ['top_pre'],
+  },
+
+  main_top_pre_comp: {
+    type: '@rules//cc:binary',
+    name: 'main_top_pre_comp',
+    srcs: ['main_top_f12.cpp'],
+    private_deps: ['top_pre_comp'],
+  },
+
+  // f12 is a component of both static libraries lib12 and lib12b
+  lib12_s: {
+    type: '@rules//cc:library',
+    name: 'lib12',
+    stage: 'lib12',
+    components: ['f12_s'],
+  },
+
+  lib12b_s: {
+    type: '@rules//cc:library',
+    name: 'lib12b',
+    stage: 'lib12b',
+    components: ['f12_s'],
+  },
+
+  // a binary only links what it needs: f12 once
+  main_dup12: {
+    type: '@rules//cc:binary',
+    name: 'main_dup12',
+    srcs: ['main_f12.cpp'],
+    private_deps: ['lib12_s', 'lib12b_s'],
+  },
+
+  install_main_dup12: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['main_dup12'],
+  },
+
+  install_top_mid_pub: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['top_mid_pub', 'main_top_mid_pub'],
+  },
+
+  install_top_reg: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['main_top_reg'],
+  },
+
+  install_top_pre: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['main_top_pre'],
+  },
+
+  install_top_pre_comp: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['main_top_pre_comp'],
+  },
+
+  // tally (global counter) as hidden private dependency: a shared library
+  // has its own copy, independent of the binary's
+  tally_s: {
+    type: '@rules//cc:library',
+    name: 'tally',
+    hdrs: ['tally.hpp'],
+    srcs: ['tally.cpp', 'tally_unused.cpp'],
+    stage: 'tally',
+  },
+
+  thide: {
+    type: '@rules//cc:library',
+    name: 'thide',
+    shared: true,
+    hdrs: ['thide.hpp'],
+    srcs: ['thide.cpp'],
+    stage: 'thide',
+    hidden_private_deps: ['tally_s'],
+  },
+
+  // not shared: hidden dependencies not allowed
+  thide_static: {
+    type: '@rules//cc:library',
+    name: 'thidestatic',
+    hdrs: ['thide.hpp'],
+    srcs: ['thide.cpp'],
+    stage: 'thide',
+    hidden_private_deps: ['tally_s'],
+  },
+
+  // as component (objects only): hidden dependencies not allowed
+  thide_comp: {
+    type: '@rules//cc:library',
+    name: 'thidecomp',
+    shared: true,
+    components: ['thide'],
+  },
+
+  // also a public dependency: would be exported, so cannot be hidden
+  thide_public: {
+    type: '@rules//cc:library',
+    name: 'thidepublic',
+    shared: true,
+    hdrs: ['thide.hpp'],
+    srcs: ['thide.cpp'],
+    stage: 'thide',
+    deps: ['tally_s'],
+    hidden_private_deps: ['tally_s'],
+  },
+
+  main_thide: {
+    type: '@rules//cc:binary',
+    name: 'main_thide',
+    srcs: ['main_thide.cpp'],
+    private_deps: ['thide', 'tally_s'],
+  },
+
+  install_main_thide: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['main_thide'],
   },
 }

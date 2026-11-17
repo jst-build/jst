@@ -1,0 +1,976 @@
+local cc = import '//cc/utils.jst';
+local transitions = import '//transitions.jst';
+local types = import '//types.jst';
+local cc_types = import '//cc/types.jst';
+local shell_types = import '//shell/types.jst';
+
+{
+  options: {
+    doc: |||
+      A rule to provide options for the C/C++ rules.
+      All C/C++ targets take their options for tools, flags, etc from the
+      target `//:cc_opts`. This is probably the only sensible use of this
+      rule. As targets form a different root, the options can be provided
+      without changing this directory.
+    |||,
+    target_fields: ['base', 'toolchain', 'deps', 'include_scanner'],
+    string_fields: [
+      'cc',
+      'cxx',
+      'ar',
+      'dwp',
+      'cflags',
+      'cxxflags',
+      'ldflags',
+      'arflags',
+      'debugflags',
+      'add_compile_flags',
+      'add_cflags',
+      'add_cxxflags',
+      'add_ldflags',
+      'add_arflags',
+      'add_debugflags',
+      'path',
+      'system_tools',
+    ],
+    config_vars: [
+      'ARCH',
+      'HOST_ARCH',
+      'TARGET_ARCH',
+      'DEBUG',
+      'FORCE_DISABLE_INCLUDE_SCAN',
+    ],
+    field_doc: {
+      base: 'Other targets (using the same rule) to inherit values from.',
+      toolchain: |||
+        Optional toolchain directory. A collection of artifacts that provide
+        the tools `cc`, `cxx`, `ar`, and `dwp` (if needed). Note that only
+        artifacts of the specified targets are considered (no runfiles etc.).
+        Specifying this field extends artifacts from `base`. If the
+        toolchain supports cross-compilation, it should perform a dispatch
+        on the configuration variable `BUILD_ARCH` to determine for which
+        architecture to generate code for.
+      |||,
+      deps: |||
+        Optional C/C++ libraries any C/C++ library and binary implicitly
+        depends on. Those are typically `'libstdc++'` or `'libc++'` for C++
+        targets. Specifying this field extends dependencies from `base`.
+      |||,
+      include_scanner: |||
+        Specify an include scanner to be run before each compile action, which
+        removes unused headers from the include tree. The given target must
+        contain a single executable artifact, a script or binary. The tool
+        specified must accept as first argument the `<out_dir>` path and as
+        remaining arguments the argv of the preprocessor command (`-E -M`).
+        The input headers are located in the local directory `'include'` and
+        the scanner should copy all used headers to `'<out_dir>/include'`.
+        The files `include_scan` (shell), `include_scan.py` (Python), and
+        `include_scan.c` (C) in the top-level module of the rules are such
+        scanners. Specifying this field overwrites values from `base`.
+      |||,
+      cc: |||
+        The C compiler to use. If `toolchain` is non-empty, the value is
+        interpreted as relative to the toolchain directory. Specifying this
+        field overwrites values from `base`.
+      |||,
+      cxx: |||
+        The C++ compiler to use. If `toolchain` is non-empty, the value is
+        interpreted as relative to the toolchain directory. Specifying this
+        field overwrites values from `base`.
+      |||,
+      ar: |||
+        The archiver tool to use. If `toolchain` is non-empty, the value is
+        interpreted as relative to the toolchain directory. Specifying this
+        field overwrites values from `base`.
+      |||,
+      dwp: |||
+        The DWARF format packaging tool to use. Required by debug builds that
+        enable debug fission. If `toolchain` is non-empty, the value is
+        interpreted as relative to the toolchain directory. Specifying this
+        field overwrites values from `base`.
+      |||,
+      cflags: |||
+        Flags for C compilation (not to be confused with the per-target
+        `cflags` of the C/C++ rules). Specifying this field overwrites values
+        from `base`.
+      |||,
+      cxxflags: |||
+        Flags for C++ compilation. Specifying this field overwrites values
+        from `base`.
+      |||,
+      ldflags: |||
+        Linker flags for linking the final C/C++ library or binary (not to be
+        confused with the per-target `ldflags` of the C/C++ rules).
+        Specifying this field overwrites values from `base`.
+      |||,
+      arflags: |||
+        Arguments to tell the archiver to create an archive with the specified
+        object files. If the resulting flags are empty, the rules will use
+        `['cqs']`. Specifying this field overwrites values from `base`.
+      |||,
+      debugflags: |||
+        Flags to be used for the debug-stage for both C and C++, instead of
+        the resulting `cflags` and `cxxflags`, respectively.
+        Specifying this field overwrites values from `base`.
+      |||,
+      add_compile_flags: |||
+        Additional compilation flags for C and C++, appended to `cflags` and
+        `cxxflags`.
+      |||,
+      add_cflags: 'Additional compilation flags for C, appended to `cflags`.',
+      add_cxxflags:
+        'Additional compilation flags for C++, appended to `cxxflags`.',
+      add_ldflags: 'Additional linker flags, appended to `ldflags`.',
+      add_arflags: 'Additional archiver flags, appended to `arflags`.',
+      add_debugflags: |||
+        Additional compilation flags for the debug-stage, for both C and C++.
+      |||,
+      path: |||
+        Paths for looking up the tools. Individual paths are joined with
+        `':'`. Specifying this field extends values from `base`.
+      |||,
+      system_tools: |||
+        List of tools (`'cc'`, `'cxx'`, `'ar'`, or `'dwp'`) that should be
+        taken from the system instead of from `toolchain` (if specified).
+      |||,
+    },
+    config_doc: {
+      ARCH: |||
+        The unqualified architecture. Is taken as a default for `HOST_ARCH`
+        and `TARGET_ARCH` if not set.
+      |||,
+      HOST_ARCH: 'The architecture on which the build actions are carried out.',
+      TARGET_ARCH: 'The architecture for which to build.',
+      DEBUG: |||
+        If logically true (`true` or a non-empty map), use debug-related
+        options, otherwise not.
+      |||,
+    },
+    config_transitions: {
+      toolchain: [transitions.for_host()],
+      include_scanner:
+        if !$FORCE_DISABLE_INCLUDE_SCAN then
+          [transitions.for_include_scanner()],
+    },
+    expression:
+      local base = types.Options('base');
+      local debugflags =
+        base.value_or_last(jst.field('debugflags'), 'debugflags');
+      local cflags = jst.flatten(
+        [
+          base.value_or_last(jst.field('cflags'), 'cflags'),
+          jst.field('add_compile_flags'),
+          jst.field('add_cflags'),
+        ],
+      );
+      local cxxflags = jst.flatten(
+        [
+          base.value_or_last(jst.field('cxxflags'), 'cxxflags'),
+          jst.field('add_compile_flags'),
+          jst.field('add_cxxflags'),
+        ],
+      );
+      local cflags =
+        if $DEBUG then
+          (if debugflags then debugflags else cflags)
+          + jst.field('add_debugflags')
+        else
+          cflags;
+      local cxxflags =
+        if $DEBUG then
+          (if debugflags then debugflags else cxxflags)
+          + jst.field('add_debugflags')
+        else
+          cxxflags;
+      local include_scanner =
+        if $FORCE_DISABLE_INCLUDE_SCAN then
+          {}
+        else if jst.field('include_scanner') then
+          types.Dependencies(
+            ['include_scanner'],
+            transition=transitions.for_include_scanner(),
+          ).artifacts()
+        else
+          base.get_map('include_scanner');
+      local deps = cc_types.CcDependencies(['base', 'deps']);
+      local tracker = cc_types.CcArchiveTracker(['base', 'deps']);
+      local compile_deps = deps.compile_deps();
+      local compile_args = deps.compile_args();
+      local link_deps = deps.link_deps();
+      local link_args = deps.link_args();
+      local run_libs = deps.run_libs();
+      local run_libs_args = deps.run_libs_args();
+      local cflags_files = deps.cflags_files();
+      local ldflags_files = deps.ldflags_files();
+      local package = {
+        cflags_files: cflags_files,
+        ldflags_files: ldflags_files,
+      };
+      local debug_srcs = if $DEBUG then deps.debug('debug_srcs') else {};
+      local debug_hdrs =
+        if $DEBUG then deps.debug('debug_hdrs') + compile_deps else {};
+      local toolchain =
+        types.Dependencies(['toolchain'], transition=transitions.for_host());
+      jst.result(
+        provides={
+          cc: base.value_or_last(jst.field('cc'), 'cc'),
+          cxx: base.value_or_last(jst.field('cxx'), 'cxx'),
+          ar: base.value_or_last(jst.field('ar'), 'ar'),
+          dwp: base.value_or_last(jst.field('dwp'), 'dwp'),
+          cflags: cflags,
+          cxxflags: cxxflags,
+          ldflags:
+            base.value_or_last(jst.field('ldflags'), 'ldflags')
+            + jst.field('add_ldflags'),
+          arflags:
+            base.value_or_last(jst.field('arflags'), 'arflags')
+            + jst.field('add_arflags'),
+          debugflags: debugflags,
+          path: base.extend_list('path', jst.field('path')),
+          include_scanner: include_scanner,
+          toolchain: base.extend_map('toolchain', toolchain.artifacts(),
+            msg='toolchain artifacts may not overlap',
+          ),
+          bundled_tools: base.extend_bundled_tools(
+            set_bundled=jst.field('toolchain'),
+            tools=jst.flatten([if jst.field(tool) then [tool]
+                               for tool in ['cc', 'cxx', 'ar', 'dwp']]),
+            system_tools=jst.field('system_tools'),
+          ),
+          compile_deps: compile_deps,
+          compile_args: compile_args,
+          link_deps: link_deps,
+          link_args: link_args,
+          run_libs: run_libs,
+          run_libs_args: run_libs_args,
+          link_cxx: deps.link_cxx(),
+          package: package,
+          debug_srcs: debug_srcs,
+          debug_hdrs: debug_hdrs,
+        }
+        + tracker.dependency_providers(),
+      ),
+  },
+
+  library: {
+    doc: 'A C++ library',
+    target_fields: [
+      'srcs',
+      'hdrs',
+      'private_hdrs',
+      'deps',
+      'private_deps',
+      'hidden_private_deps',
+      'proto',
+      'private_proto',
+      'components',
+      'private_components',
+    ],
+    bool_fields: ['pure_C'],
+    string_fields: [
+      'name',
+      'stage',
+      'defines',
+      'private_defines',
+      'cflags',
+      'private_cflags',
+      'ldflags',
+      'private_ldflags',
+      'version',
+      'soversion',
+      'pkg_name',
+      'pkg_version',
+    ],
+    config_bool_fields: ['shared'],
+    config_vars: [
+      'CC',
+      'CXX',
+      'CFLAGS',
+      'CXXFLAGS',
+      'LDFLAGS',
+      'ADD_CFLAGS',
+      'ADD_CXXFLAGS',
+      'ADD_LDFLAGS',
+      'AR',
+      'DWP',
+      'ENV',
+      'BUILD_POSITION_INDEPENDENT',
+      'BUILD_OBJECT_ONLY',
+      'BUILD_OBJECT_ONLY_DROP_OBJECT_LINKING',
+      'DEBUG',
+      'LINT',
+    ],
+    implicit: {cc_opts: ['//:cc_opts']},
+    field_doc: {
+      name:
+        "The name of the library (without leading `'lib'` or trailing `'.a'`).",
+      srcs: 'The source files of the library.',
+      hdrs: 'Any public header files of the library.',
+      private_hdrs: |||
+        Any header files that only need to be present when compiling the
+        source files, but are not needed for any consumer of the library.
+      |||,
+      components: |||
+        Any other libraries that are considered part of this library;
+        all object files of those are included unconditionally into this
+        library.
+      |||,
+      private_components: |||
+        Any other libraries that are considered part of this library;
+        all object files of those are included unconditionally into this
+        library but without forwarding their transitive public headers.
+      |||,
+      stage: |||
+        The logical location of all header and source files, as well as the
+        resulting library file. Individual directory components are joined
+        with `'/'`.
+      |||,
+      pure_C: |||
+        If true, compile as C sources rather than C++ sources.
+        In particular, CC is used to compile rather than CXX (or their
+        respective defaults). A shared library is also linked with CC, unless
+        a dependency it links statically contains C++ code (see provider
+        `link_cxx`).
+      |||,
+      defines: |||
+        List of defines set for this target and its consumers.
+        Each list entry will be prepended by `'-D'`.
+      |||,
+      private_defines: |||
+        List of defines set for source files local to this target.
+        Each list entry will be prepended by `'-D'`.
+      |||,
+      cflags: 'List of compile flags set for this target and its consumers.',
+      private_cflags:
+        'List of compile flags set for source files local to this target.',
+      ldflags: |||
+        Additional linker flags for linking external libraries for this
+        target and its consumers (not built by this tool, typically system
+        libraries).
+      |||,
+      private_ldflags: |||
+        Additional linker flags for linking external libraries (not built
+        by this tool, typically system libraries).
+      |||,
+      deps: |||
+        Any other libraries this library depends upon. If this library is
+        shared, it consumes all transitive public static libraries fully
+        (whole-archive), up to shared libraries.
+      |||,
+      private_deps: |||
+        Any other libraries this library depends upon but does not include
+        in its public headers. If this library is shared, it consumes
+        the direct static libraries fully (whole-archive), but not their
+        dependencies.
+      |||,
+      hidden_private_deps: |||
+        Only allowed for shared library: like `private_deps`, but the symbols
+        of consumed static libraries are linked as needed and not exported,
+        so this library has a private copy of them. They must not be part of
+        this library's public interface.
+      |||,
+      proto: |||
+        Any `//proto:library` this target depends upon directly.
+        The creation of C++ bindings for this proto library as well as of
+        its dependencies will be taken care of (as anonymous targets, so no
+        duplicate work will be carried out, even if the same proto library
+        is used at various places).
+      |||,
+      private_proto: |||
+        Any `//proto:library` this target depends upon privately.
+        The creation of C++ bindings for this proto library as well as of
+        its dependencies will be taken care of (as anonymous targets, so no
+        duplicate work will be carried out, even if the same proto library
+        is used at various places).
+      |||,
+      shared: |||
+        If true, produce a shared instead of a static library. Static libraries
+        from direct dependencies (also private) and from all transitive public
+        dependencies get consumed fully (whole-archived) with full visibility.
+        Use hidden_private_deps to selectively remove their visibility; useful
+        for declaring deliberate private copies within a shared library.
+      |||,
+      version: |||
+        The library version, used for shared libraries as suffix of the file
+        name (`lib<name>.so.<version>`), and as default for the fields
+        `soversion` and `pkg_version`. Individual version components are
+        joined with `'.'`.
+      |||,
+      soversion: |||
+        The SOVERSION for shared libraries, i.e., the suffix of the shared
+        object name (`lib<name>.so.<soversion>`) recorded in the library and
+        in the consumers linking it. Individual version components are joined
+        with `'.'`. If empty, the field `version` is taken. If the shared
+        object name differs from the file name, it is additionally provided
+        as symlink to the library.
+      |||,
+      pkg_name: |||
+        Name to use for pkg-config files. If this field is empty, the field
+        `name` is used instead.
+      |||,
+      pkg_version: |||
+        Version to use for pkg-config files. Individual version components
+        are joined with `'.'`. If this field is empty, the field `version` is
+        used instead.
+      |||,
+      cc_opts: |||
+        The C/C++ options (tools, flags, paths, toolchain, and implicit
+        dependencies). Required target, defined with rule `//cc:options`.
+      |||,
+    },
+    config_doc: {
+      CC: |||
+        The name of the C compiler to be used (when compiling pure C code).
+        If None, the respective value from `//:cc_opts` will be taken.
+      |||,
+      CXX: |||
+        The name of the C++ compiler to be used.
+        If None, the respective value from `//:cc_opts` will be taken.
+      |||,
+      CFLAGS: |||
+        The flags for CC to be used instead of the default ones.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better
+        choice.
+      |||,
+      CXXFLAGS: |||
+        The flags for CXX to be used instead of the default ones.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better
+        choice.
+      |||,
+      LDFLAGS: |||
+        The linker flags to be used instead of the default ones.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better
+        choice.
+      |||,
+      ADD_CFLAGS: |||
+        The flags to add to the default ones for CC.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better
+        choice.
+      |||,
+      ADD_CXXFLAGS: |||
+        The flags to add to the default ones for CXX.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better
+        choice.
+      |||,
+      ADD_LDFLAGS: |||
+        The linker flags to add to the default ones.
+        For libraries that should be built in a non-standard way; usually
+        adapting the default target `//:cc_opts` is the better
+        choice.
+      |||,
+      AR: |||
+        The archive tool to used for creating the library
+        If None, the respective value from `//:cc_opts` will be taken.
+      |||,
+      DWP: |||
+        The DWARF format packaging tool to use in debug builds that enable
+        debug fission.
+        If None, the respective value from `//:cc_opts` will be taken.
+      |||,
+      ENV: 'The environment for any action generated.',
+      BUILD_POSITION_INDEPENDENT: 'Build with -fPIC.',
+      DEBUG: |||
+        Either a logically false value to disable debugging, `true` to enable
+        debugging, or a non-empty map to enable debugging with the following
+        options.
+
+        The key `'USE_DEBUG_FISSION'` expects a flag which enables the debug
+        fission mode, but does not add any flags.
+        The key `'FISSION_CONFIG'` expects a map configuring debug fission.
+         - subkey `'USE_SPLIT_DWARF'` expects a flag that, if true, adds the
+        `-gsplit-dwarf` compile flag.
+         - subkey `'DWARF_VERSION'` expects a string that adds the
+        `-gdwarf-<value>` compile flag.
+         - subkey `'USE_GDB_INDEX'` expects a flag that, if true, adds the
+        `-Wl,--gdb-index` linker flag.
+         - subkey `'USE_DEBUG_TYPES_SECTION'` expects a flag that, if true,
+        adds the `-fdebug-types-section` compile flag.
+
+        If no compile flags are otherwise configured, `['-g']` will be taken.
+      |||,
+      BUILD_OBJECT_ONLY: |||
+        If true, produce an object library, resulting in object files
+        added to the linker line of all depending targets. If this
+        configuration is set, the `shared` option is ignored. This
+        variable is cleared for all dependencies.
+      |||,
+      BUILD_OBJECT_ONLY_DROP_OBJECT_LINKING: |||
+        If true, do not include the objects in the provided `'link_args'`.
+        This allows consuming libraries that pick on the objects themselves
+        to still forward the `'link_args'` of that library, and thus getting
+        correct linking instructions for the resulting library.
+      |||,
+      LINT: |||
+        Also provide nodes describing compile actions and header files;
+        those can be used by lint rules (doing also the config transition)
+        for additional checks.
+      |||,
+    },
+    artifacts_doc:
+      'The actual library (libname.a) staged in the specified directory',
+    runfiles_doc: 'The public headers of this library',
+    provides_doc: {
+      compile_deps: |||
+        Map of artifacts specifying any additional files that, besides the
+        runfiles, have to be present in compile actions of targets depending on
+        this library
+      |||,
+      link_deps: |||
+        Map of artifacts specifying any additional files that, besides the
+        artifacts, have to be present in a link actions of targets depending on
+        this library
+      |||,
+      link_args: |||
+        List of strings that have to be added to the command line for linking
+        actions in targets depending on this library
+      |||,
+      debug_srcs: 'Map of all sources needed for debugging.',
+      debug_hdrs: 'Map of all additional headers needed for debugging.',
+      run_libs: |||
+        Map of artifacts specifying libraries that have to be present at
+        runtime (as well as during linking).
+      |||,
+      run_libs_args: |||
+        Arguments for linking the shared libraries (see `run_libs`). Those are
+        added on the linker command line after the regular `link_args`.
+      |||,
+      own_archive_ids: |||
+        Archive ids provided by this library as a set (map to `true`), even
+        if built as objects only, as it still contains the archive's contents.
+      |||,
+      public_archive_ids: |||
+        Archive ids visible from transitive public dependencies (this library,
+        its public dependencies and components), up to shared libraries, as a
+        set (map to `true`).
+      |||,
+      package: |||
+        Information related to packaging the library. This provider is a map,
+        specifying `'name'` and `'version'` of the package, as well as
+        additional stages `'cflags_files'` and `'ldflags_files'` for files
+        with compile-flags or link-flags, respectively.
+      |||,
+      link_cxx: |||
+        Whether targets linking this library have to use the C++ compiler
+        (and C++ flags) for linking, even if they are pure C. True if the
+        library, one of its components, or one of its dependencies has C++
+        sources; for a shared library, only its public shared dependencies
+        count.
+      |||,
+    },
+    anonymous: {
+      proto_deps: {
+        target: 'proto',
+        provider: 'proto',
+        rule_map: {
+          library: './proto:library',
+          service_library: './grpc:library',
+        },
+      },
+      private_proto_deps: {
+        target: 'private_proto',
+        provider: 'proto',
+        rule_map: {
+          library: './proto:library',
+          service_library: './grpc:library',
+        },
+      },
+    },
+    config_transitions: {
+      deps: [transitions.with_fpic_not_object_only()],
+      private_deps: [transitions.with_fpic_not_object_only()],
+      hidden_private_deps: [transitions.with_fpic_not_object_only()],
+      proto_deps: [transitions.with_fpic_not_object_only()],
+      private_proto_deps: [transitions.with_fpic_not_object_only()],
+      cc_opts: [transitions.with_fpic_not_object_only()],
+      components: [transitions.with_fpic_object_only()],
+      private_components: [transitions.with_fpic_object_only()],
+    },
+    expression:
+      local name = jst.join(jst.field('name'));
+      local pure_c = jst.field('pure_C');
+      local cflags = jst.flatten(
+        [jst.field('cflags'), ['-D' + def for def in jst.field('defines')]],
+      );
+      local private_cflags = jst.flatten(
+        [
+          jst.field('private_cflags'),
+          ['-D' + def for def in jst.field('private_defines')],
+        ],
+      );
+      local stage = jst.join(jst.field('stage'), sep='/');
+      local srcs = jst.to_subdir(
+        types.Dependencies(['srcs']).artifacts(),
+        subdir=stage,
+      );
+      local hdrs = jst.to_subdir(
+        types.Dependencies(['hdrs']).artifacts(),
+        subdir=stage,
+      );
+      local component_transition = transitions.with_fpic_object_only();
+      local component_hdrs = types.Dependencies(
+        ['components'],
+        transition=component_transition,
+      ).runfiles();
+      local hdrs = jst.union(
+        [hdrs, component_hdrs],
+        disjoint=true,
+        msg='Staging conflict between component and own header files',
+      );
+      local private_hdrs = jst.to_subdir(
+        types.Dependencies(['private_hdrs']).artifacts(),
+        subdir=stage,
+      );
+      local ldflags = jst.field('ldflags');
+      local private_ldflags = jst.field('private_ldflags');
+      local version = jst.field('version');
+      local soversion =
+        if jst.field('soversion') then jst.field('soversion') else version;
+      local pkg_name =
+        if jst.field('pkg_name') then jst.join(jst.field('pkg_name')) else name;
+      local pkg_version =
+        if jst.field('pkg_version') then jst.field('pkg_version') else version;
+      local deps_transition = transitions.with_fpic_not_object_only();
+      local modified_transitions = {
+        components: component_transition,
+        private_components: component_transition,
+      };
+      local cc_opts = cc_types.CcOptions('cc_opts', transition=deps_transition);
+      local public_deps = cc_types.CcDependencies(
+        ['deps', 'proto_deps', 'cc_opts'],
+        transition=deps_transition,
+        transitions=modified_transitions,
+        components=['components'],
+      );
+      local private_fields = [
+        'deps',
+        'private_deps',
+        'hidden_private_deps',
+        'proto_deps',
+        'private_proto_deps',
+        'cc_opts',
+        'components',
+        'private_components',
+      ];
+      local private_deps = cc_types.CcDependencies(
+        private_fields,
+        transition=deps_transition,
+        transitions=modified_transitions,
+        components=['components', 'private_components'],
+      );
+      local lint_deps = types.Dependencies(
+        [
+          'deps',
+          'private_deps',
+          'hidden_private_deps',
+          'components',
+          'private_components',
+        ],
+        transition=deps_transition,
+        transitions=modified_transitions,
+      );
+      local mode =
+        if $BUILD_OBJECT_ONLY then
+          'object'
+        else if jst.field('shared') then
+          'shared'
+        else
+          'static';
+      // the archive tracker, only for a valid mode: hidden private
+      // dependencies are only allowed for shared libraries
+      local tracker =
+        if jst.field('hidden_private_deps') && mode != 'shared' then
+          jst.fail(jst.join([
+            'The library ', name, ' is built as ', mode, ' library, but ',
+            'hidden_private_deps are only allowed for shared libraries',
+          ]))
+        else
+          cc_types.CcArchiveTracker(
+            private_fields,
+            public_fields=['deps', 'proto_deps', 'cc_opts', 'components'],
+            direct_fields=[
+              'deps',
+              'private_deps',
+              'hidden_private_deps',
+              'proto_deps',
+              'private_proto_deps',
+            ],
+            hidden_fields=['hidden_private_deps'],
+            transition=deps_transition,
+            transitions=modified_transitions,
+          );
+      cc.library_result(
+        mode=mode,
+        name=name,
+        pure_c=pure_c,
+        srcs=srcs,
+        hdrs=hdrs,
+        private_hdrs=private_hdrs,
+        cflags=cflags,
+        private_cflags=private_cflags,
+        ldflags=ldflags,
+        private_ldflags=private_ldflags,
+        version=version,
+        soversion=soversion,
+        stage=stage,
+        pkg_name=pkg_name,
+        pkg_version=pkg_version,
+        public_deps=public_deps,
+        private_deps=private_deps,
+        lint_deps=lint_deps,
+        cc_opts=cc_opts,
+        tracker=tracker,
+      ),
+  },
+
+  binary: {
+    doc: 'A binary written in C++',
+    target_fields: ['srcs', 'private_hdrs', 'private_deps', 'private_proto'],
+    bool_fields: ['pure_C'],
+    string_fields: [
+      'name',
+      'stage',
+      'private_defines',
+      'private_cflags',
+      'private_ldflags',
+    ],
+    config_vars: [
+      'CC',
+      'CXX',
+      'CFLAGS',
+      'CXXFLAGS',
+      'LDFLAGS',
+      'ADD_CFLAGS',
+      'ADD_CXXFLAGS',
+      'ADD_LDFLAGS',
+      'DWP',
+      'ENV',
+      'BUILD_POSITION_INDEPENDENT',
+      'DEBUG',
+      'LINT',
+    ],
+    implicit: {cc_opts: ['//:cc_opts']},
+    field_doc: {
+      name: 'The name of the binary',
+      srcs: 'The source files of the library.',
+      private_hdrs: |||
+        Any header files that need to be present when compiling the
+        source files.
+      |||,
+      stage: |||
+        The logical location of all header and source files, as well as the
+        resulting binary file. Individual directory components are joined
+        with `'/'`.
+      |||,
+      pure_C: |||
+        If true, compile as C sources rather than C++ sources.
+        In particular, CC is used to compile rather than CXX. The binary is
+        also linked with CC, unless a dependency it links statically contains
+        C++ code (see provider `link_cxx` of `//cc:library`).
+      |||,
+      private_defines: |||
+        List of defines set for source files local to this target.
+        Each list entry will be prepended by `'-D'`.
+      |||,
+      private_cflags:
+        'List of compile flags set for source files local to this target.',
+      private_ldflags:
+        'Additional linker flags for linking external libraries.',
+      private_deps: 'Any other libraries this binary depends upon.',
+      private_proto: |||
+        Any `//proto:library` this target depends upon directly.
+        The creation of C++ bindings for this proto library as well as of
+        is dependencies will be taken care of (as anonymous targets, so no
+        duplicate work will be carried out, even if the same proto library
+        is used at various places).
+      |||,
+      cc_opts: |||
+        The C/C++ options (tools, flags, paths, toolchain, and implicit
+        dependencies). Required target, defined with rule `//cc:options`.
+      |||,
+    },
+    config_doc: {
+      CC: 'The name of the C compiler to be used (when compiling pure C code)',
+      CXX: 'The name of the C++ compiler to be used.',
+      CFLAGS: |||
+        The flags for CXX to be used instead of the default ones
+        taken from the `//:cc_opts` target
+      |||,
+      CXXFLAGS: |||
+        The flags for CXX to be used instead of the default ones
+        taken from the `//:cc_opts` target
+      |||,
+      LDFLAGS: |||
+        The linker flags do be used instead of the default ones
+        taken from the `//:cc_opts` target
+      |||,
+      ADD_CFLAGS: |||
+        The flags to add to the default ones for CC
+        taken from the `//:cc_opts` target
+      |||,
+      ADD_CXXFLAGS: |||
+        The flags to add to the default ones for CXX
+        taken from the `//:cc_opts` target
+      |||,
+      ADD_LDFLAGS: |||
+        The linker flags to add to the default ones
+        taken from the `//:cc_opts` target
+      |||,
+      DWP: |||
+        The DWARF format packaging tool to use in debug builds that enable
+        debug fission.
+        If None, the respective value from `//:cc_opts` will be taken.
+      |||,
+      ENV: 'The environment for any action generated.',
+      BUILD_POSITION_INDEPENDENT: 'Build with -fPIC.',
+      DEBUG: |||
+        Either a logically false value to disable debugging, `true` to enable
+        debugging, or a non-empty map to enable debugging with the following
+        options.
+
+        The key `'USE_DEBUG_FISSION'` expects a flag which enables the debug
+        fission mode, but does not add any flags.
+        The key `'FISSION_CONFIG'` expects a map configuring debug fission.
+         - subkey `'USE_SPLIT_DWARF'` expects a flag that, if true, adds the
+        `-gsplit-dwarf` compile flag.
+         - subkey `'DWARF_VERSION'` expects a string that adds the
+        `-gdwarf-<value>` compile flag.
+         - subkey `'USE_GDB_INDEX'` expects a flag that, if true, adds the
+        `-Wl,--gdb-index` linker flag.
+         - subkey `'USE_DEBUG_TYPES_SECTION'` expects a flag that, if true,
+        adds the `-fdebug-types-section` compile flag.
+
+        If no compile flags are otherwise configured, `['-g']` will be taken.
+      |||,
+      LINT: |||
+        Also provide nodes describing compile actions and header files;
+        those can be used by lint rules (doing also the config transition)
+        for additional checks.
+      |||,
+    },
+    artifacts_doc: 'The final binary, staged to the given directory',
+    runfiles_doc: 'None',
+    provides_doc: {
+      debug_srcs: 'Map of all sources needed for debugging.',
+      debug_hdrs: 'Map of all additional headers needed for debugging.',
+    },
+    anonymous: {
+      private_proto_deps: {
+        target: 'private_proto',
+        provider: 'proto',
+        rule_map: {
+          library: './proto:library',
+          service_library: './grpc:library',
+        },
+      },
+    },
+    expression:
+      local name = jst.assert_non_empty(
+        jst.join(jst.field('name')),
+        msg='A non-empty name has to be provided for binaries',
+      );
+      local pure_c = jst.field('pure_C');
+      local stage = jst.join(jst.field('stage'), sep='/');
+      local srcs = jst.to_subdir(
+        types.Dependencies(['srcs']).artifacts(),
+        subdir=stage,
+      );
+      local private_hdrs = jst.to_subdir(
+        types.Dependencies(['private_hdrs']).artifacts(),
+        subdir=stage,
+      );
+      local private_cflags = jst.flatten(
+        [
+          ['-D' + def for def in jst.field('private_defines')],
+          jst.field('private_cflags'),
+        ],
+      );
+      local private_ldflags = jst.field('private_ldflags');
+      cc.binary_result(
+        name=name,
+        pure_c=pure_c,
+        srcs=srcs,
+        private_hdrs=private_hdrs,
+        private_cflags=private_cflags,
+        private_ldflags=private_ldflags,
+        stage=stage,
+        deps=cc_types.CcDependencies(
+          ['private_deps', 'private_proto_deps', 'cc_opts'],
+        ),
+        lint_deps=types.Dependencies(['private_deps']),
+        cc_opts=cc_types.CcOptions('cc_opts'),
+      ),
+  },
+
+  install_with_deps: {
+    doc: |||
+      Install target's artifacts with transitive dependencies. Depending on
+      the target, artifacts and dependencies will be installed to
+      subdirectories `'bin'`, `'include'`, and `'lib'`. For library targets,
+      a pkg-config file is generated and provided in `'lib/pkgconfig'`.
+      In debug mode, depending on the target, additional artifacts needed for
+      local debugging are gathered and installed, depending on target, to
+      `'work'` and `'include'`.
+    |||,
+    config_vars: ['PREFIX'],
+    target_fields: ['targets'],
+    bool_fields: ['flat_libs', 'hdrs_only', 'skip_debug_stage'],
+    string_fields: ['prefix'],
+    implicit: {sh_opts: ['//:sh_opts']},
+    field_doc: {
+      targets: 'Targets to install artifacts from.',
+      flat_libs: |||
+        Install libraries flat to the `'lib'` subdirectory. Be aware that
+        conflicts may occur if any of the (transitive) libraries happen to
+        have the same base name.
+      |||,
+      prefix: |||
+        The prefix used for pkg-config files. The path will be made absolute
+        and individual directory components are joined with `'/'`. If no
+        prefix is specified, the value from the config variable `PREFIX` is
+        taken, with the default value being `'/'`.
+      |||,
+      hdrs_only: 'Only collect headers from deps (without subdirectory).',
+      skip_debug_stage: |||
+        If in debug mode, skip installing additional artifacts gathered if no
+        local debugging is needed, but debug targets are nonetheless desired.
+      |||,
+      sh_opts: |||
+        The shell options (shell, paths, and toolchain). Required target,
+        defined with rule `//shell:options`.
+      |||,
+    },
+    config_doc: {
+      PREFIX: |||
+        The absolute path that is used as prefix inside generated pkg-config
+        files. The default value for this variable is `'/'`. This variable
+        is ignored if the field `prefix` is set.
+      |||,
+    },
+    artifacts_doc:
+      "Installed artifacts in subdirectories (`'bin'`/`'include'`/`'lib'`).",
+    expression:
+      local targets = jst.field('targets');
+      local prefix =
+        if jst.field('prefix') then
+          jst.join([''] + jst.field('prefix'), sep='/')
+        else
+          jst.env('PREFIX', default='/');
+      local flat_libs = jst.field('flat_libs');
+      local hdrs_only = jst.field('hdrs_only');
+      local skip_debug_stage = jst.field('skip_debug_stage');
+      cc.install_with_deps_result(
+        pc_install_dir='lib/pkgconfig',
+        targets=targets,
+        sh_opts=shell_types.ShellOptions('sh_opts'),
+        prefix=prefix,
+        flat_libs=flat_libs,
+        hdrs_only=hdrs_only,
+        skip_debug_stage=skip_debug_stage,
+      ),
+  },
+}
