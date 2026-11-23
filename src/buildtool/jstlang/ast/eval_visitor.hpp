@@ -33,9 +33,9 @@
 
 namespace jstlang {
 
-/// \brief Message of a residual call to fail() with a known message.
-[[nodiscard]] auto FailMessage(ASTNode const& node)
-    -> std::optional<std::string>;
+/// \brief Throw the failure of a fail node (a residual call to fail()) with a
+/// known message, at the location of that call; otherwise, return.
+void ThrowIfFailNode(ASTNode const& node);
 
 /// \brief First node in value that is residual code (not a value), nullptr
 /// if there is none. Functions are values.

@@ -69,9 +69,7 @@ auto Evaluator::EvaluateAST(ASTNodePtr const& expr) -> ASTNodePtr {
 
 void RequireValue(ASTNodePtr const& value) {
     if (auto const* residual = FindResidual(*value)) {
-        if (auto msg = FailMessage(*residual)) {
-            throw ASTEvalError{*msg, residual->GetLocation()};
-        }
+        ThrowIfFailNode(*residual);
         throw ASTEvalError{
             "Expression cannot be evaluated, it depends on unknown values.",
             residual->GetLocation()};

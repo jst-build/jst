@@ -85,6 +85,7 @@
       '//src/buildtool/jstlang:parser',
       '//src/buildtool/jstlang/ast:ast',
       '//src/buildtool/jstlang/ast:eval_error',
+      '//src/buildtool/jstlang/ast:eval_visitor',
     ],
     stage: 'src/buildtool/build_engine/expression',
   },

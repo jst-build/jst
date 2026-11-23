@@ -66,6 +66,37 @@ template <std::same_as<jstlang::ValueType>... TTypes>
     return CheckUnaryType(lhs, types...) and CheckUnaryType(rhs, types...);
 }
 
+/// \brief Whether a node is a fail node, i.e., a residual call to fail().
+[[nodiscard]] auto IsFailNode(jstlang::ASTNode const& node) -> bool {
+    auto const* call =
+        jstlang::ASTNode::Cast<jstlang::BuiltinCallNode const*>(&node);
+    return call != nullptr and call->GetName() == "fail";
+}
+
+/// \brief The first fail node in the arguments of a built-in call, in the order
+/// of their evaluation; the items of a list argument (e.g., the operands of an
+/// operator) are arguments as well.
+[[nodiscard]] auto FirstFailNodeInCallArgs(
+    jstlang::CallNode::params_t const& params) -> jstlang::ASTNodePtr {
+    for (auto const& [name, value] : params) {
+        if (not value) {
+            continue;
+        }
+        if (IsFailNode(*value)) {
+            return value;
+        }
+        if (auto const* list =
+                jstlang::ASTNode::Cast<jstlang::ListNode const*>(value.get())) {
+            for (auto const& item : list->GetItems()) {
+                if (IsFailNode(*item)) {
+                    return item;
+                }
+            }
+        }
+    }
+    return nullptr;
+}
+
 }  // namespace
 
 namespace jstlang {
@@ -93,31 +124,54 @@ auto ASTEvalVisitor::CallBuiltinWithParams(
                                 ScopePtr const& scope) -> ASTNodePtr {
         return WithScope(scope).Evaluate(node);
     };
+    auto result = ASTNodePtr{};
     try {
-        return std::invoke(bt_it->second, loc, eval_callback, params);
+        result = std::invoke(bt_it->second, loc, eval_callback, params);
     } catch (ASTEvalError const&) {
         throw;  // keeps the values involved in the error
     } catch (std::exception const& e) {
         throw ASTEvalError{e.what()};
     }
-}
-
-auto FailMessage(ASTNode const& node) -> std::optional<std::string> {
-    if (auto const* call = ASTNode::Cast<BuiltinCallNode const*>(&node)) {
-        if (call->GetName() == "fail" and not call->GetArgs().empty() and
-            call->GetArgs()[0] != nullptr) {
-            auto const& msg = call->GetArgs()[0];
-            if (auto const* str = ASTNode::Cast<StringNode const*>(msg.get())) {
-                return str->GetValue();
-            }
-            if (msg->IsLiteral()) {
-                return ASTToJsonVisitor{VerbatimType::Full, /*json_only=*/true}
-                    .ToJson(*msg)
-                    .dump();
+    if (IsFull()) {
+        // In full evaluation, fail nodes are the only residual values. A call
+        // staying residual could not be evaluated, as an argument it needs is a
+        // fail node, which is then the value of the call. Calls of rule-only
+        // built-in functions stay residual on purpose; they are evaluated
+        // later, possibly without needing all of their arguments.
+        if (name != "fail" and not kRuleOnlyBuiltins.contains(name)) {
+            if (auto const* call =
+                    ASTNode::Cast<BuiltinCallNode const*>(result.get());
+                call != nullptr and call->GetName() == name) {
+                if (auto fail_node = FirstFailNodeInCallArgs(params)) {
+                    return fail_node;
+                }
             }
         }
     }
-    return std::nullopt;
+    return result;
+}
+
+void ThrowIfFailNode(ASTNode const& node) {
+    if (not IsFailNode(node)) {
+        return;
+    }
+    auto const& args = ASTNode::Cast<BuiltinCallNode const*>(&node)->GetArgs();
+    if (args.empty() or args[0] == nullptr) {
+        return;
+    }
+    auto const& msg = args[0];
+    // the message itself might be a fail node: that failure happened first
+    ThrowIfFailNode(*msg);
+    if (auto const* str = ASTNode::Cast<StringNode const*>(msg.get())) {
+        throw ASTEvalError{str->GetValue(), node.GetLocation()};
+    }
+    if (msg->IsLiteral()) {
+        throw ASTEvalError{
+            ASTToJsonVisitor{VerbatimType::Full, /*json_only=*/true}
+                .ToJson(*msg)
+                .dump(),
+            node.GetLocation()};
+    }
 }
 
 auto FindResidual(ASTNode const& node) -> ASTNode const* {
@@ -202,9 +256,7 @@ void ASTEvalVisitor::RequireKnown(ASTNodePtr const& value,
     if (not IsFull()) {
         return;
     }
-    if (auto msg = FailMessage(*value)) {
-        throw ASTEvalError{*msg, loc};
-    }
+    ThrowIfFailNode(*value);
     throw ASTEvalError{
         "Cannot evaluate " + what + ", it depends on unknown values.", loc};
 }
@@ -273,6 +325,9 @@ auto ASTEvalVisitor::operator()(CallNode const* node,
         if (IsUnfold() and FindResidual(*value) != nullptr) {
             return UnfoldedCall(*node, value);
         }
+        if (IsFull() and IsFailNode(*value)) {
+            return value;  // calling a fail node yields that fail node
+        }
         throw ASTEvalError{"Call target is not a function.",
                            node->GetLocation()};
     }
@@ -308,6 +363,9 @@ auto ASTEvalVisitor::operator()(CallNode const* node,
         }
         if (IsUnfold() and FindResidual(*value) != nullptr) {
             return UnfoldedCall(*node, value);
+        }
+        if (IsFull() and IsFailNode(*value)) {
+            return value;  // calling a fail node yields that fail node
         }
         throw ASTEvalError{
             "Cannot call a variable that does not contain a function.",
@@ -461,6 +519,9 @@ auto ASTEvalVisitor::operator()(IfNode const* node, ASTNodePtr const& /*self*/)
                                   : Evaluate(node->GetElseBranch());
         return branch ? std::move(branch) : kEmptyList;
     }
+    if (IsFull() and IsFailNode(*cond)) {
+        return cond;  // a conditional on a fail node yields that fail node
+    }
     RequireKnown(cond, "condition", node->GetLocation());
 
     return std::make_shared<IfNode>(node->GetLocation(),
@@ -606,6 +667,9 @@ auto ASTEvalVisitor::operator()(UnaryOperationNode const* node,
                                 ASTNodePtr const& /*self*/) const
     -> ASTNodePtr {
     auto expr = Evaluate(node->GetExpression());
+    if (IsFull() and IsFailNode(*expr)) {
+        return expr;  // an operation on a fail node yields that fail node
+    }
 
     // resolve UnaryOperationNode
     auto loc = node->GetLocation();
@@ -647,6 +711,15 @@ auto ASTEvalVisitor::operator()(LookupNode const* node,
                                             std::move(container),
                                             std::move(default_value));
     }
+    if (IsFull()) {
+        // strict in the container and the index (not in the default value): a
+        // lookup in or with a fail node yields that fail node
+        for (auto const& operand : {container, index}) {
+            if (IsFailNode(*operand)) {
+                return operand;
+            }
+        }
+    }
 
     if (ASTNode::Cast<MapNode const*>(container.get()) != nullptr) {
         auto result = CallBuiltin("get", loc, index, container, default_value);
@@ -683,6 +756,9 @@ auto ASTEvalVisitor::operator()(BinaryOperationNode const* node,
     -> ASTNodePtr {
     auto const& loc = node->GetLocation();
     auto lhs = Evaluate(node->GetLhs());
+    if (IsFull() and IsFailNode(*lhs)) {
+        return lhs;  // an operation on a fail node yields that fail node
+    }
 
     // short-circuit evaluation: the right operand is not evaluated if the
     // left one already decides the result of && and ||
@@ -694,6 +770,9 @@ auto ASTEvalVisitor::operator()(BinaryOperationNode const* node,
         }
     }
     auto rhs = Evaluate(node->GetRhs());
+    if (IsFull() and IsFailNode(*rhs)) {
+        return rhs;  // an operation on a fail node yields that fail node
+    }
 
     // resolve BinaryOperationNode
     if (IsUnfold() and

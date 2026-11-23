@@ -398,7 +398,8 @@ TEST_CASE("runtime evaluator", "[errors]") {
 TEST_CASE("runtime evaluator", "[rule functions]") {
     // fake rule functions: FIELD returns a target name for "deps" and
     // ["field:<name>"] otherwise, DEP_PROVIDES returns a list for provider
-    // "list" of a target name, the default otherwise
+    // "list" of a target name, the default otherwise, RESULT returns the
+    // provides
     auto functions = FunctionMap::MakePtr(
         {{"FIELD",
           [](auto&& eval, auto const& expr, auto const& env) {
@@ -409,6 +410,10 @@ TEST_CASE("runtime evaluator", "[rule functions]") {
               }
               return ExpressionPtr{
                   Expression::list_t{ExpressionPtr{"field:" + name->String()}}};
+          }},
+         {"RESULT",
+          [](auto&& eval, auto const& expr, auto const& env) {
+              return eval(expr->Get("provides", Expression::kEmptyMap), env);
           }},
          {"DEP_PROVIDES", [](auto&& eval, auto const& expr, auto const& env) {
               auto dep = eval(expr["dep"], env);
@@ -451,6 +456,43 @@ TEST_CASE("runtime evaluator", "[rule functions]") {
           nlohmann::json::parse(R"(["d"])"));
     CHECK(eval("jst.length(jst.dep_provides(jst.field('deps')[0], 'list', "
                "default=jst.fail('unused')))") == nlohmann::json(2));
+
+    // a failing call in an argument of a rule function reports its message,
+    // also if residual code uses its result
+    auto error_of = [&functions](std::string const& code) -> std::string {
+        auto config = ToConfig(nlohmann::json::object());
+        auto error = std::string{};
+        auto result = JstlangEvaluator::Evaluate(
+            Parse(code),
+            jstlang::Bindings::Empty(),
+            &config,
+            functions,
+            [&error](auto const& msg) { error = msg; });
+        CHECK_FALSE(result);
+        return error;
+    };
+    CHECK(error_of("jst.result(provides={v: [jst.fail('failed in list')]})")
+              .find("failed in list") != std::string::npos);
+    CHECK(error_of("jst.result(provides={v: jst.get('a', jst.fail('in map'))})")
+              .find("in map") != std::string::npos);
+    CHECK(error_of("local f(x) = if x then jst.fail('failed ' + 'late') "
+                   "else {}; jst.result(provides={v: jst.get('a', f(true))})")
+              .find("failed late") != std::string::npos);
+    // a lookup (also of a method) in a value that a condition known only at
+    // run time turns into a failing call reports the failure's message
+    CHECK(error_of("local t = if jst.field('x') then jst.fail('guarded') "
+                   "else {m: 1}; jst.result(provides={v: t.m})")
+              .find("guarded") != std::string::npos);
+    CHECK(error_of("local t = if jst.field('x') then jst.fail('guarded call') "
+                   "else {m(): 1}; jst.result(provides={v: t.m()})")
+              .find("guarded call") != std::string::npos);
+    // a message that fails itself reports that (earlier) failure
+    CHECK(error_of("jst.result(provides={v: jst.fail(jst.fail('inner'))})")
+              .find("inner") != std::string::npos);
+    CHECK(error_of("jst.result(provides={v: jst.fail('outer ' + "
+                   "jst.fail('inner'))})")
+              .find("inner") != std::string::npos);
+
     // without rule functions, rule-only functions cannot be evaluated
     auto config = ToConfig(nlohmann::json::object());
     CHECK_FALSE(JstlangEvaluator::Evaluate(Parse("jst.field('x')"),

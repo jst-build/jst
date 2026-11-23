@@ -26,6 +26,7 @@
 #include "src/buildtool/build_engine/expression/expression.hpp"
 #include "src/buildtool/jstlang/ast/ast_context.hpp"
 #include "src/buildtool/jstlang/ast/eval_error.hpp"
+#include "src/buildtool/jstlang/ast/eval_visitor.hpp"
 #include "src/buildtool/jstlang/parser.hpp"
 
 using jstlang::AnonTargetNode;
@@ -49,6 +50,7 @@ using jstlang::OpaqueValue;
 using jstlang::RequireValue;
 using jstlang::ResultNode;
 using jstlang::StringNode;
+using jstlang::ThrowIfFailNode;
 using jstlang::ValueToJson;
 using jstlang::VarNode;
 
@@ -233,6 +235,9 @@ class ExpressionValue final : public OpaqueValue {
     if (IsFunction(*value)) {
         throw EvalError{"Expected a value, but found a function."};
     }
+    // a fail node as (part of) a value, e.g., in an argument of a rule
+    // function: report its message
+    ThrowIfFailNode(*value);
     throw EvalError{"Expected a value, but found unevaluated code."};
 }
 
