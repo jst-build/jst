@@ -30,11 +30,6 @@
 #include "src/utils/cpp/expected.hpp"
 #include "src/utils/cpp/hash_combine.hpp"
 
-namespace std {
-template <typename>
-struct hash;
-}
-
 /// \brief Utility functions for tree operations.
 class TreeOperationsUtils final {
   public:

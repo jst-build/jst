@@ -64,11 +64,6 @@ struct TreeStructureRoot final {
     [[nodiscard]] auto ComputeHash() const -> std::size_t;
 };
 
-namespace std {
-template <typename>
-struct hash;
-}
-
 /// \brief Generalized representation of roots that must be evaluated before the
 /// real build starts.
 class PrecomputedRoot final {
