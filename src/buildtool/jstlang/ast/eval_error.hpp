@@ -15,8 +15,10 @@
 #ifndef INCLUDED_SRC_BUILDTOOL_JSTLANG_AST_EVAL_ERROR_HPP
 #define INCLUDED_SRC_BUILDTOOL_JSTLANG_AST_EVAL_ERROR_HPP
 
+#include <cstddef>
 #include <cstdint>
 #include <ostream>
+#include <sstream>
 #include <stdexcept>
 #include <string>
 #include <utility>
