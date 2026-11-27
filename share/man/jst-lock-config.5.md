@@ -37,8 +37,10 @@ The following fields are supported:
  - *`"alias"`* has a string value defining the new name under which the
    imported repository should be found in the output configuration. This entry
    is optional. If not provided, the value for the key `"repo"` ***must*** exist
-   and its value is used instead.
-  
+   and its value is used instead. If a repository of that name already exists,
+   either from the `"repositories"` field or from an earlier import, the
+   existing repository is kept and the import is skipped with a warning.
+
  - *`"remap"`* has as value a JSON object with string key-value pairs defining
    a mapping between repository names that would be brought in by this import
    (possibly transitively) and already imported repositories. This mapping can

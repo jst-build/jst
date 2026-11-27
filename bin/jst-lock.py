@@ -889,10 +889,11 @@ def name_imports(to_import: List[str],
                  extra_imports: List[str],
                  existing: Set[str],
                  base_name: str,
-                 main: Optional[str] = None) -> Dict[str, str]:
+                 main: str) -> Dict[str, str]:
     """Assign names to the repositories to import in such a way that
-    no conflicts arise."""
-    assign: Dict[str, str] = {}
+    no conflicts arise. The main repository is named base_name, which the
+    caller has to ensure is not an existing name."""
+    assign: Dict[str, str] = {main: base_name}
 
     def find_name(name: str) -> str:
         base: str = "%s/%s" % (base_name, name)
@@ -905,10 +906,8 @@ def name_imports(to_import: List[str],
             if (candidate not in existing) and (candidate not in assign):
                 return candidate
 
-    if main is not None and (base_name not in existing):
-        assign[main] = base_name
-        to_import = [x for x in to_import if x != main]
-        extra_imports = [x for x in extra_imports if x != main]
+    to_import = [x for x in to_import if x != main]
+    extra_imports = [x for x in extra_imports if x != main]
     for repo in to_import + extra_imports:
         assign[repo] = find_name(repo)
     return assign
@@ -1173,6 +1172,15 @@ def handle_import(remote_type: str, remote_stub: Dict[str, Any],
     extra_imports = sorted(extra_imports)
 
     import_name = import_as if import_as is not None else foreign_name
+    if import_name in core_repos:
+        # Never rename a clashing import: nothing could refer to the new name
+        # and every reference to the existing name would silently keep using
+        # the existing repository.
+        warn(fail_context +
+             "Skipping import of repository %r, as a repository named %r "
+             "already exists" % (foreign_name, import_name))
+        return core_repos
+
     assign: Dict[str, str] = name_imports(ordered_imports,
                                           extra_imports,
                                           set(core_repos.keys()),

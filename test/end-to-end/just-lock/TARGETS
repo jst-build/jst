@@ -67,6 +67,13 @@
     ],
   },
 
+  'alias-collision': {
+    type: '@rules//shell/test:script',
+    name: 'alias-collision',
+    test: 'alias-collision.sh',
+    deps: ['//end-to-end:lock-tool-under-test'],
+  },
+
   'local-roots': {
     type: '@rules//shell/test:script',
     name: 'local-roots',
@@ -182,6 +189,7 @@
              'git-imports',
              'computed',
              'file-imports',
+             'alias-collision',
              'local-roots',
              'archive-imports',
              'git-tree-imports',

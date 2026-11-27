@@ -19,9 +19,10 @@ project, centered around multi-repository configuration composition.
 
 The main functionality of the tool is to import declared dependencies from
 other *jst-build* projects and generate a repository configuration that can
-directly be used by **`jst`**(1). The imported repositories are renamed so
-that no conflicts arise, and in a way that records which repository pulled
-them in as a dependency. This mirrors the capabilities of existing tools such as
+directly be used by **`jst`**(1). Each imported repository is named by its
+alias, and its transitive dependencies are renamed so that no conflicts arise,
+and in a way that records which repository pulled them in as a dependency. An
+import whose alias is already taken is skipped with a warning. This mirrors the capabilities of existing tools such as
 **`jst-import-git`**(1) and extends them by features such as implicitly
 allowing multiple imports to take place and supporting imports from sources
 other than Git repositories (e.g., distfiles, local clones, repositories under
