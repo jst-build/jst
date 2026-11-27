@@ -72,11 +72,6 @@ Root for local CAS, cache, and build directories. The path will be created if
 it does not exist already.  
 Default: path *`".cache/jst"`* in user's home directory.
 
-**`--backend`** *`PATH`*  
-Name in *`PATH`* of, or path to, the binary carrying out the build; which
-binary that is, is an implementation detail of **`jst`**(1).
-Default: *`"jst_backend"`*.
-
 **`-L`**, **`--local-launcher`** *`JSON_ARRAY`*  
 JSON array with the list of strings representing the launcher to prepend
 any commands being executed locally.  

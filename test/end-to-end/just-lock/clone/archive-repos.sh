@@ -107,7 +107,7 @@ cat > clone.json <<EOF
 }
 EOF
 "${JUST_LOCK}" -C repos.in.json -o repos.json --local-build-root "${LOCK_LBR}" \
-               --backend "${JUST}" --clone $(cat clone.json | jq -c) 2>&1
+               --clone $(cat clone.json | jq -c) 2>&1
 echo
 echo Output config:
 cat repos.json

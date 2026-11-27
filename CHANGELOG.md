@@ -72,8 +72,10 @@
   `jst backend` to specify the subcommands of the build tool backend
   explicitly.
 - The legacy option `--just`, a synonym for `--backend` naming the build tool
-  backend to be launched, has been removed from `jst`, `jst-lock` and the
-  bootstrap launcher `bin/jst.py`; use `--backend` instead.
+  backend to be launched, has been removed from `jst` and the bootstrap
+  launcher `bin/jst.py`; use `--backend` instead.
+- The option `--backend` (and its legacy synonym `--just`) has been removed
+  from `jst-lock`, which never calls the build tool.
 - The options of `jst` are now part of its subcommands and, like the options
   of `jst backend`, they are given *after* the subcommand name: each
   subcommand accepts exactly those options that are meaningful for it and
