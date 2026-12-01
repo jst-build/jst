@@ -118,7 +118,7 @@ cat "${LOG}"
 echo === backend passthrough still works ===
 "${JST}" backend --help > "${LOG}" 2>&1 || true
 cat "${LOG}" | head -n 5
-"${JST}" --norc --backend "${TOOL}" backend version > "${LOG}" 2>&1
+"${JST}" backend --norc --backend "${TOOL}" version > "${LOG}" 2>&1
 cat "${LOG}"
 grep '"version"' "${LOG}"
 

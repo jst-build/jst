@@ -65,8 +65,8 @@ check() {
   expected="$1"
   shift
   echo "--- analyse $*"
-  "${JUST_MR}" --norc --local-build-root "${LBR}" -C repos.json \
-    --backend "${JUST}" analyse "$@" > out.log 2>&1 || {
+  "${JUST_MR}" analyse --norc --local-build-root "${LBR}" -C repos.json \
+    --backend "${JUST}" "$@" > out.log 2>&1 || {
       echo "FAILED to analyse $*"; cat out.log; exit 1; }
   got=$(grep -o "Requested target '[^']*'" out.log | head -1 \
         | sed "s|Requested target '||; s|'$||")
@@ -83,8 +83,8 @@ check_fail() {
   expected="$1"
   shift
   echo "--- analyse $* (expecting failure)"
-  if "${JUST_MR}" --norc --local-build-root "${LBR}" -C repos.json \
-       --backend "${JUST}" analyse "$@" > out.log 2>&1; then
+  if "${JUST_MR}" analyse --norc --local-build-root "${LBR}" -C repos.json \
+       --backend "${JUST}" "$@" > out.log 2>&1; then
     echo "FAILED: analysing $* should not have succeeded"
     cat out.log
     exit 1
