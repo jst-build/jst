@@ -162,7 +162,7 @@ Now, if we try to run the test by simply specifying the target architecture,
 we find that the binary to be tested is still only built for host.
 
 ``` sh
-$ jst analyse --dump-targets - -DTOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -DOS=\"linux\" -DARCH=\"x86_64\" -DTARGET_ARCH=\"arm64\" test basic
+$ jst analyse --dump-targets - -DTOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -DOS=\"linux\" -DARCH=\"x86_64\" -DTARGET_ARCH=\"arm64\" //test:basic
 INFO: Found 4 repositories involved
 INFO: Requested target '""//test:basic' with config: {
         "TOOLCHAIN_CONFIG": {
@@ -277,7 +277,7 @@ itself) which does not require any credentials; nevertheless, it
 still accepts any credentials provided.
 
 ``` sh
-$ jst build -D=TOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -DOS=\"linux\" -DARCH=\"x86_64\" -DTARGET_ARCH=\"arm64\" -DARCH_DISPATCH='{"arm64":{"runner":"arm64-worker"}}' --endpoint-configuration dispatch.json --tls-ca-cert ca.crt --tls-client-cert client.crt --tls-client-key client.key test basic
+$ jst build -D=TOOLCHAIN_CONFIG='{"FAMILY":"gnu"}' -DOS=\"linux\" -DARCH=\"x86_64\" -DTARGET_ARCH=\"arm64\" -DARCH_DISPATCH='{"arm64":{"runner":"arm64-worker"}}' --endpoint-configuration dispatch.json --tls-ca-cert ca.crt --tls-client-cert client.crt --tls-client-key client.key //test:basic
 INFO: Found 4 repositories involved
 INFO: Requested target '""//test:basic' with config: {
         "ARCH": "x86_64",
@@ -438,7 +438,7 @@ configurations. Still, credentials and dispatch information need
 to be provided.
 
 ``` shell
-$ jst build -DOS=\"linux\" -DARCH=\"x86_64\" -DARCH_DISPATCH='{"arm64":{"runner":"arm64-worker"}}' --endpoint-configuration dispatch.json --tls-ca-cert ca.crt --tls-client-cert client.crt --tls-client-key client.key test ALL
+$ jst build -DOS=\"linux\" -DARCH=\"x86_64\" -DARCH_DISPATCH='{"arm64":{"runner":"arm64-worker"}}' --endpoint-configuration dispatch.json --tls-ca-cert ca.crt --tls-client-cert client.crt --tls-client-key client.key //test:ALL
 INFO: Found 4 repositories involved
 INFO: Requested target '""//test:ALL' with config: {
         "ARCH": "x86_64",

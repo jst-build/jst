@@ -210,7 +210,7 @@ is the name of the artifact that should be printed on the command line,
 in our case `stdout`:
 
 ``` sh
-$ jst build -P stdout tests greet
+$ jst build -P stdout //tests:greet
 INFO: Found 3 repositories involved
 INFO: Requested target '@tutorial//tests:greet' with config: {}
 INFO: Target tainted ["test"].
@@ -244,7 +244,7 @@ associated with the test and the test binary is, of course, one of its
 inputs.
 
 ``` sh
-$ jst analyse --request-action-input -1 tests greet
+$ jst analyse --request-action-input -1 //tests:greet
 INFO: Found 3 repositories involved
 INFO: Requested target '@tutorial//tests:greet' with config: {}
 INFO: Request is input of action #-1
@@ -287,7 +287,7 @@ installing the inputs to this action. Requesting the inputs of an action
 can also be useful when debugging a build failure.
 
 ``` sh
-$ jst install -o work --request-action-input -1 tests greet
+$ jst install -o work --request-action-input -1 //tests:greet
 INFO: Found 3 repositories involved
 INFO: Requested target '@tutorial//tests:greet' with config: {}
 INFO: Request is input of action #-1

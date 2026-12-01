@@ -183,9 +183,8 @@ Use subcommand `build` to build the binary:
 $ jst build //src:helloworld
 ```
 
-The first argument is `src`, which specifies the module path of the target,
-relative to the workspace root. The second argument specifies the target name to
-build: `helloworld`.
+The argument `//src:helloworld` refers to the target `helloworld` in the module
+`src`, a path relative to the workspace root.
 
 `jst` will produce an output similar to this:
 
@@ -204,7 +203,7 @@ file system, use the subcommand `install` and specify the output path via the
 option `-o`:
 
 ``` sh
-$ jst install src helloworld -o out
+$ jst install //src:helloworld -o out
 ```
 
 > Note: you should see only cache hits, because all actions are identical.
