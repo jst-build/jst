@@ -1,0 +1,147 @@
+local cc_prebuilt = import '//cc/prebuilt/utils.jst';
+local types = import '//types.jst';
+local cc_types = import '//cc/types.jst';
+
+{
+  library: {
+    doc: 'A prebuilt C++ library',
+    target_fields: ['lib', 'hdrs', 'deps', 'pkg_config'],
+    string_fields: ['name', 'version', 'stage', 'defines', 'cflags', 'ldflags'],
+    bool_fields: ['pure_C'],
+    implicit: {
+      cc_opts: ['//:cc_opts'],
+      config_reader: ['//:cc/prebuilt/read_pkgconfig.py'],
+    },
+    config_vars: ['ENV'],
+    field_doc: {
+      name: |||
+        The name of the library (without leading `'lib'` or trailing file name
+        extension), also used as name for pkg-config files.
+      |||,
+      version: |||
+        The library version, used for pkg-config files. Individual version
+        components are joined with `'.'`.
+      |||,
+      lib: |||
+        The actual prebuilt library. If multiple libraries are specified
+        (e.g., one depends on the other), the order matters. Library types
+        cannot be mixed. All of them have to be either static or shared.
+      |||,
+      hdrs: 'Any public header files of the library.',
+      deps: 'Any other libraries this library depends upon.',
+      stage: |||
+        The logical location of all header and source files, as well as the
+        resulting library file. Individual directory components are joined
+        with `'/'`.
+      |||,
+      defines: |||
+        List of defines set for this target and its consumers.
+        Each list entry will be prepended by `'-D'`.
+      |||,
+      cflags: 'List of compile flags set for this target and its consumers.',
+      ldflags:
+        'Additional linker flags (typically for linking system libraries).',
+      pure_C: |||
+        If true, the library consists of C code only, so targets linking it
+        statically do not need the C++ compiler for linking. Otherwise (the
+        default), it is considered a C++ library. Has no effect on how the
+        library itself is built, nor for shared libraries.
+      |||,
+      pkg_config: |||
+        Pkg-config file for optional infer of public cflags and ldflags. If
+        multiple files are specified (e.g., one depends on the other), the
+        first one is used as entry. Note that if this field is non-empty the
+        tool `'pkg-config'` must be available in `PATH`, which is taken
+        from `//:cc_opts` or the `ENV` variable.
+      |||,
+      cc_opts: |||
+        The C/C++ options (tools, flags, paths, toolchain, and implicit
+        dependencies). Required target, defined with rule `//cc:options`.
+      |||,
+      config_reader: |||
+        Helper deriving the compile and link flags from the library's pkg-config
+        files. Optional target: if the target layer does not define it, the file
+        of that name is used. A replacement must be a target with a single
+        executable artifact accepting the same arguments.
+      |||,
+    },
+    artifacts_doc: |||
+      The actual library (libname.a or libname.so). Only static libraries are
+      staged in the specified directory.
+    |||,
+    runfiles_doc: 'The public headers staged to the specified directory.',
+    provides_doc: {
+      compile_deps: |||
+        Map of artifacts specifying any additional files that, besides the
+        runfiles have to be present in compile actions of targets depending on
+        this library.
+      |||,
+      link_deps: |||
+        Map of artifacts specifying any additional files that, besides the
+        artifacts, have to be present in a link actions of targets depending on
+        this library
+      |||,
+      run_libs: |||
+        Map of artifacts specifying all files, including the artifacts of this
+        library if shared, that have to be present in link actions of targets
+        depending on this library.
+      |||,
+      link_args: |||
+        List of strings that have to be added to the command line for linking
+        actions in targets depending on this library.
+      |||,
+      run_libs_args: |||
+        List of strings that have to be added to the command line for linking
+        the shared libraries (and the static libraries they need) in targets
+        depending on this library, after the `link_args`.
+      |||,
+      own_archive_ids: |||
+        Archive ids provided by this library as a set (map to `true`).
+      |||,
+      public_archive_ids: |||
+        Archive ids visible from transitive public dependencies, up to shared
+        libraries, as a set (map to `true`).
+      |||,
+      compile_args: |||
+        List of strings that have to be added to the command line for compile
+        actions in targets depending on this library.
+      |||,
+      link_cxx: |||
+        Whether targets linking this library have to use the C++ compiler for
+        linking: true for static libraries unless `pure_C` is set, or if a
+        dependency requires it.
+      |||,
+    },
+    expression:
+      local name = jst.assert_non_empty(
+        jst.join(jst.field('name')),
+        msg='name is required for prebuilt library',
+      );
+      local version = jst.field('version');
+      local stage = jst.join(jst.field('stage'), sep='/');
+      local cflags = jst.flatten(
+        [jst.field('cflags'), ['-D' + def for def in jst.field('defines')]],
+      );
+      local ldflags = jst.field('ldflags');
+      local libs = types.Dependencies(['lib']).artifacts_list();
+      local hdrs = types.Dependencies(['hdrs']).artifacts_list();
+      local config_reader =
+        types.Dependencies(['config_reader']).single_artifact('config_reader');
+      local pkg_configs = types.Dependencies(['pkg_config']).artifacts_list();
+      cc_prebuilt.prebuilt_result(
+        name=name,
+        version=version,
+        stage=stage,
+        cflags=cflags,
+        ldflags=ldflags,
+        pure_c=jst.field('pure_C'),
+        libs=libs,
+        hdrs=hdrs,
+        config_reader=config_reader,
+        pkg_configs=pkg_configs,
+        deps=cc_types.CcDependencies(['deps']),
+        cc_opts=cc_types.CcOptions('cc_opts'),
+        tracker=cc_types.CcArchiveTracker(['deps']),
+      ),
+  },
+}

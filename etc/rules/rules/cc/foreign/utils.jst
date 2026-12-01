@@ -1,0 +1,96 @@
+local cc = import '//cc/utils.jst';
+local cc_prebuilt = import '//cc/prebuilt/utils.jst';
+
+// The paths below the install directory "install".
+// - `paths` The paths relative to the install directory.
+local install_paths(paths) = [jst.join(['install', p], sep='/') for p in paths];
+
+// Returns list of artifact maps (each map contains a single artifact)
+// with the given prefix being stripped from their path.
+// - `artifacts` A single map containing all artifacts.
+// - `paths`     List of (unprefixed) artifacts paths to consider.
+// - `prefix`    Prefix to strip from the artifact's path.
+local unprefixed_artifacts_list(artifacts, paths, prefix) = [
+  {[path]: jst.get(jst.join([prefix, path], sep='/'), artifacts)}
+  for path in paths
+];
+
+// The dependencies installed (with pkg-config files) for use as LOCALBASE.
+// - `targets` The (C/C++) targets to install.
+// - `sh_opts` The shell options object.
+local localbase_artifacts(targets, sh_opts) = cc.install_with_deps_artifacts(
+  pc_install_dir='lib/pkgconfig',
+  targets=targets,
+  sh_opts=sh_opts,
+);
+
+// Extract the given files and directories from an install directory, by an
+// action declaring them as outputs.
+// - `install_dir` The artifacts of the install directory.
+// - `files`       The paths of the files to extract.
+// - `dirs`        The paths of the directories to extract.
+// - `sh_opts`     The shell options object.
+// - `label`       The label of the action.
+local extracted_artifacts(install_dir, files, dirs, sh_opts, label) =
+  local sh_path = jst.join(sh_opts.get_list('path'), sep=':');
+  jst.action(
+    inputs=sh_opts.toolchain_artifacts() + install_dir,
+    cmd=[sh_opts.tool_call('sh'), '-c', ':'],
+    outs=files,
+    out_dirs=dirs,
+    env=
+      (if sh_path then {PATH: sh_path} else {})
+      + jst.env('ENV', default={}),
+    label=label,
+  );
+
+// The result of a foreign `data` rule: the given files and directories of
+// the install directory.
+// - `install_dir` The artifacts containing the installed files.
+// - `out_files`   The files, relative to the install directory.
+// - `out_dirs`    The directories, relative to the install directory.
+local data_result(install_dir, out_files, out_dirs) = jst.result(
+  artifacts=jst.union(
+    unprefixed_artifacts_list(
+      install_dir,
+      paths=out_files + out_dirs,
+      prefix='install',
+    ),
+  ),
+);
+
+// The result of a foreign `library` rule: the library described by the
+// layout, provided as prebuilt C/C++ library (see
+// `cc_prebuilt.prebuilt_result`).
+// - `pure_c`        The library consists of C code only (no C++).
+// - `layout`        The LibraryLayout object.
+// - `install_dir`   The artifacts containing the installed files.
+// - `config_reader` The helper reading pkg-config files.
+// - `deps`          The CcDependencies object of the library.
+// - `cc_opts`       The C/C++ options object.
+// - `tracker`       The CcArchiveTracker of the dependencies.
+local library_result(name, version, stage, cflags, ldflags, pure_c, layout, install_dir, config_reader, deps, cc_opts, tracker) =
+  cc_prebuilt.prebuilt_result(
+    name=name,
+    version=version,
+    stage=stage,
+    cflags=cflags,
+    ldflags=ldflags,
+    pure_c=pure_c,
+    libs=layout.libs(install_dir),
+    hdrs=layout.hdrs(install_dir),
+    config_reader=config_reader,
+    pkg_configs=layout.pkg_configs(install_dir),
+    deps=deps,
+    cc_opts=cc_opts,
+    tracker=tracker,
+  );
+
+{
+  install_paths: install_paths,
+  unprefixed_artifacts_list: unprefixed_artifacts_list,
+  localbase_artifacts: localbase_artifacts,
+  extracted_artifacts: extracted_artifacts,
+  data_result: data_result,
+  library_result: library_result,
+}

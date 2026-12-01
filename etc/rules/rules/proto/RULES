@@ -1,4 +1,5 @@
-local common = import '//expressions.jst';
+local types = import '//types.jst';
+
 
 {
   library: {
@@ -21,7 +22,9 @@ local common = import '//expressions.jst';
       name: 'The name of the (abstract) library.',
       service: |||
         If true, generate a service library (with access to `'rpc'`
-        definitions) instead of a regular one.
+        definitions) instead of a regular one. The C/C++ rules implement
+        services with gRPC (rule `//cc/grpc:library`, options
+        `//:cc_proto_opts` and `//:cc_grpc_opts`).
       |||,
     },
     artifacts_doc: 'None',
@@ -30,7 +33,7 @@ local common = import '//expressions.jst';
       proto: |||
         A list containing a single target-graph node with the definition of
         this proto library. The node types generated are `'library'` and
-        `'service library'`.
+        `'service_library'`.
       |||,
     },
     expression:
@@ -44,7 +47,7 @@ local common = import '//expressions.jst';
           jst.result(
             artifacts=jst.to_subdir(
               jst.union(
-                common.field_artifacts_list(fieldname='srcs'),
+                types.Dependencies(['srcs']).artifacts_list(),
                 disjoint=true,
                 msg='Sources have to be conflict free',
               ),
@@ -53,15 +56,12 @@ local common = import '//expressions.jst';
           ),
         ),
       ];
-      local deps = common.field_list_provider(
-        fieldname='deps',
-        provider='proto',
-      );
+      local deps = types.Dependencies(['deps']).provider_flat('proto');
       local name = [name];
       local stage = [stage];
       local proto = [
         jst.abstract_node(
-          if jst.field('service') then 'service library' else 'library',
+          if jst.field('service') then 'service_library' else 'library',
           string_fields={name: name, stage: stage},
           target_fields={srcs: srcs, deps: deps},
         ),

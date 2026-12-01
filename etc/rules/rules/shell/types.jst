@@ -1,0 +1,16 @@
+local types = import '//types.jst';
+
+// ShellOptions: the shell options, an Options object (see `//types.jst`)
+// falling back to "sh" if no shell is provided.
+// - `fieldname` The shell options targets of the implicit field `fieldname`.
+// - `transition={}` The configuration transition for analyzing the targets.
+//
+// Methods: The same as Options.
+local ShellOptions(fieldname, transition={}) =
+  types.Options(fieldname, transition=transition, defaults={sh: ['sh']});
+
+
+// exported constructors
+{
+  ShellOptions: ShellOptions,
+}

@@ -1,0 +1,182 @@
+local cc = import '//cc/utils.jst';
+
+// Configure, build, and install a CMake project; return the action's
+// output directory "install" as artifact map.
+// - `source_dir`       The staged project sources.
+// - `cmake_options`    Additional options for CMake.
+// - `cmake_defines`    Defines for CMake (passed as "-D").
+// - `cmake_jobs`       Number of parallel jobs.
+// - `pre_cmds`         Commands to run before the build.
+// - `post_cmds`        Commands to run after the build.
+// - `expand_exec`      The tool expanding variables in command lines.
+// - `resolve_symlinks` Resolve symlinks in the installed artifacts.
+// - `foreign_opts`     The foreign build options object.
+// - `cc_opts`          The C/C++ options object.
+// - `sh_opts`          The shell options object.
+// - `cmake_subdir`     The subdirectory of the project to build.
+// - `localbase_dir`    Staged dependencies (LOCALBASE).
+// - `cmake_targets`    The targets to build (default: ["install"]).
+local cmake_build_artifacts(source_dir, cmake_options, cmake_defines, cmake_jobs, pre_cmds, post_cmds, expand_exec, resolve_symlinks, foreign_opts, cc_opts, sh_opts, cmake_subdir=[], localbase_dir={}, cmake_targets=null) =
+  local toolchain = jst.union(
+    [o.toolchain_artifacts() for o in [foreign_opts, cc_opts, sh_opts]],
+    disjoint=true,
+    msg='Toolchain trees may not overlap',
+  );
+  local toolchain_dir = 'toolchain';
+  local sh = sh_opts.tool_call('sh');
+  local cmake_flags = jst.flatten(
+    [
+      ['-D' + define for define in cmake_defines],
+      cmake_options,
+      if $BUILD_POSITION_INDEPENDENT then
+        ['-DCMAKE_POSITION_INDEPENDENT_CODE=ON'],
+      ['-DCMAKE_INSTALL_RPATH=$ORIGIN;$ORIGIN/../lib'],
+    ],
+  );
+  local build_position_independent = null;
+  local make_tool = foreign_opts.tool_call('make');
+  local cmake_tool = foreign_opts.tool_call('cmake');
+  local cc_tool = cc.c_compiler(cc_opts=cc_opts);
+  local cxx_tool = cc.cxx_compiler(cc_opts=cc_opts);
+  local cflags = jst.join(
+    cc.c_flags(
+      build_position_independent=build_position_independent,
+      cc_opts=cc_opts,
+    ),
+    sep=' ',
+  );
+  local cxxflags = jst.join(
+    cc.cxx_flags(
+      build_position_independent=build_position_independent,
+      cc_opts=cc_opts,
+    ),
+    sep=' ',
+  );
+  local ldflags = jst.join(
+    jst.env('LDFLAGS', default=cc_opts.get_list('ldflags')),
+    sep=' ',
+  );
+  local ar_tool = jst.env('AR', default=cc_opts.tool_call('ar'));
+  local sh_path = jst.join(sh_opts.get_list('path'), sep=':');
+  local sh_env = if sh_path then {PATH: sh_path} else {};
+  local path = jst.join(
+    jst.nub_left(foreign_opts.get_list('path') + cc_opts.get_list('path')),
+    sep=':',
+  );
+  local env = jst.union(
+    [
+      {
+        CC: cc_tool,
+        CXX: cxx_tool,
+        CXXFLAGS: cxxflags,
+        CFLAGS: cflags,
+        LDFLAGS: ldflags,
+        AR: ar_tool,
+        MAKE: make_tool,
+        CMAKE: cmake_tool,
+      },
+      sh_env,
+      jst.env('ENV', default={}),
+    ],
+  );
+  local cmake_jobs =
+    if cmake_jobs then
+      ['CMAKE_BUILD_PARALLEL_LEVEL=' + jst.join_cmd(cmake_jobs)];
+  local cmake_subdir = jst.join(cmake_subdir, sep='/');
+  local cmake_targets = if cmake_targets then cmake_targets else ['install'];
+  local script = {
+    'run_cmake.sh': jst.make_blob(
+      jst.join(
+        jst.flatten(
+          [
+            [
+              'set -eu',
+              'mkdir -p scratch install',
+              'readonly ROOT="$(pwd)"',
+              'export TMPDIR="$(pwd)/scratch"',
+              'export TOOLCHAIN="$(pwd)/toolchain"',
+              'export LOCALBASE="$(pwd)/localbase"',
+              if cc_opts.is_tool_bundled('cc') then 'export CC=$(pwd)/${CC}' else '',
+              if cc_opts.is_tool_bundled('cxx') then 'export CXX=$(pwd)/${CXX}' else '',
+              if cc_opts.is_tool_bundled('ar') then 'export AR=$(pwd)/${AR}' else '',
+              if foreign_opts.is_tool_bundled('make') then 'export MAKE=$(pwd)/${MAKE}' else '',
+              if foreign_opts.is_tool_bundled('cmake') then 'export CMAKE=$(pwd)/${CMAKE}' else '',
+              jst.join(['export PATH=', jst.join_cmd([path]), '${PATH:+:}"${PATH}"']),
+            ],
+            if pre_cmds then
+              jst.flatten([['(', 'set --', 'cd ./source'], pre_cmds, [')']]),
+            [
+              'readonly CMAKE_SUBDIR="$1"',
+              'readonly CMAKE_AR=$(command -v $2)',
+              'shift 2',
+            ],
+            [
+              jst.join(
+                [
+                  '${ROOT}/expand_exec TMPDIR LOCALBASE CC CXX CFLAGS CXXFLAGS LDFLAGS AR',
+                  '--',
+                  '${CMAKE} -S"source/${CMAKE_SUBDIR}" -Bbuild',
+                  '-DCMAKE_MAKE_PROGRAM=${MAKE}',
+                  '-DCMAKE_AR=${CMAKE_AR}',
+                  '-DCMAKE_INSTALL_PREFIX=./install',
+                  '-DCMAKE_PREFIX_PATH="$(pwd)/localbase"',
+                  '-DPKG_CONFIG_ARGN=--define-prefix',
+                  '--no-warn-unused-cli',
+                  '"$@"',
+                  '>configure.log 2>&1 || (cat configure.log && exit 1)',
+                ],
+                sep=' ',
+              ),
+            ],
+            [
+              jst.join(
+                cmake_jobs
+                + [
+                  '${ROOT}/expand_exec TMPDIR LOCALBASE CC CXX CFLAGS CXXFLAGS LDFLAGS AR',
+                  '--',
+                  '${CMAKE} --build build --target',
+                  jst.join_cmd([target]),
+                  '>>build.log 2>&1 || (cat configure.log build.log && exit 1)',
+                ],
+                sep=' ',
+              )
+              for target in cmake_targets
+            ],
+            if resolve_symlinks then
+              [
+                'mv install install_with_symlinks',
+                'cp -rL install_with_symlinks install >copy.log 2>&1 || (echo \'ERROR: symlink resolve failed with:\' && cat copy.log && exit 1)',
+              ],
+            if post_cmds then
+              jst.flatten(
+                [
+                  [
+                    '(',
+                    'set --',
+                    'readonly CMAKE_SOURCE_DIR="$(pwd)/source"',
+                    'readonly CMAKE_BINARY_DIR="$(pwd)/build"',
+                    'cd ./install',
+                  ],
+                  post_cmds,
+                  [')'],
+                ],
+              ),
+          ],
+        ),
+        sep='\n',
+      ),
+    ),
+  };
+  jst.action(
+    inputs=jst.union(
+      [toolchain, source_dir, expand_exec, localbase_dir, script],
+    ),
+    cmd=[sh, 'run_cmake.sh', cmake_subdir, ar_tool] + cmake_flags,
+    out_dirs=['install'],
+    env=env,
+    label='Building CMake ' + jst.join_cmd(cmake_targets),
+    timeout_scaling=jst.env('TIMEOUT_SCALE', default=10),
+    execution_properties=$FOREIGN_EXECUTION_PROPERTIES,
+  );
+
+{cmake_build_artifacts: cmake_build_artifacts}

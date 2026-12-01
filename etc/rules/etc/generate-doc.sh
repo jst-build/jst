@@ -53,34 +53,48 @@ doc2md() {
   fi
 }
 
-rm -f "$OUTFILE"
-( cat "$ROOT/etc/README.template.md"
-  doc2md rules CC defaults
-  doc2md rules CC/proto defaults
-  doc2md rules CC/foreign defaults
-  doc2md rules patch defaults
-  doc2md rules CC binary
-  doc2md rules CC library
-  doc2md rules CC/prebuilt library
-  doc2md rules CC/pkgconfig system_library
-  doc2md rules CC install-with-deps
-  doc2md rules CC/test test
-  doc2md rules shell defaults
+option_rules() {
+  doc2md rules cc options
+  doc2md rules cc/proto options
+  doc2md rules cc/grpc options
+  doc2md rules cc/foreign options
+  doc2md rules cc/pkgconfig options
+  doc2md rules shell options
+  doc2md rules patch options
+}
+
+build_rules() {
+  doc2md rules cc binary
+  doc2md rules cc library
+  doc2md rules cc/prebuilt library
+  doc2md rules cc/pkgconfig system_library
+  doc2md rules cc install_with_deps
+  doc2md rules cc/test test
   doc2md rules shell cmds
   doc2md rules shell/test script
-  doc2md rules CC/foreign/cmake library
-  doc2md rules CC/foreign/cmake data
-  doc2md rules CC/foreign/make library
-  doc2md rules CC/foreign/make data
-  doc2md rules CC/foreign/shell library
-  doc2md rules CC/foreign/shell data
+  doc2md rules cc/foreign/cmake library
+  doc2md rules cc/foreign/cmake data
+  doc2md rules cc/foreign/make library
+  doc2md rules cc/foreign/make data
+  doc2md rules cc/foreign/shell library
+  doc2md rules cc/foreign/shell data
   doc2md rules proto library
   doc2md rules data staged
+  doc2md rules data overlay
   doc2md rules patch file
-  doc2md rules CC/auto config
-  doc2md rules CC/auto config_file
+  doc2md rules cc/auto config
+  doc2md rules cc/auto config_file
   doc2md rules test suite
   doc2md rules test matrix
   doc2md rules lint targets
-  doc2md rules lint defaults
-) >> "$OUTFILE"
+}
+
+# copy the template, replacing the placeholder lines by the rule docs
+rm -f "$OUTFILE"
+while IFS= read -r LINE; do
+  case "$LINE" in
+    @OPTION_RULES@) option_rules ;;
+    @BUILD_RULES@) build_rules ;;
+    *) printf '%s\n' "$LINE" ;;
+  esac
+done < "$ROOT/etc/README.template.md" > "$OUTFILE"

@@ -1,0 +1,142 @@
+local cc = import '//cc/utils.jst';
+
+// Module: C++ libraries generated from proto files.
+
+// Generate C++ sources from the proto sources, build them as static library,
+// and return the result of the rule (see `cc.library_result`).
+// - `name`            The name of the library.
+// - `stage`           The stage of the library.
+// - `srcs`            The proto sources (list of artifact maps).
+// - `protoc_deps`     The proto sources of the dependencies.
+// - `deps`            The C/C++ dependencies (CcDependencies), both public and
+//                     private.
+// - `lint_deps`       The dependencies providing lint information.
+// - `cc_opts`         The C/C++ options object.
+// - `proto_opts`      The protobuf options object.
+// - `tracker`         The CcArchiveTracker of the dependencies.
+// - `grpc_opts`       The gRPC options object, if gRPC service code should be
+//                     generated as well (or else `null`).
+local proto_library_result(name, stage, srcs, protoc_deps, deps, lint_deps, cc_opts, proto_opts, tracker, grpc_opts=null) =
+  local service_support = if grpc_opts then true else false;
+  local toolchain = jst.union(
+    [proto_opts.toolchain_artifacts()]
+    + (if service_support then [grpc_opts.toolchain_artifacts()]),
+    disjoint=true,
+    msg='protobuf and gRPC toolchain artifacts may not overlap',
+  );
+  local protoc = proto_opts.tool_call('protoc');
+  local protoc_env = cc.action_env(proto_opts);
+  local proto_srcs = jst.union(
+    srcs,
+    disjoint=true,
+    msg='Sources may not conflict',
+  );
+  local all_proto_srcs = jst.union(
+    [protoc_deps, proto_srcs],
+    disjoint=true,
+    msg='Conflict with proto files of dependencies',
+  );
+  local staged_srcs = jst.to_subdir(proto_srcs, subdir='work');
+  local staged_all_proto_srcs = jst.to_subdir(all_proto_srcs, subdir='work');
+  local outs = jst.flatten(
+    [
+      [
+        jst.change_ending(f, ending='.pb.h'),
+        jst.change_ending(f, ending='.pb.cc'),
+      ]
+      + (if service_support then
+        [
+          jst.change_ending(f, ending='.grpc.pb.h'),
+          jst.change_ending(f, ending='.grpc.pb.cc'),
+        ]
+      else
+        [])
+      for f in jst.keys(staged_srcs)
+    ],
+  );
+  local cmd = jst.flatten(
+    [
+      [protoc],
+      proto_opts.get_list('protocflags'),
+      ['--proto_path=work', '--cpp_out=work'],
+      if service_support then
+        [
+          '--grpc_out=work',
+          '--plugin=protoc-gen-grpc=' + grpc_opts.tool_call('grpc_plugin'),
+        ]
+      else
+        [],
+      jst.keys(staged_srcs),
+    ],
+  );
+  local generated = jst.action(
+    inputs=staged_all_proto_srcs + toolchain,
+    cmd=cmd,
+    outs=outs,
+    env=protoc_env,
+    label='Generating protos ' + name,
+  );
+  local srcs = jst.union(
+    [
+      {
+        [jst.change_ending(name, ending='.pb.cc')]: jst.get(
+          'work/' + jst.change_ending(name, ending='.pb.cc'),
+          generated,
+        ),
+      }
+      + (if service_support then
+        {
+          [jst.change_ending(name, ending='.grpc.pb.cc')]: jst.get(
+            'work/' + jst.change_ending(name, ending='.grpc.pb.cc'),
+            generated,
+          ),
+        }
+      else
+        {})
+      for name in jst.keys(proto_srcs)
+    ],
+  );
+  local hdrs = jst.union(
+    [
+      {
+        [jst.change_ending(name, ending='.pb.h')]: jst.get(
+          'work/' + jst.change_ending(name, ending='.pb.h'),
+          generated,
+        ),
+      }
+      + (if service_support then
+        {
+          [jst.change_ending(name, ending='.grpc.pb.h')]: jst.get(
+            'work/' + jst.change_ending(name, ending='.grpc.pb.h'),
+            generated,
+          ),
+        }
+      else
+        {})
+      for name in jst.keys(proto_srcs)
+    ],
+  );
+  local extra_provides = {protoc_deps: all_proto_srcs};
+  local private_ldflags = proto_opts.get_list('ldflags');
+  cc.library_result(
+    mode='static',
+    name=name,
+    pure_c=false,
+    srcs=srcs,
+    hdrs=hdrs,
+    private_hdrs={},
+    cflags=[],
+    private_cflags=['-w'],
+    private_ldflags=private_ldflags,
+    stage=stage,
+    extra_provides=extra_provides,
+    public_deps=deps,
+    private_deps=deps,
+    lint_deps=lint_deps,
+    cc_opts=cc_opts,
+    tracker=tracker,
+  );
+
+{
+  proto_library_result: proto_library_result,
+}

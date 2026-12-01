@@ -1,0 +1,164 @@
+local cc_proto = import '//cc/proto/utils.jst';
+local transitions = import '//transitions.jst';
+local types = import '//types.jst';
+local cc_types = import '//cc/types.jst';
+
+{
+  options: {
+    doc: |||
+      A rule to provide protobuf options.
+      Used to implement `//:cc_proto_opts` for C/C++ proto libraries.
+    |||,
+    target_fields: ['base', 'toolchain', 'deps'],
+    string_fields: [
+      'protoc',
+      'protocflags',
+      'ldflags',
+      'add_protocflags',
+      'add_ldflags',
+      'path',
+    ],
+    config_vars: ['ARCH', 'HOST_ARCH', 'DEBUG'],
+    field_doc: {
+      base: |||
+        Other targets (using the same rule) to inherit values from. If
+        multiple targets are specified, for values that are overwritten (see
+        documentation of other fields) the last specified value wins.
+      |||,
+      toolchain: |||
+        Optional toolchain directory. A collection of artifacts that provide
+        the protobuf compiler. Note that only artifacts of the specified
+        targets are considered (no runfiles etc.). Specifying this field
+        extends artifacts from `base`.
+      |||,
+      deps: |||
+        Optional C/C++ libraries the resulting C/C++ proto libraries (and
+        gRPC libraries) implicitly depend on, typically `'libprotobuf'`.
+        Specifying this field extends dependencies from `base`.
+      |||,
+      protoc: |||
+        The proto compiler. If `toolchain` is empty, this field's value is
+        considered the proto compiler name that is looked up in `path`. If
+        `toolchain` is non-empty, this field's value is assumed to be the
+        relative path to the proto compiler in `toolchain`. Specifying this
+        field overwrites values from `base`.
+      |||,
+      protocflags: |||
+        Protobuf compiler flags. Specifying this field overwrites values from
+        `base`.
+      |||,
+      ldflags: |||
+        Linker flags for linking the final C/C++ library. Specifying this
+        field overwrites values from `base`.
+      |||,
+      add_protocflags:
+        'Additional protobuf compiler flags, appended to `protocflags`.',
+      add_ldflags: 'Additional linker flags, appended to `ldflags`.',
+      path: |||
+        Path for looking up the proto compiler. Individual paths are joined
+        with `':'`. Specifying this field extends values from `base`.
+      |||,
+    },
+    config_doc: {
+      ARCH: |||
+        The unqualified architecture. Is taken as a default for `HOST_ARCH`
+        and `TARGET_ARCH` if not set.
+      |||,
+      HOST_ARCH: 'The architecture on which the build actions are carried out.',
+      DEBUG: |||
+        If logically true (`true` or a non-empty map), use debug-related
+        options, otherwise not.
+      |||,
+    },
+    config_transitions: {toolchain: [transitions.for_host()]},
+    expression:
+      local base = types.Options('base');
+      local deps = cc_types.CcDependencies(['base', 'deps']);
+      local tracker = cc_types.CcArchiveTracker(['base', 'deps']);
+      local compile_deps = deps.compile_deps();
+      local compile_args = deps.compile_args();
+      local link_deps = deps.link_deps();
+      local link_args = deps.link_args();
+      local run_libs = deps.run_libs();
+      local run_libs_args = deps.run_libs_args();
+      local cflags_files = deps.cflags_files();
+      local ldflags_files = deps.ldflags_files();
+      local package = {
+        cflags_files: cflags_files,
+        ldflags_files: ldflags_files,
+      };
+      local debug_srcs = if $DEBUG then deps.debug('debug_srcs') else {};
+      local debug_hdrs =
+        if $DEBUG then deps.debug('debug_hdrs') + compile_deps else {};
+      local toolchain =
+        types.Dependencies(['toolchain'], transition=transitions.for_host());
+      jst.result(
+        provides={
+          protoc: base.value_or_last(jst.field('protoc'), 'protoc'),
+          protocflags:
+            base.value_or_last(jst.field('protocflags'), 'protocflags')
+            + jst.field('add_protocflags'),
+          ldflags:
+            base.value_or_last(jst.field('ldflags'), 'ldflags')
+            + jst.field('add_ldflags'),
+          path: base.extend_list('path', jst.field('path')),
+          toolchain: base.extend_map('toolchain', toolchain.artifacts(),
+            msg='toolchain artifacts may not overlap',
+          ),
+          bundled_tools: base.extend_bundled_tools(
+            set_bundled=jst.field('toolchain'),
+            tools=if jst.field('protoc') then ['protoc'],
+          ),
+          compile_deps: compile_deps,
+          compile_args: compile_args,
+          link_deps: link_deps,
+          link_args: link_args,
+          run_libs: run_libs,
+          run_libs_args: run_libs_args,
+          link_cxx: deps.link_cxx(),
+          package: package,
+          debug_srcs: debug_srcs,
+          debug_hdrs: debug_hdrs,
+        }
+        + tracker.dependency_providers(),
+      ),
+  },
+
+  library: {
+    doc: |||
+      A C++ library, generated from proto files.
+
+      This rule usually is used to bind anonymous targets generated from
+      proto libraries.
+    |||,
+    string_fields: ['name', 'stage'],
+    target_fields: ['srcs', 'deps'],
+    config_vars: ['CXX', 'CXXFLAGS', 'ADD_CXXFLAGS', 'AR', 'ENV', 'DEBUG'],
+    field_doc: {
+      cc_opts: |||
+        The C/C++ options (tools, flags, paths, toolchain, and implicit
+        dependencies). Required target, defined with rule `//cc:options`.
+      |||,
+      cc_proto_opts: |||
+        The protobuf options (protoc, flags, paths, toolchain, and implicit
+        dependencies). Required target, defined with rule `//cc/proto:options`.
+      |||,
+    },
+    implicit: {cc_opts: ['//:cc_opts'], cc_proto_opts: ['//:cc_proto_opts']},
+    expression:
+      local name = jst.join(jst.field('name'));
+      local stage = jst.join(jst.field('stage'), sep='/');
+      local fields = ['deps', 'cc_proto_opts', 'cc_opts'];
+      cc_proto.proto_library_result(
+        name=name,
+        stage=stage,
+        srcs=types.Dependencies(['srcs']).artifacts_list(),
+        protoc_deps=types.Dependencies(['deps']).provider_map('protoc_deps'),
+        proto_opts=types.Options('cc_proto_opts'),
+        deps=cc_types.CcDependencies(fields),
+        tracker=cc_types.CcArchiveTracker(fields),
+        lint_deps=types.Dependencies(['deps']),
+        cc_opts=cc_types.CcOptions('cc_opts'),
+      ),
+  },
+}

@@ -1,0 +1,105 @@
+local cc_pkgconfig = import '//cc/pkgconfig/utils.jst';
+local types = import '//types.jst';
+local cc_types = import '//cc/types.jst';
+local shell_types = import '//shell/types.jst';
+
+{
+  options: {
+    doc: 'A rule to provide options for pkg-config',
+    string_fields: ['pkg_config', 'path', 'pkg_config_path'],
+    target_fields: ['base'],
+    field_doc: {
+      pkg_config: |||
+        The name of the pkg-config binary to use, potentially with full path.
+        Specifying this field overwrites values from `base`.
+      |||,
+      path: |||
+        Additional paths to add to `PATH` when calling pkg-config.
+        Specifying this field extends values from `base`.
+      |||,
+      pkg_config_path: |||
+        Additional paths to add to `PKG_CONFIG_PATH` when calling
+        pkg-config. Specifying this field extends values from `base`.
+      |||,
+      base: 'Other targets (using the same rule) to inherit from.',
+    },
+    expression:
+      local base = types.Options('base');
+      jst.result(
+        provides={
+          pkg_config: base.value_or_last(jst.field('pkg_config'), 'pkg_config'),
+          path: base.extend_list('path', jst.field('path')),
+          pkg_config_path:
+            base.extend_list('pkg_config_path', jst.field('pkg_config_path')),
+        },
+      ),
+  },
+
+  system_library: {
+    doc: 'A system library via pkg-config',
+    string_fields: ['name', 'args', 'stage'],
+    implicit: {
+      cc_opts: ['//:cc_opts'],
+      sh_opts: ['//:sh_opts'],
+      add_rpath: ['//:cc/pkgconfig/add_rpath'],
+      cc_pkgconfig_opts: ['//:cc_pkgconfig_opts'],
+    },
+    config_vars: ['PKG_CONFIG_ARGS', 'ENV'],
+    field_doc: {
+      name: 'The pkg-config name of the library.',
+      args: |||
+        Additional pkg-config arguments (e.g., `'--define-prefix'` or
+        `'--static'`), appended to the config variable `PKG_CONFIG_ARGS`.
+      |||,
+      stage: 'The stage of the internally created flag files.',
+      cc_opts: |||
+        The C/C++ options (tools, flags, paths, toolchain, and implicit
+        dependencies). Required target, defined with rule `//cc:options`.
+      |||,
+      cc_pkgconfig_opts: |||
+        The pkg-config options (tool and paths). Required target, defined with
+        rule `//cc/pkgconfig:options`.
+      |||,
+      sh_opts: |||
+        The shell options (shell, paths, and toolchain). Required target,
+        defined with rule `//shell:options`.
+      |||,
+      add_rpath: |||
+        Helper adding an rpath entry for each library directory in the linker
+        flags. Optional target: if the target layer does not define it, the file
+        of that name is used. A replacement must be a target with a single
+        executable artifact accepting the same arguments.
+      |||,
+    },
+    config_doc: {
+      PKG_CONFIG_ARGS: |||
+        Additional pkg-config arguments (e.g., `'--define-prefix'` or
+        `'--static'`).
+      |||,
+      ENV: |||
+        The environment for any action generated. May contain colon-separated
+        `PKG_CONFIG_PATH` for looking up pkg-config files; this variable,
+        as well as `PATH`, is prefixed by the values provided in
+        the `cc_opts`.
+      |||,
+    },
+    expression:
+      local name = jst.assert_non_empty(
+        jst.join(jst.field('name')),
+        msg='system_library requires non-empty name',
+      );
+      local args = jst.env('PKG_CONFIG_ARGS', default=[]) + jst.field('args');
+      local stage = jst.join(jst.field('stage'), sep='/');
+      cc_pkgconfig.pkgconfig_result(
+        name=name,
+        args=args,
+        stage=stage,
+        cc_opts=cc_types.CcOptions('cc_opts'),
+        pkgconfig_opts=types.Options('cc_pkgconfig_opts'),
+        sh_opts=shell_types.ShellOptions('sh_opts'),
+        add_rpath=types.Dependencies(
+          ['add_rpath'],
+        ).single_artifact('add_rpath'),
+      ),
+  },
+}

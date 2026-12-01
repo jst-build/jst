@@ -1,6 +1,6 @@
 {
   foo: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'foo',
     shared: true,
     hdrs: ['foo.hpp'],
@@ -16,7 +16,7 @@
   },
 
   'bar (plain)': {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'bar',
     hdrs: ['bar.hpp'],
     srcs: ['bar.cpp'],
@@ -24,7 +24,7 @@
   },
 
   baz: {
-    type: '@rules//CC:library',
+    type: '@rules//cc:library',
     name: 'baz',
     shared: true,
     deps: ['bar'],
@@ -32,10 +32,10 @@
   },
 
   main: {
-    type: '@rules//CC:binary',
+    type: '@rules//cc:binary',
     name: 'main',
     srcs: ['main.cpp'],
-    'private-deps': ['foo'],
+    private_deps: ['foo'],
   },
 
   test_main: {
@@ -52,7 +52,7 @@
   },
 
   install_main: {
-    type: '@rules//CC:install-with-deps',
+    type: '@rules//cc:install_with_deps',
     targets: ['main'],
   },
 }

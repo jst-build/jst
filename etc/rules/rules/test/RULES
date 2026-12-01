@@ -1,5 +1,5 @@
-local common = import '//expressions.jst';
-local test = import '//test/expressions.jst';
+local test = import '//test/utils.jst';
+local types = import '//types.jst';
 
 {
   suite: {
@@ -27,13 +27,10 @@ local test = import '//test/expressions.jst';
     runfiles_doc: 'Same as artifacts.',
     expression:
       local fieldname = 'deps';
-      local runfiles = common.field_runfiles(fieldname=fieldname);
+      local runfiles = types.Dependencies([fieldname]).runfiles();
       local stage = jst.join(jst.field('stage'), sep='/');
       local staged_results = jst.to_subdir(runfiles, subdir=stage);
-      local lint = common.field_list_provider(
-        fieldname=fieldname,
-        provider='lint',
-      );
+      local lint = types.Dependencies([fieldname]).provider_flat('lint');
       local lint = jst.nub_right(lint);
       jst.result(
         artifacts=staged_results,
@@ -84,19 +81,16 @@ local test = import '//test/expressions.jst';
     |||,
     runfiles_doc: 'Same as artifacts.',
     config_transitions: {
-      deps: jst.flatten([jst.values(it) for it in test.matrix()]),
+      deps: jst.flatten([jst.values(it) for it in test.matrix_configs()]),
     },
     expression:
-      local matrix = test.matrix();
+      local matrix = test.matrix_configs();
       local fieldname = 'deps';
       local staged_runfiles_list = [
         jst.zip_with(
           function(it_, transition)
             jst.to_subdir(
-              common.field_runfiles(
-                fieldname=fieldname,
-                transition=transition,
-              ),
+              types.Dependencies([fieldname], transition=transition).runfiles(),
               subdir=it_,
             ),
           jst.keys(it),
@@ -118,11 +112,10 @@ local test = import '//test/expressions.jst';
           [
             jst.zip_with(
               function(it_, transition)
-                common.field_list_provider(
-                  fieldname=fieldname,
-                  provider='lint',
+                types.Dependencies(
+                  [fieldname],
                   transition=transition,
-                ),
+                ).provider_flat('lint'),
               jst.keys(it),
               jst.values(it),
             )

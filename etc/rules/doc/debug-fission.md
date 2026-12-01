@@ -26,7 +26,7 @@ getting accepted by reducing the work involved in packaging them for distros.
 
 This method can be applied when one already splits builds into their
 constituting compile and link steps, which is the case with most modern build
-tools, including *justbuild*. Debug fission proposes that the compilation step
+tools, including *jst-build*. Debug fission proposes that the compilation step
 of a debug build produce, instead of one object file, two artifacts: a `.dwo`
 DWARF file containing all the debug symbols of the compilation unit, and the
 (now smaller) `.o` object file containing now only references to the debug
@@ -47,29 +47,38 @@ Our approach targets specifically Linux ELF files and `gdb(1)`. This is,
 however, more than enough to cover the most used UNIX-like platforms and most
 general purpose debugging tools, which rely on `gdb(1)`.
 
-To enable a debug fission build, simply provide as `"DEBUG"` configuration
-variable a map providing the necessary mandatory and optional fields, as
-described in the documentation of the variable in the rules.
+A regular debug build is enabled by setting the configuration variable `DEBUG`
+to `true`. To enable a debug fission build instead, set `DEBUG` to a map
+providing the necessary mandatory and optional fields, as described in the
+documentation of the variable in the C/C++ rules (e.g.,
+`jst describe --rule @rules//cc:library`).
 
-For example, a configuration of
+For example, the configuration
 ``` json
-{ "DEBUG": 
-  { "USE_DEBUG_FISSION": true
-  , "FISSION_CONFIG": 
-    { "USE_SPLIT_DWARF": true
-    , "DWARF_VERSION": 4
-    }
+{
+  "DEBUG": {
+    "USE_DEBUG_FISSION": true,
+    "FISSION_CONFIG": {"USE_SPLIT_DWARF": true, "DWARF_VERSION": "4"}
   }
 }
 ```
-instructs that the debug fission rules should be used and that the compile flags
-`-gsplit-dwarf` and `-gdwarf-4` should be added additionally to the `-g` flag
-(which is set for any debug build with no other flags otherwise set).
+instructs the rules to use debug fission and to add the compile flags
+`-gsplit-dwarf` and `-gdwarf-4` in addition to the `-g` flag (which is set for
+any debug build unless other debug flags are configured). It can be passed on
+the command line, e.g.:
+``` sh
+$ jst build -DDEBUG='{"USE_DEBUG_FISSION":true,"FISSION_CONFIG":{"USE_SPLIT_DWARF":true}}' <target>
+```
 
-**IMPORTANT:** Currently only the `-gslit-dwarf` compile flag can trigger the
-generation of `.dwo` files and therefore the entry `"USE_SPLIT_DWARF": true`
-should always be provided if debug fission rules are used (i.e.,
+**IMPORTANT:** Currently only the `-gsplit-dwarf` compile flag triggers the
+generation of `.dwo` files. Therefore, the entry `"USE_SPLIT_DWARF": true`
+should always be provided if debug fission is used (i.e.,
 `"USE_DEBUG_FISSION": true`).
+
+Packing the `.dwo` files into `.dwp` files requires the DWARF packaging tool
+`dwp`. It is taken from the C/C++ options (field `dwp` of the options target
+`cc_opts`, rule `//cc:options`; default: `dwp` from the system), so a toolchain
+can provide its own version.
 
 Additional notes
 ----------------
@@ -82,13 +91,13 @@ subfields of the `"FISSION_CONFIG"` debug configuration entry.
 
 Each toolchain supporting generation of debug symbols using the DWARF format
 comes with a default in terms of which version of this format is used (in our
-rules providable explicitly via the `"DWARF_VERSION"` subfield). Basically all
+rules explicitly settable via the `"DWARF_VERSION"` subfield). Basically all
 reasonably modern toolchains (GCC >=4.8.1, Clang >=7.0.0 at least) and debugging
 tools (GDB >= 7.0) use DWARFv4 by default, with the more recent versions having
 already switched to using the newer, upward compatible
 [DWARFv5](https://dwarfstd.org/dwarf5std.html) format. However, the degree of
 implementation and default support of the various compilers and tools differs,
-so we recommend to always use version 4. 
+so we recommend to always use version 4.
 
 ### Support for `--gdb-index` link flag
 
@@ -121,7 +130,7 @@ The `-fdebug-types-section` compile flag (in our rules enabled via the
 DWARFv4 (i.e., any reasonably modern toolchain), an optimization that produces
 separate debug symbols sections for certain large data types, thus providing the
 linker the opportunity to deduplicate more debug information, resulting in
-smaller artifacts. 
+smaller artifacts.
 
 More performant approaches to reduce the size of the debug information exist,
 but are not as straight-forward to implement as enabling a flag. For example,

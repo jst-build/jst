@@ -1,0 +1,125 @@
+
+// Query pkg-config for the compile and link arguments of a system
+// library and return the result of the rule.
+// - `name`           The name of the pkg-config package.
+// - `stage`          The stage of the flag files.
+// - `cc_opts`        The C/C++ options object.
+// - `pkgconfig_opts` The pkg-config options object.
+// - `sh_opts`        The shell options object.
+// - `add_rpath`      The rpath helper, staged as `add_rpath`.
+// - `args`           Additional arguments for pkg-config.
+local pkgconfig_result(name, stage, cc_opts, pkgconfig_opts, sh_opts, add_rpath, args=[]) =
+  local env = jst.env('ENV', default={});
+  local env_path = jst.get('PATH', env);
+  local env_pkg_config_path = jst.get('PKG_CONFIG_PATH', env);
+  local final_path = jst.join(
+    jst.flatten(
+      [
+        pkgconfig_opts.get_list('path'),
+        cc_opts.get_list('path'),
+        sh_opts.get_list('path'),
+        if env_path then [env_path],
+      ],
+    ),
+    sep=':',
+  );
+  local pkg_config_path = pkgconfig_opts.get_list('pkg_config_path');
+  local final_pkg_config_path = jst.join(
+    pkg_config_path + (if env_pkg_config_path then [env_pkg_config_path]),
+    sep=':',
+  );
+  local env = jst.union(
+    [
+      env,
+      if final_path then {PATH: final_path} else {},
+      if final_pkg_config_path then
+        {PKG_CONFIG_PATH: final_pkg_config_path}
+      else
+        {},
+    ],
+  );
+  local shell_toolchain = sh_opts.toolchain_artifacts();
+  local sh = sh_opts.tool_call('sh');
+  local pkg_config = jst.join(pkgconfig_opts.get_list('pkg_config'));
+  local pkg_config = if pkg_config then pkg_config else 'pkg-config';
+  local cflags_filename = name + '.cflags';
+  local cflags_files = jst.to_subdir(
+    jst.action(
+      inputs=shell_toolchain,
+      cmd=[
+        sh,
+        '-c',
+        jst.join(
+          [pkg_config] + [jst.join_cmd(args + ['--cflags', name])]
+          + ['>']
+          + [jst.join_cmd([cflags_filename])],
+          sep=' ',
+        ),
+      ],
+      outs=[cflags_filename],
+      env=env,
+      label='Reading cflags ' + name,
+    ),
+    subdir=stage,
+  );
+  local compile_args = jst.zip_with(
+    function(flag_file, v) '@' + flag_file,
+    jst.keys(cflags_files),
+    jst.values(cflags_files),
+  );
+  local ldflags_filename = name + '.ldflags';
+  local ldflags_files = jst.action(
+    inputs=shell_toolchain,
+    cmd=[
+      sh,
+      '-c',
+      jst.join(
+        [pkg_config] + [jst.join_cmd(args + ['--libs', name])]
+        + ['>', 'ldflags.raw'],
+        sep=' ',
+      ),
+    ],
+    outs=['ldflags.raw'],
+    env=env,
+    label='Reading ldflags ' + name,
+  );
+  local ldflags_files = jst.to_subdir(
+    jst.action(
+      inputs=jst.union([add_rpath, ldflags_files, shell_toolchain]),
+      cmd=[
+        sh,
+        '-c',
+        jst.join(
+          [
+            './add_rpath $(cat ldflags.raw)',
+            '>',
+            jst.join_cmd([ldflags_filename]),
+          ],
+          sep=' ',
+        ),
+      ],
+      outs=[ldflags_filename],
+      env=env,
+      label='Reading ldflags ' + name,
+    ),
+    subdir=stage,
+  );
+  local link_args = jst.zip_with(
+    function(flag_file, v) '@' + flag_file,
+    jst.keys(ldflags_files),
+    jst.values(ldflags_files),
+  );
+  local package = {cflags_files: cflags_files, ldflags_files: ldflags_files};
+  local compile_deps = {};
+  local link_deps = {};
+  jst.result(
+    provides={
+      compile_deps: compile_deps,
+      compile_args: compile_args,
+      link_deps: link_deps,
+      link_args: link_args,
+      package: package,
+    },
+  );
+
+{pkgconfig_result: pkgconfig_result}

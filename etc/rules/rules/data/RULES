@@ -1,5 +1,5 @@
-local common = import '//expressions.jst';
-local data = import '//data/expressions.jst';
+local types = import '//types.jst';
+
 
 {
   staged: {
@@ -33,27 +33,12 @@ local data = import '//data/expressions.jst';
       local stage = jst.join(jst.field('stage'), sep='/');
       local exclude = {[it]: true for it in jst.field('drop')};
       local srcs =
-        local fieldname = 'srcs';
+        local deps = types.Dependencies(['srcs']);
         jst.union(
-          if exclude then
-            [
-              data.field_runfiles_without(
-                fieldname=fieldname,
-                exclude=exclude,
-              ),
-              data.field_artifacts_without(
-                fieldname=fieldname,
-                exclude=exclude,
-              ),
-            ]
-          else
-            [
-              common.field_runfiles(fieldname=fieldname),
-              common.field_artifacts(fieldname=fieldname),
-            ],
+          [deps.runfiles(exclude=exclude), deps.artifacts(exclude=exclude)],
         );
       local staged = jst.to_subdir(srcs, subdir=stage);
-      local dep_stage = common.field_runfiles(fieldname='deps');
+      local dep_stage = types.Dependencies(['deps']).runfiles();
       local total = jst.union(
         [dep_stage, staged],
         disjoint=true,
@@ -73,9 +58,7 @@ local data = import '//data/expressions.jst';
     |||,
     runfiles_doc: 'Same as artifacts',
     expression:
-      local all = jst.union(
-        [jst.dep_artifacts(dep) for dep in jst.field('deps')],
-      );
+      local all = jst.union(types.Dependencies(['deps']).artifacts_list());
       jst.result(artifacts=all, runfiles=all),
   },
 }

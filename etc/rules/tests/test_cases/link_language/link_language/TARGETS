@@ -1,0 +1,200 @@
+{
+  // C++ library, called by the C libraries below
+  cxx_lib: {
+    type: '@rules//cc:library',
+    name: 'cxx',
+    hdrs: ['cxx.hpp'],
+    srcs: ['cxx.cpp', 'cxx_shout.cpp'],
+  },
+
+  // pure-C library linking the C++ library (statically)
+  c_lib: {
+    type: '@rules//cc:library',
+    name: 'clib',
+    pure_C: true,
+    hdrs: ['c_lib.h'],
+    srcs: ['c_lib.c'],
+    private_deps: ['cxx_lib'],
+  },
+
+  // pure-C shared library linking the C++ library (statically)
+  c_lib_shared: {
+    type: '@rules//cc:library',
+    name: 'clib',
+    shared: true,
+    pure_C: true,
+    hdrs: ['c_lib.h'],
+    srcs: ['c_lib.c'],
+    private_deps: ['cxx_lib'],
+  },
+
+  // pure-C shared library with the C++ library as public dependency: it is
+  // completely part of the shared library, which brings the C++ run-time
+  c_lib_shared_pub: {
+    type: '@rules//cc:library',
+    name: 'clib',
+    shared: true,
+    pure_C: true,
+    hdrs: ['c_lib.h'],
+    srcs: ['c_lib.c'],
+    deps: ['cxx_lib'],
+  },
+
+  // pure-C library with the C++ library as component
+  c_lib_component: {
+    type: '@rules//cc:library',
+    name: 'clib',
+    pure_C: true,
+    hdrs: ['c_lib.h'],
+    srcs: ['c_lib.c'],
+    private_components: ['cxx_lib'],
+  },
+
+  // pure-C library without any C++
+  plain_lib: {
+    type: '@rules//cc:library',
+    name: 'plain',
+    pure_C: true,
+    hdrs: ['plain.h'],
+    srcs: ['plain.c'],
+  },
+
+  // prebuilt archives: C++ by default, C if marked pure_C
+  prebuilt_cxx: {
+    type: '@rules//cc/prebuilt:library',
+    name: 'cxx',
+    lib: ['cxx_lib'],
+    hdrs: ['cxx.hpp'],
+  },
+
+  prebuilt_plain: {
+    type: '@rules//cc/prebuilt:library',
+    name: 'plain',
+    pure_C: true,
+    lib: ['plain_lib'],
+    hdrs: ['plain.h'],
+  },
+
+  // the C++ archive, wrongly marked as pure C
+  prebuilt_cxx_as_c: {
+    type: '@rules//cc/prebuilt:library',
+    name: 'cxx',
+    pure_C: true,
+    lib: ['cxx_lib'],
+    hdrs: ['cxx.hpp'],
+  },
+
+  // pure-C shared library linking the wrongly marked archive: it is linked
+  // with the C compiler and misses its dependency on the C++ run-time
+  c_lib_shared_wrong: {
+    type: '@rules//cc:library',
+    name: 'clib',
+    shared: true,
+    pure_C: true,
+    hdrs: ['c_lib.h'],
+    srcs: ['c_lib.c'],
+    private_deps: ['prebuilt_cxx_as_c'],
+  },
+
+  // pure-C binaries
+  main_static: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    pure_C: true,
+    srcs: ['main.c'],
+    private_deps: ['c_lib'],
+  },
+
+  main_shared: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    pure_C: true,
+    srcs: ['main.c'],
+    private_deps: ['c_lib_shared'],
+  },
+
+  // uses C++ code of the public dependency not used by the shared library
+  main_shared_pub: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    pure_C: true,
+    srcs: ['main_shout.c'],
+    private_deps: ['c_lib_shared_pub'],
+  },
+
+  main_component: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    pure_C: true,
+    srcs: ['main.c'],
+    private_deps: ['c_lib_component'],
+  },
+
+  main_plain: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    pure_C: true,
+    srcs: ['main_plain.c'],
+    private_deps: ['plain_lib'],
+  },
+
+  main_prebuilt: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    pure_C: true,
+    srcs: ['main_cxx.c'],
+    private_deps: ['prebuilt_cxx'],
+  },
+
+  main_prebuilt_plain: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    pure_C: true,
+    srcs: ['main_plain.c'],
+    private_deps: ['prebuilt_plain'],
+  },
+
+  // links statically against the wrongly marked archive: fails to link
+  main_prebuilt_as_c: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    pure_C: true,
+    srcs: ['main_cxx.c'],
+    private_deps: ['prebuilt_cxx_as_c'],
+  },
+
+  // links against the shared library missing the C++ run-time; the linker's
+  // check for undefined symbols is deferred to run time
+  main_shared_wrong: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    pure_C: true,
+    srcs: ['main.c'],
+    private_ldflags: ['-Wl,--allow-shlib-undefined'],
+    private_deps: ['c_lib_shared_wrong'],
+  },
+
+  // pure-C test linking a library with C++ code
+  test_static: {
+    type: '@rules//cc/test:test',
+    name: 'test_static',
+    pure_C: true,
+    srcs: ['main.c'],
+    private_deps: ['c_lib'],
+  },
+
+  install_main_shared: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['main_shared'],
+  },
+
+  install_main_shared_pub: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['main_shared_pub'],
+  },
+
+  install_main_shared_wrong: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['main_shared_wrong'],
+  },
+}

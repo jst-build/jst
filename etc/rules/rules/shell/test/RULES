@@ -1,26 +1,46 @@
-local common = import '//expressions.jst';
-local cc = import '//CC/expressions.jst';
-local shell_test = import '//shell/test/expressions.jst';
-local transitions = import '//transitions/expressions.jst';
+local shell_test = import '//shell/test/utils.jst';
+local transitions = import '//transitions.jst';
+local types = import '//types.jst';
+local shell_types = import '//shell/types.jst';
+
+// Transition for the test script and its dependencies: build for the host,
+// unless the target architecture can be dispatched to.
+local deps_transition() = transitions.maybe_for_host();
 
 {
   summarizer: {
-    doc:
-      'Specify a test summarizer together with the required additional fields',
+    doc: |||
+      Specify a test summarizer together with the artifacts it needs.
+
+      If `RUNS_PER_TEST` is set, test runs are summarized by the target
+      `//:shell/test/summarizer`, which defaults to the respective file and
+      then expects the artifacts `'result'`, `'time-start'`, and `'time-stop'`
+      from each run. To override it with a summarizer that needs different
+      artifacts, define that target in the top-level module of the rules' target
+      layer using this rule:
+      ```
+      'shell/test/summarizer': {
+         type: '//shell/test:summarizer',
+         summarizer: [...],
+         artifacts: [...]
+      }
+      ```
+      When reusing the default summarizer file, refer to it explicitly via
+      `jst.file('shell/test/summarizer')` to avoid a self-reference.
+    |||,
     target_fields: ['summarizer'],
     string_fields: ['artifacts'],
     field_doc: {
       summarizer: 'The single artifact acting as summarizer',
       artifacts: |||
-        Any additional artifacts, besides `'result'`, the summaries needs from
-        the individual test results
+        Any additional artifacts, besides `'result'`, the summarizer needs
+        from the individual test results. If empty, only `'result'` is
+        provided.
       |||,
     },
     expression: jst.result(
-      artifacts=common.stage_singleton_field(
-        fieldname='summarizer',
-        location='summarizer',
-      ),
+      artifacts=
+        types.Dependencies(['summarizer']).single_artifact('summarizer'),
       provides={artifacts: jst.field('artifacts')},
     ),
   },
@@ -28,7 +48,7 @@ local transitions = import '//transitions/expressions.jst';
   script: {
     doc: 'Shell test, given by a test script',
     target_fields: ['deps', 'test'],
-    string_fields: ['keep', 'keep-dirs', 'name'],
+    string_fields: ['keep', 'keep_dirs', 'name'],
     config_vars: [
       'ARCH',
       'HOST_ARCH',
@@ -55,9 +75,10 @@ local transitions = import '//transitions/expressions.jst';
         counting from 0.
 
         This running of the test is carried out by the implicit dependency
-        on the target `runner`. By setting this target in the target layer
-        of this rues repository (instead of letting it default to the
-        respective file), the shell test environment can be modified globally.
+        on the target `//:shell/test/runner`. By setting this target in the
+        target layer of this rules repository (instead of letting it default
+        to the respective file), the shell test environment can be modified
+        globally.
       |||,
       name: |||
         A name for the test, used in reporting, as well as for staging
@@ -68,7 +89,7 @@ local transitions = import '//transitions/expressions.jst';
         the test might generate that should be kept as part of the output.
         This might be useful for further analysis of the test
       |||,
-      'keep-dirs': |||
+      keep_dirs: |||
         List of names (relative to the test working directory) of directories
         that the test might generate that should be kept as part of the
         output. This might be useful for further analysis of the test
@@ -78,17 +99,26 @@ local transitions = import '//transitions/expressions.jst';
         the tests working directory
       |||,
       runner: |||
-        The test runner which starts the actual test script after providing
-        the respective environment. The runner also takes care of capturing
-        stdout/stderr, timing information, and ensure the presence of the
-        files to keep even if the script failed to produce them.
+        The test runner which starts the actual test script after providing the
+        respective environment. The runner also takes care of capturing
+        stdout/stderr, timing information, and ensures the presence of the files
+        to keep even if the script failed to produce them. Optional target: if
+        the target layer does not define it, the file of that name is used. Any
+        target with a single executable artifact can be used.
       |||,
       summarizer: |||
         Tool to aggregate the results of individual test runs (for flakyness
-        detection) to an overall test result. If more fields than the result
-        itself is needed, those can be specified using the `summarizer` rule.
+        detection) to an overall test result. Optional target: if the target
+        layer does not define it, the file of that name is used. Besides
+        `'result'`, it gets the artifacts `'time-start'` and `'time-stop'` of
+        each run. A summarizer needing other artifacts has to be defined with
+        rule `//shell/test:summarizer`; otherwise any target with a single
+        executable artifact can be used.
       |||,
-      defaults: 'The shell toolcahin to use.',
+      sh_opts: |||
+        The shell options (shell, paths, and toolchain). Required target,
+        defined with rule `//shell:options`.
+      |||,
     },
     config_doc: {
       RUNS_PER_TEST: |||
@@ -96,10 +126,12 @@ local transitions = import '//transitions/expressions.jst';
         If set, no test action will be taken from cache.
 
         The individual test runs will be summarized by the implicit dependency
-        on the target `summarizer`. By setting this target in the target
-        in the target layer of this rues repository (instead of letting it
+        on the target `//:shell/test/summarizer`. By setting this target in
+        the target layer of this rules repository (instead of letting it
         default to the respective file) the layout of the summary can be
-        changed globally.
+        changed globally. If the new summarizer needs other artifacts of the
+        test runs than `'result'`, `'time-start'`, and `'time-stop'`, define
+        it with the rule `//shell/test:summarizer`.
       |||,
       TEST_ENV: 'Additional environment for executing the test runner.',
       TIMEOUT_SCALE:
@@ -129,7 +161,7 @@ local transitions = import '//transitions/expressions.jst';
       stdout/stderr: Any output the invocation of the test binary produced on
               the respective file descriptor
       work:   In this directory, all the files specified to `keep` and
-              `keep-dirs` are staged
+              `keep_dirs` are staged
       time-start/time-stop: The time (decimally coded) in seconds since the
               epoch when the test invocation started and ended.
       pwd:    the directory in which the test was carried out
@@ -140,21 +172,17 @@ local transitions = import '//transitions/expressions.jst';
       argument, this gives an easy way of defining test suites.
     |||,
     implicit: {
-      runner: ['runner'],
-      summarizer: ['summarizer'],
-      defaults: ['./..:defaults'],
+      runner: ['//:shell/test/runner'],
+      summarizer: ['//:shell/test/summarizer'],
+      sh_opts: ['//:sh_opts'],
     },
-    config_transitions: {
-      deps: [transitions.maybe_for_host()],
-      test: [transitions.maybe_for_host()],
-    },
+    config_transitions: {deps: [deps_transition()], test: [deps_transition()]},
     expression:
       local test_sh = jst.context(
-        common.stage_singleton_field(
-          fieldname='test',
-          transition=transitions.maybe_for_host(),
-          location='test.sh',
-        ),
+        types.Dependencies(
+          ['test'],
+          transition=deps_transition(),
+        ).single_artifact('test.sh'),
         'Expecting \'test\' to specify precisely one file containing a shell script',
       );
       local name = jst.assert_non_empty(
@@ -162,42 +190,38 @@ local transitions = import '//transitions/expressions.jst';
         msg='Have to provide a non-empty name for the test (e.g., for result staging)',
       );
       local keep = jst.field('keep');
-      local keep_dirs = jst.field('keep-dirs');
-      local runner = jst.field('runner');
-      local deps_fieldname = 'deps';
-      local deps_transition = transitions.maybe_for_host();
-      local target_properties = transitions.target_properties();
-      local lint =
-        if $LINT then
-          common.field_list_provider(
-            fieldname='deps',
-            provider='lint',
-            transition=deps_transition,
-          );
+      local keep_dirs = jst.field('keep_dirs');
+      local runner = jst.union(
+        [
+          jst.union([{runner: it} for it in jst.values(artifacts)])
+          for artifacts in types.Dependencies(['runner']).artifacts_list()
+        ],
+      );
+      local deps = types.Dependencies(['deps'], transition=deps_transition());
+      local sh_opts = shell_types.ShellOptions('sh_opts');
+      local target_properties = transitions.target_exec_properties();
+      local lint = if $LINT then deps.provider_flat('lint');
       if $RUNS_PER_TEST then
         local attempts_plain = {
-          [attempt]: shell_test.test_action(
+          [attempt]: shell_test.test_run_artifacts(
             attempt=attempt,
             name=name,
             test_sh=test_sh,
             keep=keep,
             keep_dirs=keep_dirs,
             runner=runner,
-            deps_fieldname=deps_fieldname,
-            deps_transition=deps_transition,
+            deps=deps,
+            sh_opts=sh_opts,
             target_properties=target_properties,
           )
           for attempt in jst.range($RUNS_PER_TEST)
         };
-        local summarizer = common.stage_singleton_field(
-          fieldname='summarizer',
-          location='summarizer',
-        );
+        local summarizer =
+          types.Dependencies(['summarizer']).single_artifact('summarizer');
         local summary_artifacts =
           ['result']
-          + common.field_list_provider(
-            fieldname='summarizer',
-            provider='artifacts',
+          + shell_test.summarizer_artifact_names(
+            types.Dependencies(['summarizer']),
           );
         local attempts_for_summary = jst.union(
           jst.zip_with(
@@ -211,7 +235,7 @@ local transitions = import '//transitions/expressions.jst';
             jst.values(attempts_plain),
           ),
         );
-        local summary_path = jst.join(cc.default_path(), sep=':');
+        local summary_path = jst.join(sh_opts.get_list('path'), sep=':');
         local summary = jst.action(
           inputs=attempts_for_summary + summarizer,
           cmd=['./summarizer'],
@@ -230,7 +254,7 @@ local transitions = import '//transitions/expressions.jst';
             jst.values(attempts_plain),
           ),
         );
-        local artifacts = {
+        local artifacts = summary + {
           pwd: jst.make_blob('/summary'),
           work: jst.make_tree(attempts),
         };
@@ -247,8 +271,8 @@ local transitions = import '//transitions/expressions.jst';
           keep=keep,
           keep_dirs=keep_dirs,
           runner=runner,
-          deps_fieldname=deps_fieldname,
-          deps_transition=deps_transition,
+          deps=deps,
+          sh_opts=sh_opts,
           target_properties=target_properties,
           lint=lint,
         ),

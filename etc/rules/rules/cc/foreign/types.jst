@@ -1,0 +1,86 @@
+local cc_foreign = import '//cc/foreign/utils.jst';
+
+// LibraryLayout: where the outputs of a foreign library are found below the
+// install directory "install".
+// - `hdr_prefix` The include directory (path components; default
+//   `include`).
+// - `lib_prefix` The library directory (path components; default `lib`).
+// - `pc_prefix` The pkg-config directory (path components; default
+//   `lib/pkgconfig`).
+// - `out_hdrs` The header files, relative to the include directory.
+// - `out_hdr_dirs` The header directories, relative to the include
+//   directory.
+// - `out_libs` The library files, relative to the library directory.
+// - `pkg_config` The pkg-config files, relative to the pkg-config directory.
+//
+// Methods:
+// - `installed_files(): list[string]`
+//     The paths of the installed files, relative to the action directory.
+// - `installed_dirs(): list[string]`
+//     The paths of the installed directories, relative to the action
+//     directory.
+// - `outputs(): list[string]`
+//     The names of all outputs (e.g., for labels).
+// - `hdrs(install_dir): list[map[string,artifact]]`
+//     The headers in the artifacts `install_dir`, relative to the include
+//     directory.
+// - `libs(install_dir): list[map[string,artifact]]`
+//     The libraries in the artifacts `install_dir`, relative to the library
+//     directory.
+// - `pkg_configs(install_dir): list[map[string,artifact]]`
+//     The pkg-config files in the artifacts `install_dir`, relative to the
+//     pkg-config directory.
+local LibraryLayout(hdr_prefix, lib_prefix, pc_prefix, out_hdrs, out_hdr_dirs, out_libs, pkg_config) =
+  local dir(prefix, default) =
+    jst.join(['install'] + (if prefix then prefix else default), sep='/');
+  local hdr_dir = dir(hdr_prefix, ['include']);
+  local lib_dir = dir(lib_prefix, ['lib']);
+  local pc_dir = dir(pc_prefix, ['lib', 'pkgconfig']);
+  local paths(dirname, names) =
+    [jst.join([dirname, name], sep='/') for name in names];
+  // public methods
+  {
+    installed_files(): jst.flatten(
+      [
+        paths(lib_dir, out_libs),
+        paths(hdr_dir, out_hdrs),
+        paths(pc_dir, pkg_config),
+      ],
+    ),
+
+    installed_dirs(): paths(hdr_dir, out_hdr_dirs),
+
+    outputs(): jst.flatten([out_libs, out_hdrs, out_hdr_dirs]),
+
+    hdrs(install_dir):
+      cc_foreign.unprefixed_artifacts_list(
+        install_dir,
+        paths=out_hdrs,
+        prefix=hdr_dir,
+      )
+      + cc_foreign.unprefixed_artifacts_list(
+        install_dir,
+        paths=out_hdr_dirs,
+        prefix=hdr_dir,
+      ),
+
+    libs(install_dir):
+      cc_foreign.unprefixed_artifacts_list(
+        install_dir,
+        paths=out_libs,
+        prefix=lib_dir,
+      ),
+
+    pkg_configs(install_dir):
+      cc_foreign.unprefixed_artifacts_list(
+        install_dir,
+        paths=pkg_config,
+        prefix=pc_dir,
+      ),
+  };
+
+
+// exported constructors
+{
+  LibraryLayout: LibraryLayout,
+}

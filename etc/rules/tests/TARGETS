@@ -5,6 +5,7 @@
       '//test_cases/deps:ALL',
       '//test_cases/cflags:ALL',
       '//test_cases/config:ALL',
+      '//test_cases/link_language:ALL',
     ],
     tainted: ['test'],
   },

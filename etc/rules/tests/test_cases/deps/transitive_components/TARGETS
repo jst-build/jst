@@ -1,0 +1,74 @@
+{
+  foo: {
+    type: '@rules//cc:library',
+    name: 'foo',
+    hdrs: ['foo.hpp'],
+    srcs: ['foo.cpp'],
+    deps: ['foodep'],
+    components: ['bar'],
+  },
+
+  foodep: {
+    type: '@rules//cc:library',
+    name: 'foodep',
+    hdrs: ['foodep.hpp'],
+    srcs: ['foodep.cpp'],
+  },
+
+  bar: {
+    type: '@rules//cc:library',
+    name: 'bar',
+    hdrs: ['bar.hpp'],
+    srcs: ['bar.cpp'],
+    deps: ['bardep'],
+    components: ['baz'],
+  },
+
+  bardep: {
+    type: '@rules//cc:library',
+    name: 'bardep',
+    hdrs: ['bardep.hpp'],
+    srcs: ['bardep.cpp'],
+  },
+
+  baz: {
+    type: '@rules//cc:library',
+    name: 'baz',
+    hdrs: ['baz.hpp'],
+    srcs: ['baz.cpp'],
+    deps: ['bazdep'],
+  },
+
+  bazdep: {
+    type: '@rules//cc:library',
+    name: 'bazdep',
+    hdrs: ['bazdep.hpp'],
+    srcs: ['bazdep.cpp'],
+  },
+
+  main: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    srcs: ['main.cpp'],
+    private_deps: ['foo'],
+  },
+
+  shared_foo: {
+    type: '@rules//cc:library',
+    name: 'foo',
+    shared: true,
+    components: ['foo'],
+  },
+
+  shared_main: {
+    type: '@rules//cc:binary',
+    name: 'main',
+    srcs: ['main.cpp'],
+    private_deps: ['shared_foo'],
+  },
+
+  installed_shared_main: {
+    type: '@rules//cc:install_with_deps',
+    targets: ['shared_main'],
+  },
+}

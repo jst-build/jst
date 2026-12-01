@@ -1,20 +1,20 @@
-local common = import '//expressions.jst';
-local cc = import '//CC/expressions.jst';
-local shell = import '//shell/expressions.jst';
-local transitions = import '//transitions/expressions.jst';
+local shell = import '//shell/utils.jst';
+local transitions = import '//transitions.jst';
+local types = import '//types.jst';
+local shell_types = import '//shell/types.jst';
 
 {
-  defaults: {
+  options: {
     doc: |||
-      A rule to provide defaults for the usage of the shell
+      A rule to provide options for the usage of the shell
 
       All targets using invocations of the shell use the target
-      `//shell:defaults` to determine which shell to use and how to
-      invoke it. The definition of this default target is probably the only
-      meaningful use of this rule.
+      `//:sh_opts` to determine which shell to use and how to invoke it.
+      The definition of this target is probably the only meaningful use of
+      this rule.
     |||,
     target_fields: ['base', 'toolchain'],
-    string_fields: ['sh', 'PATH', 'bin dirs'],
+    string_fields: ['sh', 'path', 'bin_dirs'],
     field_doc: {
       base: 'Other targets (using the same rule) to inherit values from.',
       toolchain: |||
@@ -25,62 +25,38 @@ local transitions = import '//transitions/expressions.jst';
         This field is built for the host.
       |||,
       sh: |||
-        The name of the sh binary; if the the field `toolchain` is
-        not empty, the value is interpreted as relative to the toolchain
-        directory.
+        The name of the sh binary; if the field `toolchain` is not empty,
+        the value is interpreted as relative to the toolchain directory.
+        Specifying this field overwrites values from `base`.
       |||,
-      PATH: |||
+      path: |||
         Paths for looking up system tools.
         Specifying this field extends values from `base`.
       |||,
-      'bin dirs': |||
+      bin_dirs: |||
         Directories of the toolchain that contain additional binaries.
-        Shell-specific rules will add those into PATH.
+        Shell-specific rules will add those into `PATH`.
+        Specifying this field extends values from `base`.
       |||,
     },
     config_vars: ['ARCH', 'HOST_ARCH', 'TARGET_ARCH'],
-    config_transitions: {
-      toolchain: [transitions.for_host()],
-    },
+    config_transitions: {toolchain: [transitions.for_host()]},
     expression:
-      local toolchain = jst.union(
-        cc.defaults_base_provides_list(provider='TOOLCHAIN', default={})
-        + (
-          common.field_artifacts_list(
-            fieldname='toolchain',
-            transition=transitions.for_host(),
-          )
-        ),
-        disjoint=true,
-        msg='toolchain artifacts must not overlap',
-      );
-      local sh =
-        if jst.field('sh') then
-          jst.field('sh')
-        else
-          cc.defaults_base_provides(provider='sh');
-      local non_system_tools = jst.union(
-        [
-          cc.defaults_base_provides(provider='NON_SYSTEM_TOOLS', default={}),
-        ]
-        + (if jst.field('sh') then
-          [{sh: if jst.field('toolchain') then true else false}]),
-      );
-      local path = jst.nub_left(
-        jst.field('PATH')
-        + cc.defaults_base_provides__concat(provider='PATH'),
-      );
-      local bin_dirs = jst.nub_left(
-        jst.field('bin dirs')
-        + cc.defaults_base_provides__concat(provider='bin dirs'),
-      );
+      local base = types.Options('base');
+      local toolchain =
+        types.Dependencies(['toolchain'], transition=transitions.for_host());
       jst.result(
         provides={
-          TOOLCHAIN: toolchain,
-          sh: sh,
-          NON_SYSTEM_TOOLS: non_system_tools,
-          PATH: path,
-          'bin dirs': bin_dirs,
+          sh: base.value_or_last(jst.field('sh'), 'sh'),
+          path: base.extend_list('path', jst.field('path')),
+          bin_dirs: base.extend_list('bin_dirs', jst.field('bin_dirs')),
+          toolchain: base.extend_map('toolchain', toolchain.artifacts(),
+            msg='toolchain artifacts may not overlap',
+          ),
+          bundled_tools: base.extend_bundled_tools(
+            set_bundled=jst.field('toolchain'),
+            tools=if jst.field('sh') then ['sh'],
+          ),
         },
       ),
   },
@@ -94,7 +70,7 @@ local transitions = import '//transitions/expressions.jst';
     |||,
     target_fields: ['deps'],
     string_fields: ['cmds', 'outs', 'out_dirs'],
-    implicit: {defaults: ['defaults']},
+    implicit: {sh_opts: ['//:sh_opts']},
     field_doc: {
       deps: |||
         Any  inputs to the argument.
@@ -109,33 +85,29 @@ local transitions = import '//transitions/expressions.jst';
         script is then prefixed by commands necessary to set up the
         work environment using the shell toolchain.
       |||,
-      defaults: 'The shell toolchain to use.',
+      sh_opts: |||
+        The shell options (shell, paths, and toolchain). Required target,
+        defined with rule `//shell:options`.
+      |||,
       outs: 'The expected file outputs',
       out_dirs: 'The expected output directories',
     },
     expression:
-      local fieldname = 'deps';
-      local deps = jst.union(
-        common.field_runfiles_list(fieldname=fieldname)
-        + common.field_artifacts_list(fieldname=fieldname),
-      );
-      local fieldname = 'defaults';
-      local toolchain_dir = 'toolchain';
-      local toolchain = jst.to_subdir(
-        common.field_map_provider(fieldname=fieldname, provider='TOOLCHAIN'),
-        subdir=toolchain_dir,
-      );
+      local deps = types.Dependencies(['deps']);
+      local deps = jst.union(deps.runfiles_list() + deps.artifacts_list());
+      local sh_opts = shell_types.ShellOptions('sh_opts');
+      local toolchain = sh_opts.toolchain_artifacts();
       local wrkdir = 'work';
       local cmds = jst.flatten(
         [
-          shell.prolog(fieldname=fieldname, toolchain_dir=toolchain_dir),
+          shell.path_prolog_cmds(sh_opts),
           [jst.join_cmd(['cd', wrkdir])],
           jst.field('cmds'),
         ],
       );
-      local sh = shell.sh(toolchain_dir=toolchain_dir, fieldname=fieldname);
+      local sh = sh_opts.tool_call('sh');
       local cmdfile = {cmd: jst.make_blob(jst.join(cmds, sep='\n'))};
-      local path = shell.path(fieldname=fieldname);
+      local path = sh_opts.get_list('path');
       local env = if path then {PATH: jst.join(path, sep=':')} else {};
       local outs_in_wrkdir = [
         jst.join([wrkdir, '/', it])
