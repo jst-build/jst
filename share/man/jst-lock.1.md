@@ -9,7 +9,6 @@ SYNOPSIS
 ========
 
 **`jst-lock`** \[*`OPTION`*\]... \[*`CONFIGFILE`*\]  
-**`jst lock`** \[*`OPTION`*\]... \[*`CONFIGFILE`*\]
 
 DESCRIPTION
 ===========
