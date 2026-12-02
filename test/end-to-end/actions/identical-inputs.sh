@@ -36,7 +36,25 @@ cat > TARGETS <<'EOF'
   { "type": "generic"
   , "outs": ["all.txt"]
   , "deps": ["many files"]
-  , "cmds": ["for f in out/*.txt ; do cat $f >> all.txt ; done"]
+  , "cmds": [|||
+    i=0
+    filelist=""
+    batch=256
+    for f in out/*.txt; do
+      i=$(($i+1))
+      filelist="$filelist $f"
+      if [ $i -ge $batch ]; then
+        # write batch at once
+        cat $filelist >> all.txt
+        i=0
+        filelist=""
+      fi
+    done
+    if [ -n "$filelist" ]; then
+      # flush leftovers
+      cat $filelist >> all.txt
+    fi
+  |||],
   }
 }
 EOF
