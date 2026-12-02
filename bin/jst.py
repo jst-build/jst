@@ -330,7 +330,7 @@ def git_checkout(desc: Json) -> List[str]:
         with tempfile.TemporaryFile() as f:
             run_cmd(["git", "archive", commit], cwd=root, stdout=f)
             f.seek(0)
-            run_cmd(["tar", "x"], cwd=target, stdin=f)
+            run_cmd(["tar", "x", "--no-same-owner"], cwd=target, stdin=f)
             return ["file", subdir_path(target, desc)]
     tree: str = git_tree(commit=commit,
                          subdir=desc.get("subdir", "."),
@@ -485,7 +485,8 @@ def archive_checkout(desc: Json, repo_type: str = "archive") -> List[str]:
                 sys.exit(1)
     else:
         try:
-            run_cmd(["tar", "xf", cas_path(content_id)], cwd=target_tmp)
+            run_cmd(["tar", "xf", cas_path(content_id), "--no-same-owner"],
+                    cwd=target_tmp)
         except:
             print("Failed to extract tarball %s" % (cas_path(content_id), ))
             sys.exit(1)

@@ -1723,7 +1723,8 @@ def unpack_archive(content_id: str, *, archive_type: str, unpack_to: str,
     else:
         # try as tarball
         if run_cmd(
-                g_LAUNCHER + ["tar", "xf", cas_path(content_id)],
+                g_LAUNCHER +
+                ["tar", "xf", cas_path(content_id), "--no-same-owner"],
                 cwd=unpack_to,
                 fail_context=None)[1] != 0:
             fail(fail_context + "Failed to extract tarball %s" %

@@ -196,37 +196,55 @@ constexpr auto kInstalledPerms = fs::perms::owner_write;
 constexpr auto kExecPerms =
     fs::perms::owner_exec | fs::perms::group_exec | fs::perms::others_exec;
 
-auto HasFilePermissions(fs::path const& path) noexcept -> bool {
+/// \brief Check whether the file system of the working directory stores the
+/// full permission bits. Some do not (e.g., the FUSE-based virtual file system
+/// of Buildbarn workers only stores the executable bit and reports all files
+/// as readable and writable), so only the executable bits can be checked there.
+auto FileSystemStoresPermissions() noexcept -> bool {
+    static bool const kStoresPermissions = [] {
+        try {
+            fs::path const probe{"./tmp-PermissionsProbe"};
+            fs::remove(probe);
+            if (not FileSystemManager::CreateFile(probe)) {
+                return true;
+            }
+            fs::permissions(probe, kFilePerms, fs::perm_options::replace);
+            bool const stores = fs::status(probe).permissions() == kFilePerms;
+            fs::remove(probe);
+            return stores;
+        } catch (...) {
+            return true;
+        }
+    }();
+    return kStoresPermissions;
+}
+
+auto HasPermissions(fs::path const& path, fs::perms expected) noexcept -> bool {
     try {
-        return fs::status(path).permissions() == kFilePerms;
+        auto const actual = fs::status(path).permissions();
+        if (FileSystemStoresPermissions()) {
+            return actual == expected;
+        }
+        return (actual & kExecPerms) == (expected & kExecPerms);
     } catch (...) {
         return false;
     }
+}
+
+auto HasFilePermissions(fs::path const& path) noexcept -> bool {
+    return HasPermissions(path, kFilePerms);
 }
 
 auto HasInstalledFilePermissions(fs::path const& path) noexcept -> bool {
-    try {
-        return fs::status(path).permissions() == (kFilePerms | kInstalledPerms);
-    } catch (...) {
-        return false;
-    }
+    return HasPermissions(path, kFilePerms | kInstalledPerms);
 }
 
 auto HasExecutablePermissions(fs::path const& path) noexcept -> bool {
-    try {
-        return fs::status(path).permissions() == (kFilePerms | kExecPerms);
-    } catch (...) {
-        return false;
-    }
+    return HasPermissions(path, kFilePerms | kExecPerms);
 }
 
 auto HasInstalledExecutablePermissions(fs::path const& path) noexcept -> bool {
-    try {
-        return fs::status(path).permissions() ==
-               (kFilePerms | kExecPerms | kInstalledPerms);
-    } catch (...) {
-        return false;
-    }
+    return HasPermissions(path, kFilePerms | kExecPerms | kInstalledPerms);
 }
 
 auto HasEpochTime(fs::path const& path) noexcept -> bool {

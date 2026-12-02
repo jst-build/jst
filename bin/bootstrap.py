@@ -219,7 +219,8 @@ def setup_deps(repos_config: str) -> Json:
                                cwd=unpack_location,
                                stdout=subprocess.DEVNULL)
             else:
-                subprocess.run(["tar", "xf", archive], cwd=unpack_location)
+                subprocess.run(["tar", "xf", archive, "--no-same-owner"],
+                               cwd=unpack_location)
             subdir = os.path.join(unpack_location, desc.get("subdir", "."))
             os_map = {}
             arch_map = {}
