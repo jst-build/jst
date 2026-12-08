@@ -1,0 +1,96 @@
+name: Setup
+description: >-
+  Install jst from PPA ppa:oreiche/jst, set up remote execution via an SSH
+  tunnel, and restore the imports (~/.cache/jst) from the artifact uploaded by
+  action fetch-imports in an earlier job of the same workflow run.
+
+inputs:
+  rbe-host:
+    description: IPv4 address of the SSH endpoint
+    default: ""
+  rbe-host-key:
+    description: Public host key of the SSH endpoint ("<type> <key>")
+    default: ""
+  rbe-ssh-key:
+    description: Private SSH key for user 'rbe' on the SSH endpoint
+    default: ""
+  jst-config:
+    description: Build configuration (JSON map), written to .jst-config
+    default: ""
+
+runs:
+  using: composite
+  steps:
+    - name: Install jst from PPA
+      shell: bash
+      run: |
+        sudo add-apt-repository -y ppa:oreiche/jst
+        sudo apt-get install -y --no-install-recommends jst
+
+    - name: Open SSH tunnel to remote execution
+      shell: bash
+      env:
+        RBE_HOST: ${{ inputs.rbe-host }}
+        RBE_HOST_KEY: ${{ inputs.rbe-host-key }}
+        RBE_SSH_KEY: ${{ inputs.rbe-ssh-key }}
+      run: |
+        install -d -m 700 ~/.ssh
+        (umask 077; printf '%s\n' "$RBE_SSH_KEY" > ~/.ssh/id_rbe)
+        printf '%s %s\n' "$RBE_HOST" "$RBE_HOST_KEY" >> ~/.ssh/known_hosts
+        ssh -N -T -f \
+          -o ExitOnForwardFailure=yes \
+          -o ServerAliveInterval=30 \
+          -o ServerAliveCountMax=3 \
+          -o StrictHostKeyChecking=yes \
+          -L "127.0.0.1:8980:127.0.0.1:8980" \
+          -i ~/.ssh/id_rbe \
+          "rbe@$RBE_HOST"
+
+    - name: Configure remote execution (~/.jstrc)
+      shell: bash
+      run: |
+        cat > ~/.jstrc <<'EOF'
+        {
+          "remote execution": {
+            "address": "localhost:8980",
+            "instance name": "fuse",
+            "compatible": true
+          },
+          "remote-execution properties": [
+            "OSFamily:linux",
+            "container-image:docker://localhost:5000/rbe_minimal:v1"
+          ],
+          "jst args": {
+            "build": ["-j128"],
+            "install": ["-j128"]
+          },
+          "jst files": {
+            "config": [
+              {
+                "root": "workspace",
+                "path": ".jst-config"
+              }
+            ]
+          }
+        }
+        EOF
+
+    - name: Write build configuration (.jst-config)
+      if: inputs.jst-config != ''
+      shell: bash
+      env:
+        JST_CONFIG: ${{ inputs.jst-config }}
+      run: printf '%s\n' "$JST_CONFIG" > "$GITHUB_WORKSPACE/.jst-config"
+
+    - name: Download imports
+      uses: actions/download-artifact@v8
+      with:
+        name: jst-cache
+        path: ${{ runner.temp }}
+
+    - name: Restore imports (~/.cache/jst)
+      shell: bash
+      run: |
+        mkdir -p ~/.cache
+        tar -C ~/.cache -xf "$RUNNER_TEMP/jst-cache.tar"
+        rm "$RUNNER_TEMP/jst-cache.tar"

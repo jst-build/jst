@@ -1,0 +1,29 @@
+name: Fetch imports
+description: >-
+  Install jst from PPA ppa:oreiche/jst, fetch and import all repositories
+  (jst setup), and upload the populated ~/.cache/jst as artifact "jst-cache"
+  (restored by action setup).
+
+runs:
+  using: composite
+  steps:
+    - name: Install jst from PPA
+      shell: bash
+      run: |
+        sudo add-apt-repository -y ppa:oreiche/jst
+        sudo apt-get install -y --no-install-recommends jst
+
+    - name: Fetch and import repositories
+      shell: bash
+      run: |
+        jst setup -C etc/bundled.json jst --compatible
+        jst setup -C etc/bundled.json tests --compatible
+        # archive to preserve permissions and symlinks
+        tar -C ~/.cache -cf "$RUNNER_TEMP/jst-cache.tar" jst
+
+    - name: Upload imports
+      uses: actions/upload-artifact@v7
+      with:
+        name: jst-cache
+        path: ${{ runner.temp }}/jst-cache.tar
+        retention-days: 1

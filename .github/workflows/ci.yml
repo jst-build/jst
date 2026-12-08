@@ -1,0 +1,354 @@
+# Code lives on master (linear, no .github), CI lives on dev. All changes go
+# through pull requests into dev; merged code branches are pushed to master.
+#
+# Pipeline types (job "classify", output "type"):
+#   development  push to a branch based on dev: bundled build/test/lint
+#   merge-ci     PR into dev, based on dev, .github changes only (rebase merge)
+#   merge-code   PR into dev, based on master, no .github changes (merge commit)
+#   publish      push to dev: push merged code branch to master
+#   release      tag v* on dev: static packages as GitHub release
+name: CI
+
+on:
+  push:
+    branches-ignore: [master]
+    tags: ["v*"]
+  pull_request:
+    branches: [dev]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+env:
+  # jst build configurations, written to .jst-config by the setup action
+  CONFIG_GCC: '{"TOOLCHAIN_CONFIG": {"FAMILY": "gnu"}}'
+  CONFIG_CLANG: '{"TOOLCHAIN_CONFIG": {"FAMILY": "clang"}}'
+  # static with musl-gcc toolchains from /usr/local/bin (x86_64 and aarch64)
+  CONFIG_MUSL: |
+    {
+      "ADD_LDFLAGS": ["-static"],
+      "TOOLCHAIN_CONFIG": {
+        "FAMILY": "gnu",
+        "SYSTEM": "linux-musl",
+        "PATH": "/bin:/usr/bin:/usr/local/bin"
+      }
+    }
+
+jobs:
+  classify:
+    name: Classify
+    runs-on: ubuntu-24.04
+    outputs:
+      type: ${{ steps.classify.outputs.type }}
+      new_master: ${{ steps.classify.outputs.new_master }}
+    steps:
+      # for pull requests, this checks out the merge into dev (with .github)
+      - name: Checkout sources
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Determine pipeline type and check commits
+        id: classify
+        env:
+          EVENT: ${{ github.event_name }}
+          BEFORE: ${{ github.event.before }}
+          PR_HEAD: ${{ github.event.pull_request.head.sha }}
+        run: |
+          NEW_MASTER=
+          if [ "$EVENT" = pull_request ]; then
+            if git merge-base --is-ancestor origin/dev "$PR_HEAD"; then
+              TYPE=merge-ci
+              .github/check_branches.sh dev origin/dev "$PR_HEAD"
+            elif git merge-base --is-ancestor origin/master "$PR_HEAD"; then
+              TYPE=merge-code
+              .github/check_branches.sh master origin/master "$PR_HEAD"
+            else
+              echo "::error::Not based on dev or master HEAD, please rebase"
+              exit 1
+            fi
+          elif [ "$GITHUB_REF_TYPE" = tag ]; then
+            TYPE=release
+            if ! git merge-base --is-ancestor HEAD origin/dev; then
+              echo "::error::Tag $GITHUB_REF_NAME is not on dev"
+              exit 1
+            fi
+          elif [ "$GITHUB_REF" = refs/heads/dev ]; then
+            TYPE=publish
+            if git rev-parse -q --verify HEAD^2 >/dev/null &&
+               [ "$(git rev-parse HEAD^1)" = "$BEFORE" ]; then
+              # merge commit: merged branch is second parent
+              if [ -z "$(git ls-tree HEAD^2 .github)" ]; then
+                .github/check_branches.sh master origin/master HEAD^2
+                NEW_MASTER="$(git rev-parse HEAD^2)"
+              else
+                .github/check_branches.sh dev "$BEFORE" HEAD^2
+              fi
+            else
+              # rebase merge: dev commits only
+              .github/check_branches.sh dev "$BEFORE" HEAD
+            fi
+          else
+            TYPE=development
+          fi
+          echo "type=$TYPE" >> "$GITHUB_OUTPUT"
+          echo "new_master=$NEW_MASTER" >> "$GITHUB_OUTPUT"
+          echo "Pipeline type: \`$TYPE\`" >> "$GITHUB_STEP_SUMMARY"
+
+  bootstrap:
+    name: Bootstrap (system)
+    needs: classify
+    if: needs.classify.outputs.type == 'merge-code'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Install dependencies
+        run: |
+          # dependencies from doc/BUILD_DEPS.md
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            g++ wget python3 pkgconf \
+            protobuf-compiler protobuf-compiler-grpc libprotobuf-dev \
+            libgrpc++-dev libfmt-dev nlohmann-json3-dev libgit2-dev libssl-dev \
+            libcli11-dev libmsgsl-dev libarchive-dev libcurl4-openssl-dev
+      - name: Bootstrap jst
+        run: ./bin/bootstrap.py "$PWD" "$RUNNER_TEMP/boot"
+
+  fetch:
+    name: Fetch and import
+    needs: classify
+    if: needs.classify.outputs.type != 'publish'
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Fetch and upload imports
+        uses: ./.github/actions/fetch-imports
+
+  build-gcc:
+    name: Build and test (gcc)
+    needs: [classify, fetch]
+    if: needs.classify.outputs.type == 'development' || startsWith(needs.classify.outputs.type, 'merge-')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Setup RBE, jst, and imports
+        uses: ./.github/actions/setup
+        with:
+          rbe-host: ${{ secrets.RBE_HOST }}
+          rbe-host-key: ${{ secrets.RBE_HOST_KEY }}
+          rbe-ssh-key: ${{ secrets.RBE_SSH_KEY }}
+          jst-config: ${{ env.CONFIG_GCC }}
+      - name: Build (amd64)
+        run: jst build -C etc/bundled.json
+      - name: Test (amd64)
+        run: jst build -C etc/bundled.json --main tests
+      - name: Build (arm64)
+        if: needs.classify.outputs.type == 'merge-code'
+        run: jst build -C etc/bundled.json -DTARGET_ARCH=\"arm64\"
+
+  build-clang:
+    name: Build and test (clang)
+    needs: [classify, fetch]
+    if: needs.classify.outputs.type == 'development' || startsWith(needs.classify.outputs.type, 'merge-')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Setup RBE, jst, and imports
+        uses: ./.github/actions/setup
+        with:
+          rbe-host: ${{ secrets.RBE_HOST }}
+          rbe-host-key: ${{ secrets.RBE_HOST_KEY }}
+          rbe-ssh-key: ${{ secrets.RBE_SSH_KEY }}
+          jst-config: ${{ env.CONFIG_CLANG }}
+      - name: Build (amd64)
+        run: jst build -C etc/bundled.json
+      - name: Test (amd64)
+        run: jst build -C etc/bundled.json --main tests
+      - name: Build (arm64)
+        if: needs.classify.outputs.type == 'merge-code'
+        run: jst build -C etc/bundled.json -DTARGET_ARCH=\"arm64\"
+
+  build-musl:
+    name: Build and test (musl-gcc)
+    needs: [classify, fetch]
+    if: startsWith(needs.classify.outputs.type, 'merge-')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Setup RBE, jst, and imports
+        uses: ./.github/actions/setup
+        with:
+          rbe-host: ${{ secrets.RBE_HOST }}
+          rbe-host-key: ${{ secrets.RBE_HOST_KEY }}
+          rbe-ssh-key: ${{ secrets.RBE_SSH_KEY }}
+          jst-config: ${{ env.CONFIG_MUSL }}
+      - name: Build (amd64)
+        run: jst build -C etc/bundled.json
+      - name: Test (amd64)
+        run: jst build -C etc/bundled.json --main tests
+      - name: Build (arm64)
+        run: jst build -C etc/bundled.json -DTARGET_ARCH=\"arm64\"
+
+  memcheck:
+    name: Memcheck (gcc)
+    # after build-gcc: same config, so all but the valgrind parts are cached
+    needs: [classify, fetch, build-gcc]
+    if: startsWith(needs.classify.outputs.type, 'merge-')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Setup RBE, jst, and imports
+        uses: ./.github/actions/setup
+        with:
+          rbe-host: ${{ secrets.RBE_HOST }}
+          rbe-host-key: ${{ secrets.RBE_HOST_KEY }}
+          rbe-ssh-key: ${{ secrets.RBE_SSH_KEY }}
+          jst-config: ${{ env.CONFIG_GCC }}
+      - name: Test with valgrind (amd64)
+        run: |
+          # install instead of build, to keep test outputs (exit code 2 if failed)
+          jst install -C etc/bundled.json --main tests \
+            -DVALGRIND_BUILD \
+            -DTIMEOUT_SCALE=3 \
+            -DDROP_END_TO_END_TESTS \
+            -DCC_TEST_LAUNCHER='["valgrind","--leak-check=full","--errors-for-leak-kinds=definite","--error-exitcode=1","--run-libc-freeres=no"]' \
+            -o test-results
+      - name: Upload test results
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: memcheck-results
+          path: test-results/
+          retention-days: 3
+
+  lint:
+    name: Linting
+    needs: [classify, fetch, build-clang]
+    if: needs.classify.outputs.type == 'development' || startsWith(needs.classify.outputs.type, 'merge-')
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Setup RBE, jst, and imports
+        uses: ./.github/actions/setup
+        with:
+          rbe-host: ${{ secrets.RBE_HOST }}
+          rbe-host-key: ${{ secrets.RBE_HOST_KEY }}
+          rbe-ssh-key: ${{ secrets.RBE_SSH_KEY }}
+          jst-config: ${{ env.CONFIG_CLANG }}
+      - name: Generate lint config
+        run: |
+          # remove prebuilt clang binding to avoid toolchain download
+          jq 'del(.repositories.lint.bindings.clang)' etc/bundled.json > etc/lint.json
+          # remove clang from run_clang_{format,tidy} dependencies
+          sed -i "s/ *'clang',//" lint/TARGETS
+      # run all linters, even if one fails
+      - name: Strict include deps
+        run: jst build -C etc/lint.json --main lint run_strict_deps
+      - name: Clang format
+        if: "!cancelled()"
+        run: jst build -C etc/lint.json --main lint run_clang_format
+      - name: Clang tidy
+        if: "!cancelled()"
+        run: jst build -C etc/lint.json --main lint run_clang_tidy
+      - name: Collect lint results
+        if: failure()
+        run: jst install -C etc/lint.json --main lint -o lint-results || [ $? -eq 2 ]
+      - name: Upload lint results
+        uses: actions/upload-artifact@v7
+        if: failure()
+        with:
+          name: lint-results
+          path: lint-results/
+          retention-days: 3
+
+  publish:
+    name: Publish master
+    needs: classify
+    if: needs.classify.outputs.type == 'publish' && needs.classify.outputs.new_master != ''
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - name: Push new master
+        env:
+          NEW_MASTER: ${{ needs.classify.outputs.new_master }}
+          MAINTAINER_PAT: ${{ secrets.MAINTAINER_PAT }}
+        run: |
+          if ! git merge-base --is-ancestor origin/master "$NEW_MASTER"; then
+            echo "::error::$NEW_MASTER is not a fast-forward of master"
+            exit 1
+          fi
+          # push with maintainer PAT (allowed to push to protected master)
+          git -c http.https://github.com/.extraheader= push \
+            "https://x-access-token:${MAINTAINER_PAT}@github.com/${GITHUB_REPOSITORY}.git" \
+            "$NEW_MASTER:refs/heads/master"
+
+  release:
+    name: Release package
+    needs: [classify, fetch, build-musl]
+    # set an if-condition, so this step also runs if build-musl was skipped
+    if: "!cancelled() && needs.classify.outputs.type == 'release' && needs.fetch.result == 'success'"
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    env:
+      TAG: ${{ github.ref_name }}
+    steps:
+      - name: Checkout sources
+        uses: actions/checkout@v7
+      - name: Setup RBE, jst, and imports
+        uses: ./.github/actions/setup
+        with:
+          rbe-host: ${{ secrets.RBE_HOST }}
+          rbe-host-key: ${{ secrets.RBE_HOST_KEY }}
+          rbe-ssh-key: ${{ secrets.RBE_SSH_KEY }}
+          jst-config: ${{ env.CONFIG_MUSL }}
+      - name: Compute version suffix
+        run: |
+          # tag suffix "+..." (e.g., v2.0.0-dev+gitXXX) is compiled into the binary version
+          SUFFIX=
+          case "$TAG" in *+*) SUFFIX="+${TAG#*+}" ;; esac
+          echo "SUFFIX=$SUFFIX" >> "$GITHUB_ENV"
+      - name: Create package (amd64)
+        run: |
+          NAME="jst-${TAG#v}-x86_64-linux"
+          jst install -C etc/bundled.json \
+            -DBUILD_MANPAGES \
+            -DVERSION_EXTRA_SUFFIX=\"$SUFFIX\" \
+            -o "dist/$NAME"
+          tar --sort=name --owner=0 --group=0 --numeric-owner \
+            --mtime="@$(git log -1 --format=%ct)" \
+            -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+      - name: Create package (arm64)
+        run: |
+          NAME="jst-${TAG#v}-aarch64-linux"
+          jst install -C etc/bundled.json \
+            -DTARGET_ARCH=\"arm64\" \
+            -DBUILD_MANPAGES \
+            -DVERSION_EXTRA_SUFFIX=\"$SUFFIX\" \
+            -o "dist/$NAME"
+          tar --sort=name --owner=0 --group=0 --numeric-owner \
+            --mtime="@$(git log -1 --format=%ct)" \
+            -C dist -czf "dist/$NAME.tar.gz" "$NAME"
+      - name: Create GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        run: |
+          (cd dist && sha256sum ./*.tar.gz | tee SHA256SUMS)
+          PRERELEASE=
+          case "$TAG" in *-*) PRERELEASE=--prerelease ;; esac
+          gh release create "$TAG" --verify-tag --title "$TAG" \
+            $PRERELEASE dist/*.tar.gz dist/SHA256SUMS
