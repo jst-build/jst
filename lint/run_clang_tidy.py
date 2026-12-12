@@ -21,8 +21,6 @@ import sys
 
 from typing import List
 
-CXX_LIB_VERSION = "13.3.0"
-
 
 def dump_meta(src: str, cmd: List[str]) -> None:
     """Dump linter action metadata for further analysis."""
@@ -43,20 +41,6 @@ def run_lint(src: str, cmd: List[str]) -> int:
     shutil.copyfile(os.path.join(CONFIG, ".clang-tidy"), ".clang-tidy")
 
     extra = ["-Wno-unused-command-line-argument"]
-    # add include paths from the bundled toolchain
-    baseincludepath = os.path.join(CONFIG, "toolchain", "include", "c++",
-                                   CXX_LIB_VERSION)
-    # We're using the native toolchain, so arch-specific headers are
-    # only available for one arch. Hence we can try all supported candidates
-    # and add the ones found
-    for arch in ["x86_64", "arm"]:
-        idir = os.path.join(baseincludepath, "%s-pc-linux-gnu" % (arch, ))
-        if os.path.exists(idir):
-            extra += ["-isystem", idir]
-    extra += [
-        "-isystem",
-        baseincludepath,
-    ]
     if src.endswith(".tpp"):
         extra += ["-x", "c++"]
 
@@ -68,10 +52,14 @@ def run_lint(src: str, cmd: List[str]) -> int:
     with open("compile_commands.json", "w") as f:
         json.dump(db, f)
 
-    new_cmd = [
-        os.path.join(CONFIG, "toolchain", "bin", "clang-tidy"),
-        src,
-    ]
+    clang_tidy = "clang-tidy"
+
+    # take clang-tidy from toolchain dir if it exists
+    toolchain_dir = os.path.join(CONFIG, "toolchain")
+    if os.path.isdir(toolchain_dir):
+        clang_tidy = os.path.join(toolchain_dir, "bin", "clang-tidy")
+
+    new_cmd = [clang_tidy, src]
     print("Running cmd %r with db %r" % (new_cmd, db), file=sys.stderr)
     return subprocess.run(new_cmd).returncode
 

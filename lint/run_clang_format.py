@@ -52,11 +52,14 @@ def run_lint(src: str, cmd: List[str]) -> int:
     with open("compile_commands.json", "w") as f:
         json.dump(db, f)
 
-    new_cmd = [
-        os.path.join(CONFIG, "toolchain", "bin", "clang-format"),
-        "-style=file",
-        src,
-    ]
+    clang_format = "clang-format"
+
+    # take clang-format from toolchain dir if it exists
+    toolchain_dir = os.path.join(CONFIG, "toolchain")
+    if os.path.isdir(toolchain_dir):
+        clang_format = os.path.join(toolchain_dir, "bin", "clang-format")
+
+    new_cmd = [clang_format, "-style=file", src]
 
     OUT = os.environ.get("OUT")
     if OUT is None:
