@@ -759,19 +759,28 @@ auto NativeParser::ParseSource(SourceFile const& source) -> ASTNodePtr {
         EXPECTING_FIELD_OR_CLOSE,
         EXPECTING_COMMA_OR_CLOSE
     };
-    std::unordered_set<std::string>
-        seen_identifier;  // Local set to track seen identifiers
+    // local set to track seen identifiers
+    std::unordered_set<std::string> seen_identifier;
+    // map has unique fields at construction. This is the default unless a
+    // computed field is detected while parsing all fields (e.g., ['foo'+'bar'])
+    auto has_unique_fields = jstlang::MapNode::Unique::Yes;
     FieldState field_state = FieldState::FIRST_FIELD;
     Token tok = begin;
 
     auto make_map_node = [&](const Token& tok) {
         return std::make_shared<jstlang::MapNode>(
-            CreateLocation(tok, import_chain_.back()), std::move(fields));
+            CreateLocation(tok, import_chain_.back()),
+            std::move(fields),
+            has_unique_fields);
     };
 
-    auto parse_fields =
-        [this, &seen_identifier, &tok, &begin, &fields, &field_state]()
-        -> void {
+    auto parse_fields = [this,
+                         &seen_identifier,
+                         &has_unique_fields,
+                         &tok,
+                         &begin,
+                         &fields,
+                         &field_state]() -> void {
         switch (tok.type) {
             case TokenType::BRACKET_L:
             case TokenType::IDENTIFIER:
@@ -813,6 +822,12 @@ auto NativeParser::ParseSource(SourceFile const& source) -> ASTNodePtr {
                     tokens_.Advance();
                     lhs = Parse(kMaxPriority);
                     tokens_.PopCheck(TokenType::BRACKET_R);
+                    if (ASTNode::Cast<jstlang::StringNode const*>(lhs.get()) !=
+                        nullptr) {
+                        // this is a computed field, so uniqueness at the time
+                        // of the map's construction is not guaranteed anymore
+                        has_unique_fields = jstlang::MapNode::Unique::Maybe;
+                    }
                 }
                 jstlang::FuncNode::params_t params;
                 bool is_func{};
@@ -861,8 +876,8 @@ auto NativeParser::ParseSource(SourceFile const& source) -> ASTNodePtr {
             ASTNodePtr range = Parse(kMaxPriority);
             tokens_.PopCheck(TokenType::BRACE_R);
             auto loc = CreateLocation(tok, range, import_chain_.back());
-            auto make_map =
-                std::make_shared<jstlang::MapNode>(loc, std::move(fields));
+            auto make_map = std::make_shared<jstlang::MapNode>(
+                loc, std::move(fields), has_unique_fields);
             auto foreach =
                 std::make_shared<jstlang::ForEachNode>(loc,
                                                        std::move(id_tok.value),
