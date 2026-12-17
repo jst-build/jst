@@ -110,7 +110,14 @@
     type: 'generic',
     arguments_config: ['TEST_ENV'],
     outs: ['src.tar'],
-    cmds: ['tar cf src.tar repo'],
+    cmds: [
+      // On Buildbarn's FUSE workers, the first readdir of a staged input
+      // directory updates its mtime. GNU tar compares a directory's mtime
+      // before and after reading and fails with "file changed as we read it".
+      // Reading all directories once via find beforehand avoids that.
+      'find repo >/dev/null',
+      'tar cf src.tar repo',
+    ],
     deps: ['serve-tree (data)'],
     env: jst.env('TEST_ENV', default={}),
   },

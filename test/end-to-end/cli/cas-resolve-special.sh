@@ -162,7 +162,7 @@ echo
 # Check archive with only non-upwards symlinks
 
 mkdir -p "${UNPACK_DIR}"
-tar xf "${DISTDIR}/foo-1.2.3_non_upwards.tar" -C "${UNPACK_DIR}"
+tar xf "${DISTDIR}/foo-1.2.3_non_upwards.tar" --no-same-owner -C "${UNPACK_DIR}"
 
 echo === check non-upwards symlinks default ===
 
@@ -198,7 +198,7 @@ echo done
 # Check archive with upwards symlinks confined to the tree
 
 rm -rf "${UNPACK_DIR}/*"
-tar xf "${DISTDIR}/foo-1.2.3_upwards.tar" -C "${UNPACK_DIR}"
+tar xf "${DISTDIR}/foo-1.2.3_upwards.tar" --no-same-owner -C "${UNPACK_DIR}"
 
 echo === check confined upwards symlinks resolve ignore ===
 
@@ -256,7 +256,7 @@ echo done
 # Check that cycles are detected
 
 rm -rf "${UNPACK_DIR}/*"
-tar xf "${DISTDIR}/foo-1.2.3_cycle.tar" -C "${UNPACK_DIR}"
+tar xf "${DISTDIR}/foo-1.2.3_cycle.tar" --no-same-owner -C "${UNPACK_DIR}"
 
 echo === check cycle fail ===
 

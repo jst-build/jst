@@ -101,13 +101,26 @@ g_CFLAGS: List[str] = []
 g_CXXFLAGS: List[str] = []
 g_FINAL_LDFLAGS: List[str] = ["-Wl,-z,stack-size=8388608"]
 
-if "TOOLCHAIN_CONFIG" in g_CONF and "FAMILY" in g_CONF["TOOLCHAIN_CONFIG"]:
-    if g_CONF["TOOLCHAIN_CONFIG"]["FAMILY"] == "gnu":
-        g_CC = "gcc"
-        g_CXX = "g++"
-    elif g_CONF["TOOLCHAIN_CONFIG"]["FAMILY"] == "clang":
-        g_CC = "clang"
-        g_CXX = "clang++"
+if "TOOLCHAIN_CONFIG" in g_CONF:
+    if "FAMILY" in g_CONF["TOOLCHAIN_CONFIG"]:
+        if g_CONF["TOOLCHAIN_CONFIG"]["FAMILY"] == "gnu":
+            g_CC = "gcc"
+            g_CXX = "g++"
+        elif g_CONF["TOOLCHAIN_CONFIG"]["FAMILY"] == "clang":
+            g_CC = "clang"
+            g_CXX = "clang++"
+    if "FORCE_AR" in g_CONF["TOOLCHAIN_CONFIG"]:
+        g_AR = g_CONF["TOOLCHAIN_CONFIG"]["FORCE_AR"]
+    if "FORCE_CC" in g_CONF["TOOLCHAIN_CONFIG"]:
+        g_CC = g_CONF["TOOLCHAIN_CONFIG"]["FORCE_CC"]
+    if "FORCE_CXX" in g_CONF["TOOLCHAIN_CONFIG"]:
+        g_CXX = g_CONF["TOOLCHAIN_CONFIG"]["FORCE_CXX"]
+    if "CFLAGS" in g_CONF["TOOLCHAIN_CONFIG"]:
+        g_CFLAGS += g_CONF["TOOLCHAIN_CONFIG"]["CFLAGS"]
+    if "CXXFLAGS" in g_CONF["TOOLCHAIN_CONFIG"]:
+        g_CXXFLAGS += g_CONF["TOOLCHAIN_CONFIG"]["CXXFLAGS"]
+    if "LDFLAGS" in g_CONF["TOOLCHAIN_CONFIG"]:
+        g_FINAL_LDFLAGS += g_CONF["TOOLCHAIN_CONFIG"]["LDFLAGS"]
 
 if "AR" in g_CONF:
     g_AR = g_CONF["AR"]
@@ -116,9 +129,9 @@ if "CC" in g_CONF:
 if "CXX" in g_CONF:
     g_CXX = g_CONF["CXX"]
 if "ADD_CFLAGS" in g_CONF:
-    g_CFLAGS = g_CONF["ADD_CFLAGS"]
+    g_CFLAGS += g_CONF["ADD_CFLAGS"]
 if "ADD_CXXFLAGS" in g_CONF:
-    g_CXXFLAGS = g_CONF["ADD_CXXFLAGS"]
+    g_CXXFLAGS += g_CONF["ADD_CXXFLAGS"]
 if "FINAL_LDFLAGS" in g_CONF:
     g_FINAL_LDFLAGS += g_CONF["FINAL_LDFLAGS"]
 
@@ -206,7 +219,8 @@ def setup_deps(repos_config: str) -> Json:
                                cwd=unpack_location,
                                stdout=subprocess.DEVNULL)
             else:
-                subprocess.run(["tar", "xf", archive], cwd=unpack_location)
+                subprocess.run(["tar", "xf", archive, "--no-same-owner"],
+                               cwd=unpack_location)
             subdir = os.path.join(unpack_location, desc.get("subdir", "."))
             os_map = {}
             arch_map = {}

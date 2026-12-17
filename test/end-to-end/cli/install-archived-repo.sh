@@ -59,7 +59,7 @@ echo
 "${JUST}" install-cas --local-build-root "${BUILD_ROOT_A}" \
           --archive -o repo.tar "${TREE}::t" 2>&1
 mkdir repo.unpacked
-(cd repo.unpacked && tar xvf ../repo.tar 2>&1)
+(cd repo.unpacked && tar xvf ../repo.tar --no-same-owner 2>&1)
 diff -ruN repo repo.unpacked
 
 # clean up no longer needed directories

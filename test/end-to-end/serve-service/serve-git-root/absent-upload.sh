@@ -40,7 +40,7 @@ ENDPOINT_ARGS="-r ${REMOTE_EXECUTION_ADDRESS} -R ${SERVE} ${COMPAT}"
 ##
 
 mkdir -p "${LOCAL_REPO}"
-tar xf src.tar -C "${LOCAL_REPO}"
+tar xf src.tar --no-same-owner -C "${LOCAL_REPO}"
 
 cd "${LOCAL_REPO}"
 git init -b trunk

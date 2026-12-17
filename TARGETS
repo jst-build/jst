@@ -179,6 +179,7 @@ local default_options =
   manpages: {
     type: 'generic',
     cmds: [|||
+      mkdir -p man1 man5
       pandoc -s -t man share/man/jst.1.md -o man1/jst.1
       pandoc -s -t man share/man/jst-lock.1.md -o man1/jst-lock.1
       pandoc -s -t man share/man/jst-import-git.1.md -o man1/jst-import-git.1

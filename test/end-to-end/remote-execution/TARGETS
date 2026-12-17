@@ -76,7 +76,7 @@
     tainted: ['test'],
     target: 'split-splice (raw)',
     arguments_config: ['TIMEOUT_SCALE'],
-    config: { TIMEOUT_SCALE: 10 * jst.env('TIMEOUT_SCALE', default=1.0) },
+    config: { TIMEOUT_SCALE: 3 * jst.env('TIMEOUT_SCALE', default=1.0) },
   },
 
   'add-to-cas': {
